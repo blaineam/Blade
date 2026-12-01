@@ -266,7 +266,9 @@ export async function gradeSite(scan) {
   if (!single) {
     const other = sitemaps.find((s) => s.elsewhere);
     // A sitemap on another address cannot be read from here, so it is not counted as missing.
-    if (hasSitemap || !other) site('indexing', 'sitemap', 4, t('An XML sitemap lists your pages'), t('Publish a sitemap.xml with the address of every page you want found.'), hasSitemap, sitemaps.map((s) => `${s.url} (${s.status ?? '—'})`).join(', '));
+    // Answers of "too many requests" say nothing about the sitemap, so the rule is left out.
+    const limited = !hasSitemap && sitemaps.length > 0 && sitemaps.every((s) => s.status === 429);
+    if ((hasSitemap || !other) && !limited) site('indexing', 'sitemap', 4, t('An XML sitemap lists your pages'), t('Publish a sitemap.xml with the address of every page you want found.'), hasSitemap, sitemaps.map((s) => `${s.url} (${s.status ?? '—'})`).join(', '));
     if (hasSitemap && rules) site('indexing', 'sitemap-robots', 1, t('robots.txt names the sitemap'), t('Add a “Sitemap:” line with the full sitemap address.'), !!scan.namedSitemap);
   }
   if (hasSitemap) {
@@ -287,7 +289,7 @@ export async function gradeSite(scan) {
 
   if (crawl) {
     rule('indexing', 'server-errors', 5, t('Pages load without server errors'), t('Fix the errors on the server. Search engines drop pages that keep failing.'), fetched.filter((p) => !p.error), (p) => p.status >= 500 && t('Status {status}', { status: p.status }), { harsh: 5, address: (p) => normal(p.url) });
-    if (scan.probe404) site('indexing', 'soft-404', 3, t('Missing pages return a “not found” status'), t('Send status 404 or 410 for addresses that do not exist, not a normal page.'), scan.probe404.status === 404 || scan.probe404.status === 410, t('A made-up address returned status {status}', { status: scan.probe404.status }));
+    if (scan.probe404 && scan.probe404.status !== 429) site('indexing', 'soft-404', 3, t('Missing pages return a “not found” status'), t('Send status 404 or 410 for addresses that do not exist, not a normal page.'), scan.probe404.status === 404 || scan.probe404.status === 410, t('A made-up address returned status {status}', { status: scan.probe404.status }));
   }
   rule('indexing', 'noindex', 1, t('Pages are open to indexing'), t('Check that each of these is meant to stay out of search results.'), all, (p) => p.noindex);
   rule('indexing', 'canonical', 3, t('Each page has one full canonical link'), t('Add one canonical link, starting with https://, naming the main address of the page.'), pages,

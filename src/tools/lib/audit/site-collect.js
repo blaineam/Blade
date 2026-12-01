@@ -27,7 +27,7 @@ export function collectSite(bladeUrl, bladeOrigin, maxPages) {
   const tell = (message) => { if (connected && tab && !tab.closed) tab.postMessage(message, bladeOrigin); };
 
   const pause = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
-  const request = async (url) => {
+  const fetchOnce = async (url) => {
     const abort = new AbortController();
     const timer = setTimeout(() => abort.abort(), 20000);
     const started = performance.now();
@@ -43,6 +43,15 @@ export function collectSite(bladeUrl, bladeOrigin, maxPages) {
     } finally {
       clearTimeout(timer);
     }
+  };
+  // A site that limits how fast it is read answers 429. Waiting and asking again is polite and usually works.
+  const request = async (url) => {
+    let answer = await fetchOnce(url);
+    for (let wait = 3000; answer.response.status === 429 && wait <= 12000; wait *= 2) {
+      await pause(wait);
+      answer = await fetchOnce(url);
+    }
+    return answer;
   };
 
   // Addresses that do something when opened are left alone.
@@ -176,11 +185,7 @@ export function collectSite(bladeUrl, bladeOrigin, maxPages) {
     const visit = async (item) => {
       const page = { url: item.url, status: 0, item };
       try {
-        let answer = await request(item.url);
-        if (answer.response.status === 429) {
-          await pause(4000);
-          answer = await request(item.url);
-        }
+        const answer = await request(item.url);
         const { response, type } = answer;
         const final = response.url ? response.url.split('#')[0] : item.url;
         page.status = response.status;

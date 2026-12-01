@@ -99,6 +99,12 @@ test('rules that cannot be checked are left out rather than passed', async () =>
   assert.match(r.limits[0], /one page only/);
 });
 
+test('a site that limits how fast it is read is not failed for it', async () => {
+  const r = await gradeSite(goodScan({ sitemaps: [{ url: `${ORIGIN}/sitemap.xml`, status: 429, valid: false, urls: 0 }], listed: [], probe404: { status: 429 } }));
+  assert.equal(check(r, 'sitemap'), undefined);
+  assert.equal(check(r, 'soft-404'), undefined);
+});
+
 test('an unfinished scan does not call pages unlinked', async () => {
   const r = await gradeSite(goodScan({ complete: false, unchecked: 40 }));
   assert.equal(check(r, 'orphans'), undefined);

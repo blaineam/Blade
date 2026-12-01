@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.1 — 2026-12-01
+
+- SEO Report Card: a site that slows down readers (answers "too many requests") is no longer
+  failed for its sitemap or missing-page check. The scan waits and asks again, and a rule that
+  still cannot be read is left out.
+
 ## 1.4.0 — 2026-12-01
 
 - SEO Report Card: grades a whole website from A to F, with fixes listed by points lost and a

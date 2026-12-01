@@ -1,7 +1,8 @@
 // The Scan This Page screen: sets up the bookmarklet, receives a scan and shows every report.
 import { t } from '../../../core/i18n.js';
 import { makeFile } from '../../../core/values.js';
-import { bookmarklet, readScan } from './collect.js';
+import { bookmarklet, snippet, readScan } from './collect.js';
+import { consoleBox } from './console-paste.js';
 import { auditSeo } from './seo.js';
 import { validateHtml } from './validate.js';
 import { auditAccessibility } from './a11y.js';
@@ -76,6 +77,7 @@ export function pageScan(root, ctx) {
     h('p', h('small', t('On iPhone and iPad: copy the bookmarklet, bookmark any page, then edit that bookmark and paste the code as its address.'))),
     h('p', h('small', t('The scan goes straight from one tab to the other and is not uploaded. It includes the text and links of the page, including anything private you can see there. Form entries, script code and query strings in file addresses are left out.'))),
     h('p', h('small', t('Some sites block bookmarklets. If the new tab cannot connect, the bookmark saves a scan file instead: open it below.'))),
+    consoleBox(ctx, () => snippet(here)),
     h('div.row', button(t('Open a scan file…'), async () => open(await pickFiles({ accept: '.json,application/json', multiple: false })))));
   dropTarget(setup, open);
   root.append(setup, status, results);

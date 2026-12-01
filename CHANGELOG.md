@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.0 — 2026-12-01
+
+- SEO Report Card and Scan This Page: for Safari and other browsers that block bookmarklets, paste
+  the code into the console instead. The Report Card also has a browser extension to download (and a
+  prompt for tools that write a Safari extension from a description) and a terminal scanner,
+  `blade-scan.mjs`, that saves a scan file. In all 9 languages.
+
 ## 1.4.1 — 2026-12-01
 
 - SEO Report Card: a site that slows down readers (answers "too many requests") is no longer

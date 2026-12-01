@@ -1,0 +1,17 @@
+{
+ "Safari or no bookmarks bar? Paste the code into the console instead": "Safari o nessuna barra dei preferiti? Incolla invece il codice nella console",
+ "Copy the code:": "Copia il codice:",
+ "Copy console code": "Copia il codice della console",
+ "Open the site you want to check. In Safari, turn on the Develop menu in its settings first. Then open the JavaScript console (Option-Command-C in Safari, F12 in most other browsers).": "Apri il sito che vuoi controllare. In Safari, attiva prima il menu Sviluppo nelle impostazioni. Poi apri la console JavaScript (Opzione-Comando-C in Safari, F12 nella maggior parte degli altri browser).",
+ "Paste the code, press Return, and follow what the browser says if it asks you to allow pasting.": "Incolla il codice, premi Invio e segui le indicazioni del browser se chiede il permesso di incollare.",
+ "A new Blade tab shows the result. If the browser blocks the new tab, a scan file is saved for you to open instead.": "Una nuova scheda di Blade mostra il risultato. Se il browser blocca la nuova scheda, viene salvato un file di scansione da aprire al suo posto.",
+ "Only paste code you trust. This is the same code as the bookmark, and it runs only on the page where you paste it.": "Incolla solo codice di cui ti fidi. È lo stesso codice del segnalibro e viene eseguito solo nella pagina in cui lo incolli.",
+ "Prefer a browser extension? One click, no bookmarks bar": "Preferisci un’estensione del browser? Un clic, senza barra dei preferiti",
+ "A small extension that adds a Blade button to your toolbar. It works in Chrome, Edge, Firefox and Safari. Safari needs one extra step to turn the folder into an app.": "Una piccola estensione che aggiunge un pulsante Blade alla barra degli strumenti. Funziona in Chrome, Edge, Firefox e Safari. Per Safari serve un passaggio in più per trasformare la cartella in un’app.",
+ "Download the extension (ZIP)": "Scarica l’estensione (ZIP)",
+ "Copy a prompt for Safari’s extension maker": "Copia un prompt per il creatore di estensioni di Safari",
+ "The prompt describes the same extension and includes its code, to give to a tool that writes extensions from a description.": "Il prompt descrive la stessa estensione e include il suo codice, da dare a uno strumento che crea estensioni a partire da una descrizione.",
+ "Prefer a terminal? Download the scanner": "Preferisci un terminale? Scarica lo scanner",
+ "One file, no install. It needs Node 20 or newer, reads the site from your computer and saves a scan file to open below.": "Un solo file, senza installazione. Richiede Node 20 o successivo, legge il sito dal tuo computer e salva un file di scansione da aprire qui sotto.",
+ "Download blade-scan.mjs": "Scarica blade-scan.mjs"
+}

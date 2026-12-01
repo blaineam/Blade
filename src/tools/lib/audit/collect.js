@@ -129,6 +129,13 @@ export const bookmarklet = (pageUrl) => {
   return `javascript:${encodeURIComponent(`void (${collectPage.toString()})(${JSON.stringify(url.href)},${JSON.stringify(url.origin)})`)}`;
 };
 
+/** The same scanner as plain code to paste into a browser's console. */
+export const snippet = (pageUrl) => {
+  const url = new URL(pageUrl);
+  url.hash = 'receive';
+  return `(${collectPage.toString()})(${JSON.stringify(url.href)},${JSON.stringify(url.origin)});`;
+};
+
 /** Checks the shape of a scan, whether it arrived from a tab or from a file. */
 export function readScan(data) {
   if (!data || data.blade !== 'scan' || data.v !== 1 || typeof data.html !== 'string') return null;

@@ -51,6 +51,14 @@ On a live site, the bookmarklet reads up to 25, 100 or 300 pages of that site fr
 `robots.txt` and the sitemaps, without cookies. It skips links that look like they do something
 (sign out, unsubscribe, add to cart). You can also drop a ZIP or the HTML files of a built site.
 
+Browsers that block bookmarklets (Safari does) have three other ways to start the same crawl: paste
+the code into the site's console, load the small extension (a ZIP of a manifest, a background script
+and the crawler; Safari needs `xcrun safari-web-extension-converter` to wrap it), or run
+`node blade-scan.mjs https://example.com` from a terminal, which saves a scan file to open in the
+Report Card. All of them are generated from the same crawler, so they cannot drift apart. The
+Report Card also offers a prompt that describes the extension, with its code, for tools that write
+a Safari extension from a description. Scan This Page has the console option too.
+
 Rules cover crawling and indexing (25), page content (30), links and structure (18), mobile and
 speed (15) and sharing and rich results (12). A rule scores the share of pages that pass it, with
 broken links and server errors counted five times over. Rules that cannot be checked are left out,

@@ -1,0 +1,17 @@
+{
+ "Safari or no bookmarks bar? Paste the code into the console instead": "使用 Safari，或没有书签栏？请改为把代码粘贴到控制台",
+ "Copy the code:": "复制代码：",
+ "Copy console code": "复制控制台代码",
+ "Open the site you want to check. In Safari, turn on the Develop menu in its settings first. Then open the JavaScript console (Option-Command-C in Safari, F12 in most other browsers).": "打开要检查的网站。在 Safari 中，请先在设置里打开“开发”菜单，然后打开 JavaScript 控制台（Safari 中按 Option-Command-C，大多数其他浏览器按 F12）。",
+ "Paste the code, press Return, and follow what the browser says if it asks you to allow pasting.": "粘贴代码并按下回车键；如果浏览器询问是否允许粘贴，请按它的提示操作。",
+ "A new Blade tab shows the result. If the browser blocks the new tab, a scan file is saved for you to open instead.": "新的 Blade 标签页会显示结果。如果浏览器拦截了新标签页，则会改为保存一个扫描文件，供你打开。",
+ "Only paste code you trust. This is the same code as the bookmark, and it runs only on the page where you paste it.": "只粘贴你信任的代码。它与书签中的代码相同，并且只在你粘贴的页面上运行。",
+ "Prefer a browser extension? One click, no bookmarks bar": "更喜欢浏览器扩展？点一下即可，无需书签栏",
+ "A small extension that adds a Blade button to your toolbar. It works in Chrome, Edge, Firefox and Safari. Safari needs one extra step to turn the folder into an app.": "一个小型扩展，会在工具栏中添加 Blade 按钮。适用于 Chrome、Edge、Firefox 和 Safari。在 Safari 中还需要多一步，把文件夹转换成 App。",
+ "Download the extension (ZIP)": "下载扩展（ZIP）",
+ "Copy a prompt for Safari’s extension maker": "复制给 Safari 扩展生成工具的提示词",
+ "The prompt describes the same extension and includes its code, to give to a tool that writes extensions from a description.": "该提示词描述同一个扩展并附有它的代码，可交给能根据描述生成扩展的工具。",
+ "Prefer a terminal? Download the scanner": "更喜欢终端？下载扫描器",
+ "One file, no install. It needs Node 20 or newer, reads the site from your computer and saves a scan file to open below.": "只有一个文件，无需安装。需要 Node 20 或更高版本，从你的电脑读取网站，并保存一个可在下方打开的扫描文件。",
+ "Download blade-scan.mjs": "下载 blade-scan.mjs"
+}

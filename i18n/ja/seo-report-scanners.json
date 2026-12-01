@@ -1,0 +1,17 @@
+{
+ "Safari or no bookmarks bar? Paste the code into the console instead": "Safari、またはブックマークバーがない場合は、代わりにコードをコンソールに貼り付けてください",
+ "Copy the code:": "コードをコピーします:",
+ "Copy console code": "コンソール用コードをコピー",
+ "Open the site you want to check. In Safari, turn on the Develop menu in its settings first. Then open the JavaScript console (Option-Command-C in Safari, F12 in most other browsers).": "チェックしたいサイトを開きます。Safariでは、先に設定で「開発」メニューを有効にしてください。続いてJavaScriptコンソールを開きます（Safariではoption＋command＋C、ほかの多くのブラウザではF12）。",
+ "Paste the code, press Return, and follow what the browser says if it asks you to allow pasting.": "コードを貼り付けてreturnキーを押します。貼り付けの許可を求められたら、ブラウザの案内に従ってください。",
+ "A new Blade tab shows the result. If the browser blocks the new tab, a scan file is saved for you to open instead.": "新しいBladeタブに結果が表示されます。ブラウザが新しいタブをブロックした場合は、代わりにスキャンファイルが保存されるので、それを開いてください。",
+ "Only paste code you trust. This is the same code as the bookmark, and it runs only on the page where you paste it.": "信頼できるコードだけを貼り付けてください。ブックマークと同じコードで、貼り付けたページでのみ実行されます。",
+ "Prefer a browser extension? One click, no bookmarks bar": "ブラウザ拡張機能がよければ？ワンクリックで、ブックマークバーは不要です",
+ "A small extension that adds a Blade button to your toolbar. It works in Chrome, Edge, Firefox and Safari. Safari needs one extra step to turn the folder into an app.": "ツールバーにBladeボタンを追加する小さな拡張機能です。Chrome、Edge、Firefox、Safariで動作します。Safariでは、フォルダをアプリに変換する手順がもう1つ必要です。",
+ "Download the extension (ZIP)": "拡張機能をダウンロード（ZIP）",
+ "Copy a prompt for Safari’s extension maker": "Safariの拡張機能メーカー用のプロンプトをコピー",
+ "The prompt describes the same extension and includes its code, to give to a tool that writes extensions from a description.": "このプロンプトは同じ拡張機能を説明し、そのコードも含みます。説明から拡張機能を作成するツールに渡してください。",
+ "Prefer a terminal? Download the scanner": "ターミナルがよければ？スキャナーをダウンロード",
+ "One file, no install. It needs Node 20 or newer, reads the site from your computer and saves a scan file to open below.": "ファイル1つで、インストールは不要です。Node 20以降が必要で、お使いのコンピュータからサイトを読み取り、下で開けるスキャンファイルを保存します。",
+ "Download blade-scan.mjs": "blade-scan.mjsをダウンロード"
+}

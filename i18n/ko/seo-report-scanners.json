@@ -1,0 +1,17 @@
+{
+ "Safari or no bookmarks bar? Paste the code into the console instead": "Safari이거나 북마크 막대가 없나요? 대신 코드를 콘솔에 붙여넣으세요",
+ "Copy the code:": "코드를 복사하세요:",
+ "Copy console code": "콘솔 코드 복사",
+ "Open the site you want to check. In Safari, turn on the Develop menu in its settings first. Then open the JavaScript console (Option-Command-C in Safari, F12 in most other browsers).": "점검할 사이트를 엽니다. Safari에서는 먼저 설정에서 개발자용 메뉴를 켜세요. 그런 다음 JavaScript 콘솔을 엽니다(Safari에서는 Option-Command-C, 대부분의 다른 브라우저에서는 F12).",
+ "Paste the code, press Return, and follow what the browser says if it asks you to allow pasting.": "코드를 붙여넣고 Return 키를 누른 다음, 브라우저가 붙여넣기 허용을 요청하면 안내에 따르세요.",
+ "A new Blade tab shows the result. If the browser blocks the new tab, a scan file is saved for you to open instead.": "새 Blade 탭에 결과가 표시됩니다. 브라우저가 새 탭을 막으면 대신 스캔 파일이 저장되며, 그 파일을 열면 됩니다.",
+ "Only paste code you trust. This is the same code as the bookmark, and it runs only on the page where you paste it.": "신뢰할 수 있는 코드만 붙여넣으세요. 북마크와 같은 코드이며, 붙여넣은 페이지에서만 실행됩니다.",
+ "Prefer a browser extension? One click, no bookmarks bar": "브라우저 확장 프로그램이 좋으신가요? 클릭 한 번, 북마크 막대 불필요",
+ "A small extension that adds a Blade button to your toolbar. It works in Chrome, Edge, Firefox and Safari. Safari needs one extra step to turn the folder into an app.": "도구 막대에 Blade 버튼을 추가하는 작은 확장 프로그램입니다. Chrome, Edge, Firefox, Safari에서 작동합니다. Safari에서는 폴더를 앱으로 바꾸는 단계가 하나 더 필요합니다.",
+ "Download the extension (ZIP)": "확장 프로그램 다운로드(ZIP)",
+ "Copy a prompt for Safari’s extension maker": "Safari 확장 프로그램 제작 도구용 프롬프트 복사",
+ "The prompt describes the same extension and includes its code, to give to a tool that writes extensions from a description.": "이 프롬프트는 같은 확장 프로그램을 설명하고 코드도 포함합니다. 설명으로 확장 프로그램을 만들어 주는 도구에 전달하세요.",
+ "Prefer a terminal? Download the scanner": "터미널이 좋으신가요? 스캐너 다운로드",
+ "One file, no install. It needs Node 20 or newer, reads the site from your computer and saves a scan file to open below.": "파일 하나이며 설치가 필요 없습니다. Node 20 이상이 필요하고, 사용 중인 컴퓨터에서 사이트를 읽어 아래에서 열 수 있는 스캔 파일을 저장합니다.",
+ "Download blade-scan.mjs": "blade-scan.mjs 다운로드"
+}

@@ -254,3 +254,21 @@ test('the crawler stops at its page limit and says what it left out', async () =
   assert.ok(scan.unchecked > 0);
   assert.equal(readSiteScan(scan).complete, false);
 });
+
+test('the terminal scanner and the extension are valid code built from the same crawler', async () => {
+  const { scannerScript } = await import('../src/tools/lib/audit/site-cli.js');
+  const { makeZip, extensionFiles, extensionPrompt } = await import('../src/tools/lib/audit/site-extension.js');
+  const { siteSnippet } = await import('../src/tools/lib/audit/site-collect.js');
+  const { readZip } = await import('../src/tools/lib/files/zip.js');
+  assert.doesNotThrow(() => new Function(siteSnippet('https://blade.example/seo-report/', 100)));
+  assert.match(scannerScript(), /^#!\/usr\/bin\/env node/);
+  const files = extensionFiles('https://blade.example/seo-report/', 25);
+  assert.deepEqual(Object.keys(files), ['manifest.json', 'background.js', 'crawler.js', 'README.txt']);
+  const manifest = JSON.parse(files['manifest.json']);
+  assert.deepEqual(manifest.permissions, ['activeTab', 'scripting']);
+  assert.ok(!manifest.host_permissions && !manifest.content_scripts);
+  assert.match(files['crawler.js'], /blade\.example\/seo-report\/#receive/);
+  assert.match(extensionPrompt('https://blade.example/seo-report/'), /crawler\.js/);
+  const entries = readZip(makeZip(files));
+  assert.deepEqual(entries.map((e) => e.name), Object.keys(files));
+});

@@ -1,0 +1,17 @@
+{
+ "Safari or no bookmarks bar? Paste the code into the console instead": "Safari ou sem barra de favoritos? Cole o código no console",
+ "Copy the code:": "Copie o código:",
+ "Copy console code": "Copiar código do console",
+ "Open the site you want to check. In Safari, turn on the Develop menu in its settings first. Then open the JavaScript console (Option-Command-C in Safari, F12 in most other browsers).": "Abra o site que você quer verificar. No Safari, ative antes o menu Desenvolver nos ajustes. Depois abra o console do JavaScript (Option-Command-C no Safari, F12 na maioria dos outros navegadores).",
+ "Paste the code, press Return, and follow what the browser says if it asks you to allow pasting.": "Cole o código, pressione Return e siga as instruções do navegador se ele pedir permissão para colar.",
+ "A new Blade tab shows the result. If the browser blocks the new tab, a scan file is saved for you to open instead.": "Uma nova aba do Blade mostra o resultado. Se o navegador bloquear a nova aba, um arquivo de análise é salvo para você abrir no lugar.",
+ "Only paste code you trust. This is the same code as the bookmark, and it runs only on the page where you paste it.": "Cole apenas código em que você confia. É o mesmo código do favorito e só roda na página em que você o cola.",
+ "Prefer a browser extension? One click, no bookmarks bar": "Prefere uma extensão de navegador? Um clique, sem barra de favoritos",
+ "A small extension that adds a Blade button to your toolbar. It works in Chrome, Edge, Firefox and Safari. Safari needs one extra step to turn the folder into an app.": "Uma pequena extensão que adiciona um botão do Blade à sua barra de ferramentas. Funciona no Chrome, Edge, Firefox e Safari. No Safari, é preciso mais uma etapa para transformar a pasta em um app.",
+ "Download the extension (ZIP)": "Baixar a extensão (ZIP)",
+ "Copy a prompt for Safari’s extension maker": "Copiar um prompt para o criador de extensões do Safari",
+ "The prompt describes the same extension and includes its code, to give to a tool that writes extensions from a description.": "O prompt descreve a mesma extensão e inclui o código dela, para entregar a uma ferramenta que cria extensões a partir de uma descrição.",
+ "Prefer a terminal? Download the scanner": "Prefere um terminal? Baixe o scanner",
+ "One file, no install. It needs Node 20 or newer, reads the site from your computer and saves a scan file to open below.": "Um arquivo, sem instalação. Precisa do Node 20 ou mais recente, lê o site a partir do seu computador e salva um arquivo de análise para abrir abaixo.",
+ "Download blade-scan.mjs": "Baixar blade-scan.mjs"
+}

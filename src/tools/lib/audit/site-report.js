@@ -1,7 +1,10 @@
 // The SEO Report Card screen: sets up the bookmarklet, takes a site scan or site files, and shows the grade.
 import { t } from '../../../core/i18n.js';
 import { makeFile, ToolError } from '../../../core/values.js';
-import { siteBookmarklet, readSiteScan } from './site-collect.js';
+import { siteBookmarklet, siteSnippet, readSiteScan } from './site-collect.js';
+import { scannerScript } from './site-cli.js';
+import { makeZip, extensionFiles, extensionPrompt } from './site-extension.js';
+import { consoleBox } from './console-paste.js';
 import { readScan } from './collect.js';
 import { gradeSite } from './site-grade.js';
 import { scanFromFiles } from './site-files.js';
@@ -145,7 +148,20 @@ export function siteReport(root, ctx) {
       h('li', t('Click the bookmark. A new Blade tab shows the progress, then the report. Keep both tabs open.'))),
     h('p', h('small', t('If you change the page limit, drag the button to your bookmarks again.'))),
     h('p', h('small', t('On iPhone and iPad: copy the bookmarklet, bookmark any page, then edit that bookmark and paste the code as its address.'))),
-    h('p', h('small', t('Pages are requested without your cookies and go straight to the Blade tab. Nothing is uploaded. Some sites block bookmarklets or the connection between tabs; if only the connection is blocked, a scan file is saved for you to open below.'))));
+    h('p', h('small', t('Pages are requested without your cookies and go straight to the Blade tab. Nothing is uploaded. Some sites block bookmarklets or the connection between tabs; if only the connection is blocked, a scan file is saved for you to open below.'))),
+    consoleBox(ctx, () => siteSnippet(here, Number(limit.value))),
+    h('details',
+      h('summary', t('Prefer a browser extension? One click, no bookmarks bar')),
+      h('p', t('A small extension that adds a Blade button to your toolbar. It works in Chrome, Edge, Firefox and Safari. Safari needs one extra step to turn the folder into an app.')),
+      h('div.row',
+        button(t('Download the extension (ZIP)'), () => download(makeFile('blade-site-scanner.zip', makeZip(extensionFiles(here, Number(limit.value))), 'application/zip'))),
+        button(t('Copy a prompt for Safari’s extension maker'), () => copy(extensionPrompt(here, Number(limit.value))))),
+      h('p', h('small', t('The prompt describes the same extension and includes its code, to give to a tool that writes extensions from a description.')))),
+    h('details',
+      h('summary', t('Prefer a terminal? Download the scanner')),
+      h('p', t('One file, no install. It needs Node 20 or newer, reads the site from your computer and saves a scan file to open below.')),
+      h('div.row', button(t('Download blade-scan.mjs'), () => download(makeFile('blade-scan.mjs', scannerScript(), 'text/javascript')))),
+      h('pre', h('code', 'node blade-scan.mjs https://example.com --pages 100'))));
 
   const offline = h('div.box',
     h('h2', t('Grade site files or a saved scan')),

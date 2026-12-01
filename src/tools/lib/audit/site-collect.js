@@ -289,6 +289,13 @@ export const siteBookmarklet = (pageUrl, maxPages = 100) => {
   return `javascript:${encodeURIComponent(`void (${collectSite.toString()})(${JSON.stringify(url.href)},${JSON.stringify(url.origin)},${Math.trunc(maxPages)})`)}`;
 };
 
+/** The same crawler as plain code to paste into a browser's console, for browsers that block bookmarklets. */
+export const siteSnippet = (pageUrl, maxPages = 100) => {
+  const url = new URL(pageUrl);
+  url.hash = 'receive';
+  return `(${collectSite.toString()})(${JSON.stringify(url.href)},${JSON.stringify(url.origin)},${Math.trunc(maxPages)});`;
+};
+
 const MAX_PAGES = 600;
 const MAX_TOTAL = 40_000_000;
 const str = (v, max = 2000) => (typeof v === 'string' ? v.slice(0, max) : '');

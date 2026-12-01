@@ -24,17 +24,19 @@ Live at **[wemiller.com/tools/blade](https://wemiller.com/tools/blade/)** in Eng
 | PDF & Files | merge, split, rotate PDFs; ZIP, gzip; file inspection |
 | Emoji & ASCII Art | emoji lookup in 9 languages; pictures, GIFs and lettering as terminal art |
 | Marketing & SEO | UTM links, meta and social tags, schema, copy checks, campaign math |
-| Site Audits | SEO page audit, HTML and CSS validators, accessibility scan, HAR and Lighthouse reports, a scan-this-page bookmarklet |
+| Site Audits | whole-site SEO report card, SEO page audit, HTML and CSS validators, accessibility scan, HAR and Lighthouse reports, a scan-this-page bookmarklet |
 | Calculators & Units | unit conversion, finance, statistics |
 | Date & Time | timestamps, time zones, cron, durations |
 
 ## Site audits
 
-Blade never fetches the site you are checking: browsers don't let one site read another, and Blade
-has no server. You give it the page instead.
+Blade never fetches the site you are checking: browsers don't let one site read another unless it
+allows it, Blade's security policy only lets it talk to its own origin, and it has no server. You
+give it the page instead, or run a bookmarklet on the site.
 
 | Tool | You give it | It checks |
 |---|---|---|
+| SEO Report Card | one click on a bookmarklet, or the site's files | the whole site, graded A to F |
 | SEO Page Audit | HTML source | titles, descriptions, indexing, canonical, headings, images, links, social tags, hreflang, structured data |
 | HTML Validator | HTML source | standards errors such as bad nesting, duplicate IDs and outdated elements (html-validate) |
 | CSS Validator | CSS, or HTML with style blocks | syntax, unclosed braces, unknown properties and invalid values (css-tree) |
@@ -43,7 +45,25 @@ has no server. You give it the page instead.
 | Lighthouse Report Reader | a saved JSON report | scores, key measurements, what to fix first |
 | Scan This Page | one click on a bookmarklet | the finished page: SEO, accessibility, load timings and HTML validation |
 
-The bookmarklet hands the page to a new Blade tab with `postMessage`. It leaves out form entries,
+### SEO Report Card
+
+On a live site, the bookmarklet reads up to 25, 100 or 300 pages of that site from inside it, with
+`robots.txt` and the sitemaps, without cookies. It skips links that look like they do something
+(sign out, unsubscribe, add to cart). You can also drop a ZIP or the HTML files of a built site.
+
+Rules cover crawling and indexing (25), page content (30), links and structure (18), mobile and
+speed (15) and sharing and rich results (12). A rule scores the share of pages that pass it, with
+broken links and server errors counted five times over. Rules that cannot be checked are left out,
+not passed. A site that blocks the home page from search cannot score above 40, and one without
+HTTPS cannot score above 69. The report lists fixes by points lost and exports to a printable HTML
+page, CSV, JSON or text.
+
+The score is Blade's own. It does not measure rankings, backlinks or keywords. Pages are read as
+the server sends them, so content added by scripts is not seen.
+
+### One page at a time
+
+The Scan This Page bookmarklet hands the page to a new Blade tab with `postMessage`. It leaves out form entries,
 script code and query strings in file addresses, but the page's text and links are included. If a
 site cuts the link between the tabs, it saves a scan file to open in Blade.
 

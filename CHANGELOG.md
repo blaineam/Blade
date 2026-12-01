@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0 — 2026-12-01
+
+- SEO Report Card: grades a whole website from A to F, with fixes listed by points lost and a
+  report to share. A bookmarklet reads up to 300 pages from the live site, or you can drop the
+  site's files. In all 9 languages.
+
 ## 1.3.0 — 2026-12-01
 
 - Tables: CSV Editor, merger, splitter, group and total, pivot table, column renamer, calculated

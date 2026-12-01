@@ -234,6 +234,21 @@ iframe.sandbox { width: 100%; min-height: 360px; border: 1px solid var(--line); 
 /* The page being checked is laid out off screen, so sizes and colors can be measured. */
 .audit-frame { position: fixed; left: -20000px; top: 0; height: 900px; border: 0; pointer-events: none; }
 .bookmarklet { cursor: grab; }
+.field-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+.field-row input { flex: 1 1 220px; min-width: 0; }
+.score-top { display: flex; align-items: center; gap: 18px; margin: 8px 0 14px; }
+.grade-ring { display: grid; place-items: center; flex: none; width: 96px; height: 96px; border: 6px solid currentColor; border-radius: 50%; font-size: 3rem; font-weight: 800; }
+.score-number { font-size: 1.8rem; font-weight: 700; }
+.grade-a, .grade-b { color: var(--ok); }
+.grade-c, .grade-d { color: #9a6200; }
+.grade-f { color: var(--danger); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(.grade-c, .grade-d) { color: #ffc861; } }
+:root[data-theme="dark"] :is(.grade-c, .grade-d) { color: #ffc861; }
+.score-bars { display: flex; flex-direction: column; gap: 6px; margin: 12px 0; }
+.score-bar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(80px, 2fr) 3ch; align-items: center; gap: 10px; }
+.score-bar progress { width: 100%; }
+.findings .points { color: var(--muted); white-space: nowrap; }
+td.address { min-width: 200px; overflow-wrap: anywhere; }
 
 /* csv editor */
 .table-wrap.sheet { max-height: 65vh; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }

@@ -55,6 +55,14 @@ const SAMPLE_LIGHTHOUSE = JSON.stringify({
 }, null, 2);
 
 export default [{
+  id: 'seo-report',
+  name: msg('SEO Report Card'),
+  cat: 'audit',
+  desc: msg('Grade a whole website from A to F against SEO best practices, with what to fix first and a report you can share.'),
+  tags: ['seo report', 'seo score', 'seo grade', 'website grader', 'site audit', 'site crawler', 'broken link checker', 'duplicate titles', 'sitemap', 'robots.txt', 'technical seo', 'client report', 'seo'],
+  in: 'none',
+  ui: async (root, ctx) => (await import('./lib/audit/site-report.js')).siteReport(root, ctx),
+}, {
   id: 'page-scan',
   name: msg('Scan This Page'),
   cat: 'audit',

@@ -11,6 +11,7 @@ import { renderPoster, renderIcon } from './og.mjs';
 import { LANGUAGES, setLanguage, t } from '../src/core/i18n.js';
 import { CATEGORIES, getCategory, chainable } from '../src/core/registry.js';
 import { toCommand, parseSteps } from '../src/core/link.js';
+import { htmlValidateWithoutEval } from './stubs.mjs';
 import presets from '../src/core/presets.js';
 
 const require = createRequire(import.meta.url);
@@ -68,7 +69,7 @@ const result = await esbuild.build({
   chunkNames: 'chunks/[name]-[hash]',
   assetNames: 'files/[name]-[hash]',
   loader: { '.wasm': 'file' },
-  plugins: [emptyNodeBuiltins],
+  plugins: [htmlValidateWithoutEval, emptyNodeBuiltins],
   define: { 'process.env.NODE_ENV': '"production"' },
   legalComments: 'none',
   logLevel: 'warning',

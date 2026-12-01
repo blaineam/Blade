@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0 — 2026-12-01
+
+- HTML Validator and CSS Validator, which check against web standards on your device.
+- Scan This Page now includes an HTML validation report.
+
 ## 1.1.0 — 2026-12-01
 
 New **Site Audits** category, in all 9 languages:

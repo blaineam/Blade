@@ -63,7 +63,7 @@ export function suggestFor(value) {
   if (/"lighthouseVersion"\s*:/.test(s.slice(0, 5000))) out.push('lighthouse-report');
   if (/^[\[{]/.test(s)) out.push('json-format', 'json-minify', 'json-to-yaml', 'json-to-typescript', 'json-to-csv');
   if (/^<svg[\s>]/i.test(s) || /^<\?xml[\s\S]*<svg/i.test(s)) out.push('svg-optimize', 'svg-to-png');
-  else if (/^<(!doctype html|html|div|head|body)/i.test(s)) out.push('html-format', 'html-minify', 'seo-audit', 'accessibility-scan', 'html-to-markdown');
+  else if (/^<(!doctype html|html|div|head|body)/i.test(s)) out.push('html-format', 'html-minify', 'seo-audit', 'accessibility-scan', 'html-validate', 'html-to-markdown');
   else if (/^<\?xml|^<[\w:-]+[\s>]/.test(s)) out.push('xml-format', 'xml-to-json');
   if (/^https?:\/\/\S+$/.test(s)) out.push('url-parse', 'url-decode', 'qr-code', 'utm-builder', 'url-clean');
   if (/%[0-9a-f]{2}/i.test(s)) out.push('url-decode');

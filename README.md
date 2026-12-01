@@ -23,7 +23,7 @@ Live at **[wemiller.com/tools/blade](https://wemiller.com/tools/blade/)** in Eng
 | Images | convert, compress, resize and edit, **keeping animation** in GIF, APNG and WebP |
 | PDF & Files | merge, split, rotate PDFs; ZIP, gzip; file inspection |
 | Marketing & SEO | UTM links, meta and social tags, schema, copy checks, campaign math |
-| Site Audits | SEO page audit, accessibility scan, HAR and Lighthouse reports, a scan-this-page bookmarklet |
+| Site Audits | SEO page audit, HTML and CSS validators, accessibility scan, HAR and Lighthouse reports, a scan-this-page bookmarklet |
 | Calculators & Units | unit conversion, finance, statistics |
 | Date & Time | timestamps, time zones, cron, durations |
 
@@ -35,14 +35,22 @@ has no server. You give it the page instead.
 | Tool | You give it | It checks |
 |---|---|---|
 | SEO Page Audit | HTML source | titles, descriptions, indexing, canonical, headings, images, links, social tags, hreflang, structured data |
+| HTML Validator | HTML source | standards errors such as bad nesting, duplicate IDs and outdated elements (html-validate) |
+| CSS Validator | CSS, or HTML with style blocks | syntax, unclosed braces, unknown properties and invalid values (css-tree) |
 | Accessibility Scan | HTML source | automated WCAG rules, using the open-source axe-core engine |
 | HAR File Analyzer | a network recording | weight, failures, redirects, compression, caching, slow and large files |
 | Lighthouse Report Reader | a saved JSON report | scores, key measurements, what to fix first |
-| Scan This Page | one click on a bookmarklet | the finished page: SEO, accessibility and load timings |
+| Scan This Page | one click on a bookmarklet | the finished page: SEO, accessibility, load timings and HTML validation |
 
 The bookmarklet hands the page to a new Blade tab with `postMessage`. It leaves out form entries,
 script code and query strings in file addresses, but the page's text and links are included. If a
 site cuts the link between the tabs, it saves a scan file to open in Blade.
+
+Neither validator is the W3C's own checker. That is an online service, so using it would mean
+sending your page to another server. These run on your device and can disagree with it.
+html-validate normally checks its own settings by generating code, which Blade's Content Security
+Policy forbids, so the build replaces that part (`build/stubs.mjs`) and a test confirms the results
+are unchanged.
 
 The accessibility scan works on a copy of the page with scripts, event handlers and remote files
 removed, inside a frame with its own Content Security Policy. So images, frames and interactive

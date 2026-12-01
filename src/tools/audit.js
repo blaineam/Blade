@@ -20,6 +20,16 @@ const SAMPLE_PAGE = `<!doctype html>
 </body>
 </html>`;
 
+const SAMPLE_INVALID = `<!doctype html>
+<html lang="en">
+<head></head>
+<body>
+  <ul><div id="a">One</div></ul>
+  <p id="a">Two</p>
+  <center>Three</center>
+</body>
+</html>`;
+
 const SAMPLE_HAR = JSON.stringify({
   log: {
     entries: [
@@ -72,6 +82,40 @@ export default [{
   },
   view,
   example: { in: SAMPLE_PAGE, match: /meta description[\s\S]*Not checked/i },
+}, {
+  id: 'html-validate',
+  name: msg('HTML Validator'),
+  cat: 'audit',
+  desc: msg('Check HTML against web standards: bad nesting, duplicate IDs, invalid attributes, outdated elements and more.'),
+  tags: ['w3c', 'w3c validator', 'markup validation', 'html checker', 'lint', 'conformance', 'standards', 'website audit'],
+  opts: [{ id: 'best', type: 'bool', label: msg('Include best practices'), default: false }, format],
+  eachLine: false,
+  accept: '.html,.htm,.xhtml,text/html',
+  placeholder: msg('Paste the page’s HTML source, or drop an .html file…'),
+  run: async (input, o) => {
+    const { validateHtml } = await import('./lib/audit/validate.js');
+    const { emit } = await import('./lib/audit/report.js');
+    return emit(await validateHtml(input, { bestPractices: o.best }), o.format);
+  },
+  view,
+  example: { in: SAMPLE_INVALID, match: /Duplicate ID/ },
+}, {
+  id: 'css-validate',
+  name: msg('CSS Validator'),
+  cat: 'audit',
+  desc: msg('Check CSS for syntax errors, unclosed braces, unknown properties and values that are not valid.'),
+  tags: ['w3c', 'w3c css validator', 'css checker', 'lint', 'stylesheet', 'conformance', 'standards'],
+  opts: [format],
+  eachLine: false,
+  accept: '.css,.html,.htm,text/css,text/html',
+  placeholder: msg('Paste CSS, or HTML with style blocks…'),
+  run: async (input, o) => {
+    const { validateCss } = await import('./lib/audit/validate.js');
+    const { emit } = await import('./lib/audit/report.js');
+    return emit(await validateCss(input), o.format);
+  },
+  view,
+  example: { in: 'a {\n  colr: red;\n  width: 10pz;\n}\n.card { display: grid; gap: 1rem }', match: /colr/ },
 }, {
   id: 'accessibility-scan',
   name: msg('Accessibility Scan'),

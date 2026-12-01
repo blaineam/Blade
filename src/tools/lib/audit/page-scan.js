@@ -1,8 +1,9 @@
-// The Scan This Page screen: sets up the bookmarklet, receives a scan and shows all three reports.
+// The Scan This Page screen: sets up the bookmarklet, receives a scan and shows every report.
 import { t } from '../../../core/i18n.js';
 import { makeFile } from '../../../core/values.js';
 import { bookmarklet, readScan } from './collect.js';
 import { auditSeo } from './seo.js';
+import { validateHtml } from './validate.js';
 import { auditAccessibility } from './a11y.js';
 import { auditTimings } from './perf.js';
 import { drawReport, toText } from './report.js';
@@ -25,6 +26,7 @@ export function pageScan(root, ctx) {
       () => auditSeo(scan.html, { pageUrl: scan.url }),
       () => auditAccessibility(scan.html, { css: scan.css, missingStyles: scan.missingStyles, width: scan.width }, { asset: ctx.asset, signal: controller.signal }),
       () => auditTimings(scan.perf, scan.url),
+      () => validateHtml(scan.html, { rebuilt: true }),
     ];
     const reports = [];
     const slots = jobs.map(() => h('section.box'));

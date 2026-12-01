@@ -1,0 +1,8 @@
+{
+  "wasm/gofmt.wasm": "node_modules/@wasm-fmt/gofmt/gofmt.wasm",
+  "wasm/ruff_fmt.wasm": "node_modules/@wasm-fmt/ruff_fmt/ruff_fmt_bg.wasm",
+  "wasm/shfmt.wasm": "node_modules/@wasm-fmt/shfmt/shfmt.wasm",
+  "wasm/clang-format.wasm": "node_modules/@wasm-fmt/clang-format/clang-format.wasm",
+  "wasm/web-tree-sitter.wasm": "node_modules/web-tree-sitter/web-tree-sitter.wasm",
+  "wasm/tree-sitter-java.wasm": "node_modules/prettier-plugin-java/dist/tree-sitter-java_orchard.wasm"
+}

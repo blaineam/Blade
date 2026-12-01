@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+src/tools.gen.js
+.claude/
+i18n/en/

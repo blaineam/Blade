@@ -1,0 +1,116 @@
+# Blade
+
+**800+ web tools that run entirely in your browser.** No ads, no accounts, no uploads, no tracking.
+Chain them into pipelines ("Blades"), share them with a link, call them from Apple Shortcuts, and
+use them offline.
+
+Live at **[wemiller.com/tools/blade](https://wemiller.com/tools/blade/)** in English, 简体中文,
+日本語, Deutsch, Français, Español, 한국어, Português (Brasil) and Italiano.
+
+## What's inside
+
+| Category | Examples |
+|---|---|
+| Text | case conversion, sort / dedupe / filter lines, regex, diff, extract, Unicode |
+| Encode & Decode | Base64 (whole or line by line), URL, HTML entities, escapes, bases, ciphers |
+| Security & Crypto | hashes, HMAC, AES, bcrypt / Argon2, key pairs, JWT, TOTP, passwords |
+| Data & Formats | JSON, YAML, TOML, XML, CSV: format, validate, query, convert, generate types |
+| Code | format and minify JavaScript, CSS, HTML, SQL and more; Go, Python, shell, C and Java |
+| Web & Network | URL parsing, HTTP reference, subnet math, user agents, server config |
+| Generators | UUID / ULID, QR codes, barcodes, placeholder data |
+| Color | converters, harmonies, palettes, contrast, color-vision simulation |
+| Design & CSS | gradients, shadows, shapes, type scales, SVG graphics |
+| Images | convert, compress, resize and edit, **keeping animation** in GIF, APNG and WebP |
+| PDF & Files | merge, split, rotate PDFs; ZIP, gzip; file inspection |
+| Marketing & SEO | UTM links, meta and social tags, schema, copy checks, campaign math |
+| Calculators & Units | unit conversion, finance, statistics |
+| Date & Time | timestamps, time zones, cron, durations |
+
+## Blades
+
+A Blade is an ordered set of tools; each step's output is the next step's input. Write one in the
+[Forge](https://wemiller.com/tools/blade/forge/) by clicking, or type it like a shell command:
+
+```
+trim-lines | remove-empty-lines | dedupe-lines | sort-lines | base64-encode --each
+```
+
+`--each` runs a text step once per line. The same Blade as a link:
+
+```
+https://wemiller.com/tools/blade/forge/#b=trim-lines/remove-empty-lines/dedupe-lines/sort-lines/base64-encode;each
+```
+
+Everything after `#` stays in the browser. Steps are separated by `/`, options by `;`.
+
+| Fragment key | Meaning |
+|---|---|
+| `b=` | the steps, in link form |
+| `cmd=` | the steps as a URL-encoded command |
+| `name=` | a title |
+| `in=` / `in64=` | input, URL-encoded or URL-safe Base64 |
+| `from=clipboard` | offer a button that reads the clipboard |
+| `run=1` | run on open (use with `/run/`) |
+| `return=` | name of an Apple Shortcut to hand the result to |
+
+Options holding secrets (passphrases, keys) are never written into links.
+
+## Apple Shortcuts
+
+Open `…/tools/blade/run/#b=<steps>&run=1&in=<URL-encoded text>`. Add `return=<Shortcut name>` to get
+the result back into a Shortcut. The full recipe is on the
+[Shortcuts page](https://wemiller.com/tools/blade/shortcuts/). On a Mac you can skip the browser with
+**Run Shell Script**:
+
+```bash
+node ~/Blade/bin/blade.mjs 'json-sort-keys | json-minify'
+```
+
+## Social previews
+
+Every tool, category and ready-made Blade has its own page with a title, description and
+1200×630 poster, so a shared link looks right. A custom Blade lives after the `#`, which link
+previews never see, so it shows the Forge or runner poster.
+
+## Privacy and safety
+
+Tools run in your browser. The Content Security Policy only lets pages talk to Blade's own origin,
+and no tool evaluates what you type. A link from someone else can choose tools, options and input
+text; it cannot run code. Sending a result to a Shortcut takes a tap until you choose to trust that
+Shortcut's name. A pathological regular expression (including one from a link) can freeze its tab;
+closing the tab is the fix.
+
+## Development
+
+```bash
+npm ci
+```
+
+```bash
+npm test
+```
+
+```bash
+npm run build
+```
+
+```bash
+npm run serve
+```
+
+The build writes a static site to `dist/`. To host it elsewhere, set `SITE_ORIGIN` and `BASE_PATH`
+(for example `SITE_ORIGIN=https://example.com BASE_PATH=/ npm run build`). `NO_OG=1` skips posters.
+
+- Adding a tool: [docs/TOOL-API.md](docs/TOOL-API.md)
+- Translations: [docs/TRANSLATING.md](docs/TRANSLATING.md)
+
+## Deployment
+
+wemiller.com's mirror workflow tests `main`, and when it passes records the commit in
+`tools/blade.lock`. The site's deploy builds that commit into `/tools/blade/`. A green push here
+asks the mirror to run if the `PORTFOLIO_DISPATCH_TOKEN` secret is set; otherwise its daily
+schedule picks the change up.
+
+## License
+
+MIT. Bundled libraries keep their own licenses, listed in `licenses.txt` on the built site.

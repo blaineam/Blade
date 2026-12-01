@@ -1,0 +1,12 @@
+{
+ "Blade needs JavaScript: every tool runs in your browser.": "Blade には JavaScript が必要です。すべてのツールはブラウザ内で動作します。",
+ "Free · No ads · Runs in your browser · wemiller.com/tools/blade": "無料 · 広告なし · ブラウザで動作 · wemiller.com/tools/blade",
+ "{count} free tools for developers, designers and marketers. No ads, no uploads, works offline.": "開発者・デザイナー・マーケター向けの {count} 個の無料ツール。広告もアップロードもなく、オフラインでも使えます。",
+ "Chain them into Blades": "つなげて Blade にする",
+ "{count} tools": "{count} 個のツール",
+ "Chain tools like a shell pipeline, then share the Blade as a link.": "シェルのパイプラインのようにツールをつなぎ、Blade をリンクで共有できます。",
+ "Ready-made tool pipelines you can run and share.": "すぐに実行して共有できる、用意済みのツールパイプライン。",
+ "Call any Blade from a Shortcut on iPhone, iPad or Mac.": "iPhone、iPad、Mac のショートカットから任意の Blade を呼び出せます。",
+ "How Blade works: everything stays in your browser.": "Blade の仕組み：すべてはブラウザ内にとどまります。",
+ "Someone shared a Blade with you. Open it to run it in your browser.": "Blade が共有されました。開くとブラウザで実行できます。"
+}

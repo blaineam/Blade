@@ -1,0 +1,8 @@
+{
+  "wasm/webp_enc.wasm": "node_modules/@jsquash/webp/codec/enc/webp_enc.wasm",
+  "wasm/webp_enc_simd.wasm": "node_modules/@jsquash/webp/codec/enc/webp_enc_simd.wasm",
+  "wasm/webp_dec.wasm": "node_modules/@jsquash/webp/codec/dec/webp_dec.wasm",
+  "wasm/mozjpeg_enc.wasm": "node_modules/@jsquash/jpeg/codec/enc/mozjpeg_enc.wasm",
+  "wasm/avif_enc.wasm": "node_modules/@jsquash/avif/codec/enc/avif_enc.wasm",
+  "wasm/oxipng.wasm": "node_modules/@jsquash/oxipng/codec/pkg/squoosh_oxipng_bg.wasm"
+}

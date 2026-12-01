@@ -106,10 +106,9 @@ The build writes a static site to `dist/`. To host it elsewhere, set `SITE_ORIGI
 
 ## Deployment
 
-wemiller.com's mirror workflow tests `main`, and when it passes records the commit in
-`tools/blade.lock`. The site's deploy builds that commit into `/tools/blade/`. A green push here
-asks the mirror to run if the `PORTFOLIO_DISPATCH_TOKEN` secret is set; otherwise its daily
-schedule picks the change up.
+wemiller.com pulls from this public repo, so no tokens or secrets are needed here. Its daily mirror
+workflow (which can also be run by hand) tests `main`, and when it passes records the commit in
+`tools/blade.lock`. The site's deploy builds that commit into `/tools/blade/`.
 
 ## License
 

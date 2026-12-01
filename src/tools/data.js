@@ -2,6 +2,7 @@
 // CSV, INI, .properties, Markdown tables, HTML tables and SQL.
 import { t, msg } from '../core/i18n.js';
 import { ToolError, utf8, formatBytes } from '../core/values.js';
+import { DELIMITERS, papa, parseCsv, csvRows, uniqueNames, widest, asTable, readCsv, writeCsv, delimiterIn, delimiterOut, outputDelimiter, headerOpt, columnsOpt, columnIndexes, oneColumn } from './lib/tables/csv.js';
 
 // ---------------------------------------------------------------------------------------------
 // Shared helpers
@@ -279,55 +280,6 @@ async function writeXml(value, { root = 'root', indent = '2', declaration = true
 }
 
 // ---- tables ---------------------------------------------------------------------------------
-
-const DELIMITERS = { auto: '', ',': ',', ';': ';', tab: '\t', '|': '|' };
-
-async function papa() {
-  const m = await import('papaparse');
-  return m.default || m;
-}
-
-/** CSV text → array of string rows. */
-async function csvRows(text, delimiter = 'auto') {
-  const Papa = await papa();
-  const source = need(text);
-  const result = Papa.parse(source, { delimiter: DELIMITERS[delimiter] ?? '', skipEmptyLines: true });
-  const bad = result.errors.find((e) => e.type === 'Quotes');
-  if (bad) throw new ToolError(t('Invalid CSV: a quoted field is not closed correctly (row {row}).', { row: (bad.row ?? 0) + 1 }));
-  return result.data;
-}
-
-const uniqueNames = (names) => {
-  const used = new Set();
-  return names.map((n, i) => {
-    const base = String(n ?? '') || `column${i + 1}`;
-    let name = base;
-    for (let k = 2; used.has(name); k++) name = `${base}_${k}`;
-    used.add(name);
-    return name;
-  });
-};
-
-const widest = (rows) => rows.reduce((n, r) => Math.max(n, r.length), 0);
-
-/** A table is {header: string[], rows: any[][]}. */
-function asTable(rows, hasHeader = true) {
-  const width = widest(rows);
-  if (width > 5000) throw new ToolError(t('The table has too many columns.'));
-  if (width * rows.length > 5_000_000) throw new ToolError(t('The data expands to too many values.'));
-  const first = hasHeader ? rows[0] || [] : [];
-  const header = uniqueNames(Array.from({ length: width }, (_, i) => first[i]));
-  const body = rows.slice(hasHeader ? 1 : 0).map((r) => Array.from({ length: width }, (_, i) => r[i] ?? ''));
-  return { header, rows: body };
-}
-
-const readCsv = async (text, o) => asTable(await csvRows(text, o.delimiter), o.header !== false);
-
-async function writeCsv(table, { delimiter = ',', header = true, safe = false } = {}) {
-  const Papa = await papa();
-  const rows = header ? [table.header, ...table.rows] : table.rows;
-  return Papa.unparse(rows, { delimiter: DELIMITERS[delimiter] || ',', newline: '\n', escapeFormulae: safe });
-}
 
 const NUMBER = /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/;
 function typed(text) {
@@ -1620,7 +1572,8 @@ function showTable(el, table, h, limit = 200) {
 const csvView = async (el, output, o, { h }) => {
   if (typeof output !== 'string' || !output || output.length > 2_000_000) return;
   const Papa = await papa();
-  const rows = Papa.parse(output, { delimiter: DELIMITERS[o.output || o.delimiter] || '', skipEmptyLines: true }).data;
+  const chosen = o.output === 'same' ? o.delimiter : o.output || o.delimiter;
+  const rows = Papa.parse(output, { delimiter: DELIMITERS[chosen] || (/^[^\r\n"]*\t/.test(output) ? '\t' : ''), skipEmptyLines: true }).data;
   if (rows.length) showTable(el, { header: rows[0], rows: rows.slice(1) }, h);
 };
 
@@ -1631,11 +1584,6 @@ const indentOpt = (def = '2') => ({ id: 'indent', type: 'select', label: msg('In
   choices: [['2', msg('2 spaces')], ['4', msg('4 spaces')], ['tab', msg('Tab')]] });
 const yamlIndentOpt = () => ({ id: 'indent', type: 'select', label: msg('Indent'), default: '2',
   choices: [['2', msg('2 spaces')], ['4', msg('4 spaces')]] });
-const delimiterChoices = [[',', msg('Comma')], [';', msg('Semicolon')], ['tab', msg('Tab')], ['|', msg('Pipe')]];
-const delimiterIn = () => ({ id: 'delimiter', type: 'select', label: msg('Input delimiter'), default: 'auto',
-  choices: [['auto', msg('Detect automatically')], ...delimiterChoices] });
-const delimiterOut = (def = ',', id = 'output') => ({ id, type: 'select', label: msg('Output delimiter'), default: def, choices: delimiterChoices });
-const headerOpt = () => ({ id: 'header', type: 'bool', label: msg('First row is a header'), default: true });
 const typesOpt = (def = true) => ({ id: 'types', type: 'bool', label: msg('Convert numbers, true, false and null'), default: def });
 const flatOpt = () => ({ id: 'flat', type: 'bool', label: msg('Flatten nested objects into columns'), default: true });
 const safeOpt = () => ({ id: 'safe', type: 'bool', label: msg('Neutralise spreadsheet formulas'), default: false });
@@ -1686,35 +1634,11 @@ const csvToObjects = async (input, o) => {
   return records(table, o.types);
 };
 
-function columnIndexes(spec, header) {
-  const out = [];
-  const list = String(spec).split(',').map((x) => x.trim()).filter(Boolean);
-  for (const item of list) {
-    let at = header.indexOf(item);
-    if (at < 0) at = header.findIndex((h) => h.toLowerCase() === item.toLowerCase());
-    const range = at < 0 && /^(\d+)\s*-\s*(\d+)$/.exec(item);
-    if (range) {
-      const from = Number(range[1]);
-      const to = Number(range[2]);
-      if (from < 1 || to > header.length || from > to) throw new ToolError(t('There is no column "{name}".', { name: item }));
-      for (let i = from; i <= to; i++) out.push(i - 1);
-      continue;
-    }
-    if (at < 0 && /^\d+$/.test(item) && Number(item) >= 1 && Number(item) <= header.length) at = Number(item) - 1;
-    if (at < 0) throw new ToolError(t('There is no column "{name}".', { name: item }));
-    out.push(at);
-  }
-  return out;
-}
-
-const oneColumn = (spec, header) => (String(spec).trim() ? columnIndexes(spec, header)[0] : 0);
-const columnsOpt = (id, label) => ({ id, type: 'text', label, default: '', placeholder: msg('Names or numbers, e.g. name, 3') });
-
-const csvTool = (id, name, desc, tags, opts, transform, example) => tool(id, name, desc, ['csv', 'tsv', 'spreadsheet', ...tags], {
-  opts: [...opts, delimiterIn(), delimiterOut()],
+const csvTool = (id, name, desc, tags, opts, transform, example, outputDefault = 'same') => tool(id, name, desc, ['csv', 'tsv', 'spreadsheet', ...tags], {
+  opts: [...opts, delimiterIn(), delimiterOut(outputDefault)],
   run: async (input, o) => {
     const table = await readCsv(input, { delimiter: o.delimiter, header: o.header !== false });
-    return writeCsv(transform(table, o), { delimiter: o.output, header: o.header !== false });
+    return writeCsv(transform(table, o), { delimiter: outputDelimiter(o.output, table), header: o.header !== false });
   },
   view: csvView,
   example,
@@ -2291,14 +2215,15 @@ export default [
     },
     { in: 'a,b\n1,2\n1,2\n1,3', out: 'a,b\n1,2\n1,3' }),
   csvTool('csv-change-delimiter', msg('CSV Delimiter Converter'), msg('Switch a CSV file between commas, semicolons, tabs and pipes with correct quoting.'), ['separator', 'semicolon'],
-    [], (table) => table, { in: 'a;b\n1,5;2', opts: { output: '|' }, out: 'a|b\n1,5|2' }),
+    [], (table) => table, { in: 'a;b\n1,5;2', opts: { output: '|' }, out: 'a|b\n1,5|2' }, ','),
   tool('csv-transpose', msg('CSV Transpose'), msg('Swap the rows and columns of a CSV table.'), ['pivot', 'rotate', 'csv'], {
-    opts: [delimiterIn(), delimiterOut()],
+    opts: [delimiterIn(), delimiterOut('same')],
     run: async (input, o) => {
-      const rows = await csvRows(input, o.delimiter);
+      const parsed = await parseCsv(input, o.delimiter);
+      const { rows } = parsed;
       const width = widest(rows);
       if (width * rows.length > 2_000_000) throw new ToolError(t('The data expands to too many values.'));
-      return writeCsv({ rows: Array.from({ length: width }, (_, i) => rows.map((r) => r[i] ?? '')) }, { delimiter: o.output, header: false });
+      return writeCsv({ rows: Array.from({ length: width }, (_, i) => rows.map((r) => r[i] ?? '')) }, { delimiter: outputDelimiter(o.output, parsed), header: false });
     },
     view: csvView,
     example: { in: PEOPLE, out: 'name,Ada,Alan\nage,36,41' },

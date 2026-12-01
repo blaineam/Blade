@@ -114,8 +114,8 @@ export function judgeRequests(r, entries, { pageUrl = '', headers = true, querie
   }
   r.section(t('By type'), [t('Type'), t('Requests'), t('Transferred')],
     [...kinds].sort((a, b) => b[1][1] - a[1][1]).map(([k, [n, size]]) => [kindLabel(k), num(n), formatBytes(size)]));
-  r.section(t('Slowest requests'), [t('Time'), t('Address')], [...entries].sort((a, b) => b.time - a.time).slice(0, 10).map((e) => [ms(e.time), u(e)]));
-  r.section(t('Largest requests'), [t('Size'), t('Address')], [...entries].filter((e) => e.size > 0).sort((a, b) => b.size - a.size).slice(0, 10).map((e) => [formatBytes(e.size), u(e)]));
+  r.section(t('Slowest requests'), [t('Time'), 'URL'], [...entries].sort((a, b) => b.time - a.time).slice(0, 10).map((e) => [ms(e.time), u(e)]));
+  r.section(t('Largest requests'), [t('Size'), 'URL'], [...entries].filter((e) => e.size > 0).sort((a, b) => b.size - a.size).slice(0, 10).map((e) => [formatBytes(e.size), u(e)]));
 }
 
 function parseJson(text) {

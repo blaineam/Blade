@@ -10,7 +10,7 @@ import { decodeWebp, encodeAnimatedWebp, parseWebp } from './webp.js';
 import { encodeWebpStill, decodeWebpStill, encodeJpeg, encodeAvif, optimisePng } from './codecs.js';
 import { STRIPPERS, jpegSize } from './meta.js';
 import { flattenOn, parseColor } from './pixels.js';
-import { decodeBitmap, rasterizeSvg } from './browser.js';
+import { decodeBitmap, rasterizeSvg, decodeAnimation } from './browser.js';
 import { optimiseSvg, isAnimatedSvg } from './svg.js';
 
 export const MAX_FILE_BYTES = 300 * 1024 * 1024;
@@ -44,7 +44,8 @@ export async function loadImage(file, ctx, { firstOnly = false, svgSize } = {}) 
     }
     default: {
       if (kind.ext === 'avif' && isAnimatedAvif(file.bytes) && !firstOnly) {
-        throw new ToolError(t('"{name}" is an animated AVIF, which Blade can’t read. To keep one still, use Convert Image and choose to keep only the first frame.', { name: file.name }));
+        if (typeof ImageDecoder === 'function' && await ImageDecoder.isTypeSupported('image/avif')) return decodeAnimation(file.bytes, 'image/avif', 'avif', ctx);
+        throw new ToolError(t('"{name}" is an animated AVIF, which this browser can’t read frame by frame. Try a Chromium-based browser, or use Convert Image to keep only the first frame.', { name: file.name }));
       }
       if (kind.ext === 'jpg') { const size = jpegSize(file.bytes); checkSize(size.width, size.height); }
       if (kind.ext === 'bmp') {

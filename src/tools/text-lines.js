@@ -5,6 +5,7 @@ import {
   guard, splitLines, linesOf, mapLines, eachOf, unescapeText, escapeRegExp, compileRegex, chars, graphemes,
   width, pad, randomSource, shuffle, ignoreCaseOpt, delimiterOpts, delimiterOf, splitRow, joinRow,
 } from './text.js';
+import { scan } from './lib/tables/scan.js';
 
 const reverseOpt = { id: 'reverse', type: 'bool', label: msg('Reverse order'), default: false };
 const trimCompareOpt = { id: 'trim', type: 'bool', label: msg('Ignore surrounding spaces'), default: false };
@@ -127,6 +128,15 @@ export function parseSelection(spec, count) {
 }
 
 const rowsOf = (input, delim) => linesOf(input).map((l) => splitRow(l, delim));
+
+/** Like rowsOf, but a quoted cell in comma, semicolon or tab data may run over several lines. */
+function recordsOf(input, delim) {
+  if (![',', ';', '\t'].includes(delim)) return rowsOf(input, delim);
+  const { records, problems } = scan(input, delim);
+  const open = problems.find((p) => p.kind === 'unclosed');
+  if (open) throw new ToolError(t('Line {line}: a quoted cell is never closed.', { line: open.line }));
+  return records.map((r) => (r.cells.length === 1 && r.cells[0] === '' ? [] : r.cells));
+}
 
 function tableSize(rows) {
   let columns = 0;
@@ -761,7 +771,7 @@ export default [
       const norm = (v) => (o.ignorecase ? (v ?? '').trim().toLowerCase() : (v ?? '').trim());
       const index = new Map();
       let extra = 0;
-      for (const row of rowsOf(o.other, delim)) {
+      for (const row of recordsOf(o.other, delim)) {
         if (!row.length) continue;
         const k = norm(row[o.key2 - 1]);
         if (!index.has(k)) index.set(k, []);
@@ -771,7 +781,7 @@ export default [
       }
       const result = [];
       let total = 0;
-      for (const row of rowsOf(input, delim)) {
+      for (const row of recordsOf(input, delim)) {
         if (!row.length || row.every((c) => c === '')) continue;
         const matches = index.get(norm(row[o.key1 - 1])) || (o.type === 'left' ? [Array(extra).fill('')] : []);
         for (const m of matches) {

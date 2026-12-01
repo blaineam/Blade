@@ -1,0 +1,21 @@
+{
+  "wasm/emoji/en.json": "node_modules/emojibase-data/en/compact.json",
+  "wasm/emoji/en.groups.json": "node_modules/emojibase-data/en/messages.json",
+  "wasm/emoji/zh-Hans.json": "node_modules/emojibase-data/zh/compact.json",
+  "wasm/emoji/zh-Hans.groups.json": "node_modules/emojibase-data/zh/messages.json",
+  "wasm/emoji/ja.json": "node_modules/emojibase-data/ja/compact.json",
+  "wasm/emoji/ja.groups.json": "node_modules/emojibase-data/ja/messages.json",
+  "wasm/emoji/de.json": "node_modules/emojibase-data/de/compact.json",
+  "wasm/emoji/de.groups.json": "node_modules/emojibase-data/de/messages.json",
+  "wasm/emoji/fr.json": "node_modules/emojibase-data/fr/compact.json",
+  "wasm/emoji/fr.groups.json": "node_modules/emojibase-data/fr/messages.json",
+  "wasm/emoji/es.json": "node_modules/emojibase-data/es/compact.json",
+  "wasm/emoji/es.groups.json": "node_modules/emojibase-data/es/messages.json",
+  "wasm/emoji/ko.json": "node_modules/emojibase-data/ko/compact.json",
+  "wasm/emoji/ko.groups.json": "node_modules/emojibase-data/ko/messages.json",
+  "wasm/emoji/pt-BR.json": "node_modules/emojibase-data/pt/compact.json",
+  "wasm/emoji/pt-BR.groups.json": "node_modules/emojibase-data/pt/messages.json",
+  "wasm/emoji/it.json": "node_modules/emojibase-data/it/compact.json",
+  "wasm/emoji/it.groups.json": "node_modules/emojibase-data/it/messages.json",
+  "wasm/emoji/shortcodes.json": "node_modules/emojibase-data/en/shortcodes/github.json"
+}

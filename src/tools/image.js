@@ -4,8 +4,7 @@ import { t, msg } from '../core/i18n.js';
 import { ToolError, makeFile, formatBytes, fileToText } from '../core/values.js';
 import {
   checkSize, makeAnim, isAnimated, duration, mapFrames, tick, changeSpeed, setDelay, reverse, boomerang, trimFrames,
-  MAX_FRAMES,
-} from './lib/image/anim.js';
+  MAX_FRAMES, reduceFrames } from './lib/image/anim.js';
 import * as px from './lib/image/pixels.js';
 import { loadImage, saveImage, optimiseFile, encodeImage, resolveFormat, kindOf, baseName } from './lib/image/io.js';
 import { encodeGif } from './lib/image/gif.js';
@@ -1105,6 +1104,29 @@ export default [
     tags: ['backwards', 'rewind', 'reverse animation'],
     opts: animFormatOptions,
     run: (file, o, ctx) => animationEdit(file, o, ctx, reverse),
+  }),
+
+  animTool({
+    id: 'animation-reduce-frames', name: msg('Reduce Animation Frames'),
+    desc: msg('Shrink an animated GIF, WebP, APNG or AVIF by removing frames, while it keeps the same running time.'),
+    tags: ['frame count', 'drop frames', 'lower fps', 'frame rate', 'decimate', 'smaller gif', 'compress animation', 'avif'],
+    accept: 'image/gif,image/webp,image/png,image/apng,image/avif,.avif',
+    opts: [
+      { id: 'mode', type: 'select', label: msg('Reduce by'), default: 'every',
+        choices: [['every', msg('Keeping every Nth frame')], ['drop', msg('Removing every Nth frame')], ['count', msg('A target number of frames')], ['fps', msg('A maximum frame rate')], ['similar', msg('Merging nearly identical frames')]] },
+      { id: 'value', type: 'number', label: msg('N, frame count, frames per second or % difference'), default: 2, min: 0, max: MAX_FRAMES,
+        help: msg('For nearly identical frames, start around 0.5 percent. The difference is averaged over the whole picture, so small moving details count for little.') },
+      ...animFormatOptions,
+    ],
+    run: async (file, o, ctx) => {
+      const anim = await loadImage(file, ctx);
+      if (!isAnimated(anim)) throw new ToolError(t('"{name}" is not animated.', { name: file.name }));
+      const result = await reduceFrames(anim, o.mode, o.value, ctx);
+      // Blade cannot write animated AVIF, so AVIF comes out as animated WebP unless asked otherwise.
+      const format = o.format === 'same' && anim.format === 'avif' ? 'webp' : o.format;
+      const saved = await saveImage(file, result, { ...o, format }, ctx);
+      return saved;
+    },
   }),
 
   animTool({

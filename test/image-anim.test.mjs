@@ -6,7 +6,7 @@ import { loadTools } from '../build/load.mjs';
 import { getTool } from '../src/core/registry.js';
 import { runTool, runPipeline, makeContext } from '../src/core/engine.js';
 import { makeFile } from '../src/core/values.js';
-import { makeAnim, changeSpeed, reverse, boomerang, trimFrames, mergeIdentical, duration } from '../src/tools/lib/image/anim.js';
+import { makeAnim, changeSpeed, reverse, boomerang, trimFrames, mergeIdentical, duration, reduceFrames } from '../src/tools/lib/image/anim.js';
 import * as px from '../src/tools/lib/image/pixels.js';
 import { decodeGif, encodeGif } from '../src/tools/lib/image/gif.js';
 import { decodePng, encodePng, pngChunks, pngChunk, isApng, crc32 } from '../src/tools/lib/image/png.js';
@@ -751,4 +751,16 @@ test('remaining Node-capable tools run: metadata, trim, background removal, soci
   const out = await runTool(getTool('images-to-pdf'), [png, gif], { paper: 'a4' }, { ctx });
   const { PDFDocument } = await import('pdf-lib');
   assert.equal((await PDFDocument.load(out.bytes)).getPageCount(), 7);
+});
+
+test('reducing frames keeps the running time', async () => {
+  const frame = (v, delay) => ({ data: new Uint8Array([v, v, v, 255]), delay });
+  const anim = makeAnim(1, 1, Array.from({ length: 12 }, (_, i) => frame(i * 20, 40 + (i % 3) * 10)), 0, 'gif');
+  const cases = [['every', 3, 4], ['drop', 3, 8], ['drop', 2, 6], ['count', 5, 5], ['count', 99, 12], ['fps', 10, 6], ['similar', 0, 12], ['similar', 100, 1], ['similar', 10, 6]];
+  for (const [mode, value, expected] of cases) {
+    const out = await reduceFrames(anim, mode, value);
+    assert.equal(out.frames.length, expected, `${mode} ${value}`);
+    if (expected > 1) assert.equal(duration(out), duration(anim), `${mode} ${value} duration`);
+    assert.equal(out.frames[0].data, anim.frames[0].data);
+  }
 });

@@ -14,7 +14,7 @@ Live at **[wemiller.com/tools/blade](https://wemiller.com/tools/blade/)** in Eng
 | Text | case conversion, sort / dedupe / filter lines, regex, diff, extract, Unicode |
 | Encode & Decode | Base64 (whole or line by line), URL, HTML entities, escapes, bases, ciphers |
 | Security & Crypto | hashes, HMAC, AES, bcrypt / Argon2, key pairs, JWT, TOTP, passwords |
-| Data & Formats | JSON, YAML, TOML, XML, CSV: format, validate, query, convert, generate types |
+| Data & Formats | JSON, YAML, TOML, XML, CSV: format, validate, query, convert, generate types; a CSV editor, pivot tables, Excel import and export; contacts, calendars, app translation files and property lists |
 | Code | format and minify JavaScript, CSS, HTML, SQL and more; Go, Python, shell, C and Java |
 | Web & Network | URL parsing, HTTP reference, subnet math, user agents, server config |
 | Generators | UUID / ULID, QR codes, barcodes, placeholder data |
@@ -22,6 +22,7 @@ Live at **[wemiller.com/tools/blade](https://wemiller.com/tools/blade/)** in Eng
 | Design & CSS | gradients, shadows, shapes, type scales, SVG graphics |
 | Images | convert, compress, resize and edit, **keeping animation** in GIF, APNG and WebP |
 | PDF & Files | merge, split, rotate PDFs; ZIP, gzip; file inspection |
+| Emoji & ASCII Art | emoji lookup in 9 languages; pictures, GIFs and lettering as terminal art |
 | Marketing & SEO | UTM links, meta and social tags, schema, copy checks, campaign math |
 | Site Audits | SEO page audit, HTML and CSS validators, accessibility scan, HAR and Lighthouse reports, a scan-this-page bookmarklet |
 | Calculators & Units | unit conversion, finance, statistics |
@@ -55,6 +56,19 @@ are unchanged.
 The accessibility scan works on a copy of the page with scripts, event handlers and remote files
 removed, inside a frame with its own Content Security Policy. So images, frames and interactive
 behavior are not tested, and automated rules find only some problems.
+
+## Tables
+
+CSV tools keep the input's delimiter unless you choose another, so tab-separated data stays
+tab-separated. The Excel tools read and write cell values only: formatting, charts and formulas are
+not carried over (reading a formula gives the value the spreadsheet saved), and text written to a
+workbook is always stored as text, never as a formula. Old `.xls` files are not supported.
+
+## Terminal art
+
+Scripts and pasteable commands are rebuilt from characters and colors alone: text can't run, and
+terminal control codes other than color are removed. They use `printf`, and the tests run them in
+`sh`, `bash`, `zsh` and `dash`. Older terminal apps may need the 256-color setting.
 
 ## Blades
 

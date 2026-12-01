@@ -176,7 +176,7 @@ export function splitRow(line, delim) {
 
 export function joinRow(fields, delim) {
   if (![',', ';', '\t'].includes(delim)) return fields.join(delim);
-  return fields.map((f) => (f.includes(delim) || f.startsWith('"') ? `"${f.replace(/"/g, '""')}"` : f)).join(delim);
+  return fields.map((f) => (f.includes(delim) || /["\r\n]/.test(f) ? `"${f.replace(/"/g, '""')}"` : f)).join(delim);
 }
 
 // ---- words and cases -----------------------------------------------------------

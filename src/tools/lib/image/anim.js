@@ -119,3 +119,57 @@ export function trimFrames(anim, first = 1, last = 0, step = 1) {
   }
   return { ...anim, frames };
 }
+
+/** How different two RGBA frames are: 0 (identical) to 100, as the average change per channel. */
+export function difference(a, b) {
+  let sum = 0;
+  for (let i = 0; i < a.length; i++) sum += Math.abs(a[i] - b[i]);
+  return (sum / (a.length * 255)) * 100;
+}
+
+/**
+ * Fewer frames, same running time: a removed frame's time goes to the frame kept before it.
+ *   every   keep every Nth        drop    remove every Nth        count   about `value` frames
+ *   fps     at most `value` per second                            similar merge frames that differ by `value` % or less
+ */
+export async function reduceFrames(anim, mode, value, ctx) {
+  const n = anim.frames.length;
+  const keep = new Array(n).fill(false);
+  keep[0] = true;
+  if (mode === 'every') {
+    const step = Math.max(1, Math.round(value));
+    for (let i = 0; i < n; i += step) keep[i] = true;
+  } else if (mode === 'drop') {
+    const step = Math.max(2, Math.round(value));
+    for (let i = 0; i < n; i++) keep[i] = (i + 1) % step !== 0;
+  } else if (mode === 'count') {
+    const wanted = Math.min(n, Math.max(1, Math.round(value)));
+    for (let k = 0; k < wanted; k++) keep[Math.floor((k * n) / wanted)] = true;
+  } else if (mode === 'fps') {
+    // A frame is kept each time the clock passes the next slot, so the average rate holds.
+    const slot = 1000 / Math.max(0.1, value);
+    let time = 0;
+    let next = 0;
+    for (let i = 0; i < n; i++) {
+      if (time + 0.5 >= next) {
+        keep[i] = true;
+        while (next <= time + 0.5) next += slot;
+      }
+      time += anim.frames[i].delay;
+    }
+  } else {
+    // Compared with the last frame kept, so slow changes still add up to a new frame.
+    let last = 0;
+    for (let i = 1; i < n; i++) {
+      await tick(ctx, (i / n) * 0.5);
+      if (difference(anim.frames[last].data, anim.frames[i].data) > value) { keep[i] = true; last = i; }
+    }
+  }
+  const frames = [];
+  for (let i = 0; i < n; i++) {
+    if (keep[i]) frames.push({ data: anim.frames[i].data, delay: anim.frames[i].delay });
+    else frames.at(-1).delay += anim.frames[i].delay;
+  }
+  if (frames.length === 1) frames[0].delay = 0;
+  return { ...anim, frames };
+}

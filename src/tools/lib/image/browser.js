@@ -2,7 +2,7 @@
 // Nothing here touches the DOM until a function is called.
 import { t } from '../../../core/i18n.js';
 import { ToolError } from '../../../core/values.js';
-import { checkSize } from './anim.js';
+import { checkSize, makeAnim, tick } from './anim.js';
 import { svgSize } from './svg.js';
 
 const unavailable = () => new ToolError(t('This step needs a web browser.'));
@@ -40,6 +40,46 @@ export async function decodeBitmap(bytes, mime) {
     return { data: readPixels(context, width, height), width, height };
   } finally {
     bitmap.close();
+  }
+}
+
+/** Every frame of an animation, using the browser's own decoder (not in every browser). */
+export async function decodeAnimation(bytes, mime, format, ctx) {
+  const decoder = new ImageDecoder({ data: bytes.slice(), type: mime, preferAnimation: true });
+  try {
+    await decoder.tracks.ready;
+    await decoder.completed;
+    const track = decoder.tracks.selectedTrack;
+    const count = track.frameCount;
+    let context;
+    let width = 0;
+    let height = 0;
+    const frames = [];
+    for (let i = 0; i < count; i++) {
+      await tick(ctx, (i / count) * 0.5);
+      const { image } = await decoder.decode({ frameIndex: i });
+      try {
+        if (!context) {
+          width = image.displayWidth;
+          height = image.displayHeight;
+          checkSize(width, height, count);
+          context = canvas2d(width, height);
+        }
+        context.clearRect(0, 0, width, height);
+        context.drawImage(image, 0, 0);
+        // The decoder counts in microseconds.
+        frames.push({ data: readPixels(context, width, height).slice(), delay: Math.max(10, Math.round((image.duration || 100_000) / 1000)) });
+      } finally {
+        image.close();
+      }
+    }
+    const loop = Number.isFinite(track.repetitionCount) ? track.repetitionCount + 1 : 0;
+    return makeAnim(width, height, frames, loop, format);
+  } catch (error) {
+    if (error instanceof ToolError) throw error;
+    throw new ToolError(t('This browser cannot open this image format.'));
+  } finally {
+    decoder.close();
   }
 }
 

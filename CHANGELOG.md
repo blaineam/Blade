@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.3.0 — 2026-12-01
+
+- Tables: CSV Editor, merger, splitter, group and total, pivot table, column renamer, calculated
+  column, find and replace, cleaner, validator, and Excel to CSV and back.
+- File formats: SRT and VTT subtitles, vCard contacts, ICS calendars, Apple, Android and gettext
+  translation files, Xcode string catalogs, property lists, patches, front matter, server access
+  logs, version numbers and email lists.
+- Emoji lookup, and ASCII art from pictures, GIFs, text and ANSI, including safe shell scripts.
+- Reduce Animation Frames for GIF, WebP, APNG and, where the browser can read it, animated AVIF.
+- Fixed: CSV tools turned tab-separated input into comma-separated output. Joining tables mangled
+  quotation marks and multi-line cells.
+
 ## 1.2.0 — 2026-12-01
 
 - HTML Validator and CSS Validator, which check against web standards on your device.

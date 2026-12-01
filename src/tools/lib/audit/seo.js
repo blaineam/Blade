@@ -245,7 +245,7 @@ export async function auditSeo(html, { pageUrl = '', keyword = '' } = {}) {
       [title, t('Title')], [description, t('Meta description')], [h1.map((x) => x.text).join(' '), t('Main heading')],
       [text.slice(0, 600), t('Opening text')],
     ];
-    if (page) places.push([decodeURI(page.pathname).replace(/[-_/]+/g, ' '), t('Address')]);
+    if (page) places.push([decodeURI(page.pathname).replace(/[-_/]+/g, ' '), t('Page URL')]);
     const missing = places.filter(([where]) => !fold(where).includes(phrase)).map(([, label]) => label);
     if (missing.length) r.warning(t('The focus phrase “{phrase}” is missing from some places', { phrase: keyword.trim() }), '', missing);
     else r.pass(t('The focus phrase appears in all the key places'));

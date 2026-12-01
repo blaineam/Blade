@@ -17,6 +17,7 @@ export const CATEGORIES = [
   { id: 'image', name: msg('Images'), icon: '▣', hue: 25, desc: msg('Convert, compress, resize and edit images, keeping animation where possible.') },
   { id: 'files', name: msg('PDF & Files'), icon: '⎙', hue: 10, desc: msg('Work with PDFs, archives and files without uploading them.') },
   { id: 'marketing', name: msg('Marketing & SEO'), icon: '↗', hue: 135, desc: msg('Campaign links, meta tags, social previews, copy checks and metrics.') },
+  { id: 'audit', name: msg('Site Audits'), icon: '◎', hue: 175, desc: msg('Check a website’s SEO, accessibility and speed, without uploading anything.') },
   { id: 'calc', name: msg('Calculators & Units'), icon: '∑', hue: 95, desc: msg('Units, finance, statistics and everyday math.') },
   { id: 'time', name: msg('Date & Time'), icon: '◷', hue: 55, desc: msg('Timestamps, time zones, durations, cron and calendars.') },
 ];

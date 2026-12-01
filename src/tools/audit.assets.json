@@ -1,0 +1,11 @@
+{
+  "wasm/axe/axe.min.js": "node_modules/axe-core/axe.min.js",
+  "wasm/axe/de.json": "node_modules/axe-core/locales/de.json",
+  "wasm/axe/es.json": "node_modules/axe-core/locales/es.json",
+  "wasm/axe/fr.json": "node_modules/axe-core/locales/fr.json",
+  "wasm/axe/it.json": "node_modules/axe-core/locales/it.json",
+  "wasm/axe/ja.json": "node_modules/axe-core/locales/ja.json",
+  "wasm/axe/ko.json": "node_modules/axe-core/locales/ko.json",
+  "wasm/axe/pt_BR.json": "node_modules/axe-core/locales/pt_BR.json",
+  "wasm/axe/zh_CN.json": "node_modules/axe-core/locales/zh_CN.json"
+}

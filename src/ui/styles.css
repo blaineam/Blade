@@ -61,7 +61,7 @@ select.compact { width: auto; padding: 5px 8px; font-size: .85rem; max-width: 13
 }
 .top nav a { white-space: nowrap; }
 .foot { border-top: 1px solid var(--line); padding: 22px 16px calc(22px + env(safe-area-inset-bottom)); text-align: center; color: var(--muted); font-size: .88rem; }
-.foot p { margin: 6px 0; }
+.foot p { margin: 6px 0; display: flex; flex-wrap: wrap; justify-content: center; row-gap: 4px; }
 .foot a { margin: 0 8px; white-space: nowrap; }
 .runner .top nav, .runner .search-trigger, .runner .foot { display: none; }
 
@@ -215,3 +215,22 @@ iframe.sandbox { width: 100%; min-height: 360px; border: 1px solid var(--line); 
 
 /* prerendered content shown before the app starts */
 .prerender { max-width: 760px; margin: 40px auto; padding: 0 16px; }
+
+/* site audits */
+.findings { list-style: none; padding: 0; margin: 12px 0; display: flex; flex-direction: column; gap: 6px; }
+.findings > li { border: 1px solid var(--line); border-radius: 9px; padding: 7px 10px; min-width: 0; }
+.findings summary { cursor: pointer; }
+.findings .mark { display: inline-grid; place-items: center; width: 1.35em; height: 1.35em; margin-right: 8px; border-radius: 50%; font: 700 .8rem var(--mono); border: 1px solid currentColor; }
+.findings .plain .mark { margin-left: 1.1em; }
+.findings p, .findings ul { margin: 6px 0 0; overflow-wrap: anywhere; font-size: .88rem; }
+.findings ul { padding-left: 20px; }
+.findings code { white-space: pre-wrap; }
+.sev-error { color: var(--danger); }
+.sev-warning { color: #9a6200; }
+.sev-notice { color: var(--muted); }
+.sev-pass { color: var(--ok); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sev-warning { color: #ffc861; } }
+:root[data-theme="dark"] .sev-warning { color: #ffc861; }
+/* The page being checked is laid out off screen, so sizes and colors can be measured. */
+.audit-frame { position: fixed; left: -20000px; top: 0; height: 900px; border: 0; pointer-events: none; }
+.bookmarklet { cursor: grab; }

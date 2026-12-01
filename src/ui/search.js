@@ -50,6 +50,7 @@ export function suggestFor(value) {
     if (type.startsWith('image/')) return ['image-optimize', 'image-convert', 'image-resize', 'image-crop', 'image-metadata', 'favicon-generator', 'image-palette', 'file-to-base64'];
     if (type === 'application/pdf') return ['pdf-merge', 'pdf-split', 'pdf-rotate', 'pdf-info', 'file-hash'];
     if (type.startsWith('video/')) return ['video-to-gif', 'video-frame', 'file-hash'];
+    if (/\.har$/i.test(name)) return ['har-analyzer', 'json-format', 'file-hash'];
     if (/\.(zip)$/i.test(name)) return ['zip-extract', 'file-hash'];
     if (/\.(gz|tgz)$/i.test(name)) return ['gunzip', 'file-hash'];
     return ['file-hash', 'file-to-base64', 'zip-create', 'gzip', 'hex-dump'];
@@ -58,9 +59,11 @@ export function suggestFor(value) {
   if (!s) return [];
   const out = [];
   if (/^eyJ[\w-]+\.[\w-]+\.[\w-]*$/.test(s)) out.push('jwt-decode');
+  if (/^\{\s*"log"\s*:/.test(s)) out.push('har-analyzer');
+  if (/"lighthouseVersion"\s*:/.test(s.slice(0, 5000))) out.push('lighthouse-report');
   if (/^[\[{]/.test(s)) out.push('json-format', 'json-minify', 'json-to-yaml', 'json-to-typescript', 'json-to-csv');
   if (/^<svg[\s>]/i.test(s) || /^<\?xml[\s\S]*<svg/i.test(s)) out.push('svg-optimize', 'svg-to-png');
-  else if (/^<(!doctype html|html|div|head|body)/i.test(s)) out.push('html-format', 'html-minify', 'html-to-markdown');
+  else if (/^<(!doctype html|html|div|head|body)/i.test(s)) out.push('html-format', 'html-minify', 'seo-audit', 'accessibility-scan', 'html-to-markdown');
   else if (/^<\?xml|^<[\w:-]+[\s>]/.test(s)) out.push('xml-format', 'xml-to-json');
   if (/^https?:\/\/\S+$/.test(s)) out.push('url-parse', 'url-decode', 'qr-code', 'utm-builder', 'url-clean');
   if (/%[0-9a-f]{2}/i.test(s)) out.push('url-decode');

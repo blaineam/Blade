@@ -1,6 +1,6 @@
 # Blade
 
-**800+ web tools that run entirely in your browser.** No ads, no accounts, no uploads, no tracking.
+**900+ web tools that run entirely in your browser.** No ads, no accounts, no uploads, no tracking.
 Chain them into pipelines ("Blades"), share them with a link, call them from Apple Shortcuts, and
 use them offline.
 
@@ -28,6 +28,28 @@ Live at **[wemiller.com/tools/blade](https://wemiller.com/tools/blade/)** in Eng
 | Site Audits | whole-site SEO report card, SEO page audit, HTML and CSS validators, accessibility scan, HAR and Lighthouse reports, a scan-this-page bookmarklet |
 | Calculators & Units | unit conversion, finance, statistics |
 | Date & Time | timestamps, time zones, cron, durations |
+
+## File conversions
+
+The **File Converter** takes any file and lists everything it can become; each conversion is also its
+own page ("HEIC to JPG", "DOCX to Markdown"). Today that covers
+
+- documents: DOCX, ODT, RTF, EPUB, PPTX and PDF to text, HTML or Markdown; Markdown, HTML and text to
+  DOCX or EPUB; PDF to PNG or JPG
+- pictures: HEIC, TIFF and Photoshop (PSD) to PNG or JPG; any picture to BMP; plus the existing
+  PNG, JPG, WebP, GIF, AVIF and SVG converters
+- fonts: TTF, OTF, WOFF and EOT
+- 3D models: STL, OBJ and PLY
+- maps: GPX, KML, GeoJSON and CSV points
+- data: MessagePack, CBOR, BSON and Parquet to and from JSON (Parquet also to CSV)
+- subtitles and lyrics: SRT, WebVTT, ASS, SBV, LRC and TTML
+- text encodings and line endings (UTF-8, UTF-16, Windows, Shift_JIS, GBK, Big5, EUC-KR and more)
+- audio and video (below)
+
+Everything runs on your device. The list lives in `src/tools/lib/convert/specs.js`: adding a line there
+adds a tool, a File Converter entry and (after `node build/pairs.mjs`) its translated names. WOFF2 is
+left out because the only WebAssembly builds of its Brotli code create functions at run time, which
+Blade's security policy forbids.
 
 ## Audio and video
 

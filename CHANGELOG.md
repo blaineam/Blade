@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.7.0 — 2026-12-02
+
+- File Converter: drop any file and see what it can become. 70 new conversions: DOCX, ODT, RTF, EPUB,
+  PPTX and PDF to text, HTML or Markdown; Markdown, HTML and text to DOCX or EPUB; PDF to PNG or JPG;
+  HEIC, TIFF and PSD to PNG or JPG; any picture to BMP; fonts (TTF, OTF, WOFF, EOT); 3D models (STL,
+  OBJ, PLY); maps (GPX, KML, GeoJSON, CSV); MessagePack, CBOR, BSON and Parquet; subtitles (ASS, SBV,
+  LRC, TTML with SRT and WebVTT). Text Encoding Converter for garbled text, with line endings. In all
+  9 languages.
+
 ## 1.6.0 — 2026-12-02
 
 - Audio & Video: Audio Converter (MP3, M4A, WAV, Ogg, FLAC), Video Converter (MP4, WebM, MOV, MKV),

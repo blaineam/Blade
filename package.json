@@ -9,7 +9,8 @@
     "build": "node build/build.mjs",
     "serve": "node build/serve.mjs",
     "test": "node --test test/*.test.mjs",
-    "check": "npm test && npm run build"
+    "check": "npm test && npm run build",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@cfworker/json-schema": "^4.1.7",
@@ -86,6 +87,7 @@
     "@expo-google-fonts/noto-sans-jp": "^0.4.4",
     "@expo-google-fonts/noto-sans-kr": "^0.4.4",
     "@expo-google-fonts/noto-sans-sc": "^0.4.4",
+    "@playwright/test": "^1.65.2",
     "@resvg/resvg-js": "^2.6.2",
     "esbuild": "^0.28.2",
     "hyparquet-writer": "^0.18.2"

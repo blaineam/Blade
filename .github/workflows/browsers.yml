@@ -1,0 +1,52 @@
+# Proves the built site works in the three browser engines: Chromium (Chrome, Edge), Firefox (Gecko) and
+# WebKit (Safari). WebKit also runs on macOS, which is the closest thing a CI runner has to Safari itself.
+# The tests (e2e/) open the real pages and run the tools: WebAssembly codecs, web workers, canvas, the
+# service worker, the page's security policy, and phone-width layout.
+name: Browsers
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 5 * * 1'   # browsers change every few weeks, so run on a schedule too
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browsers-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: ${{ matrix.engine }} on ${{ matrix.label }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { engine: chromium, os: ubuntu-latest, label: Linux }
+          - { engine: firefox, os: ubuntu-latest, label: Linux }
+          - { engine: webkit, os: ubuntu-latest, label: Linux }
+          - { engine: webkit, os: macos-latest, label: macOS }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: NO_OG=1 npm run build
+      - run: npx playwright test --project=${{ matrix.engine }}
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-${{ matrix.engine }}-${{ matrix.label }}
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7

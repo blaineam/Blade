@@ -5,3 +5,7 @@ dist/
 src/tools.gen.js
 .claude/
 i18n/en/
+
+# Playwright
+test-results/
+playwright-report/

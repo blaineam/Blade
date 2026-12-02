@@ -7,7 +7,8 @@ import { checkSize, stillAnim, isAnimated } from './anim.js';
 import { decodeGif, encodeGif } from './gif.js';
 import { decodePng, encodePng } from './png.js';
 import { decodeWebp, encodeAnimatedWebp, parseWebp } from './webp.js';
-import { encodeWebpStill, decodeWebpStill, encodeJpeg, encodeAvif, optimisePng } from './codecs.js';
+import { encodeWebpStill, decodeWebpStill, encodeJpeg, encodeAvif, encodeJxl, decodeJxl, optimisePng } from './codecs.js';
+import { encodeQoi, decodeQoi } from './qoi.js';
 import { STRIPPERS, jpegSize } from './meta.js';
 import { flattenOn, parseColor } from './pixels.js';
 import { decodeBitmap, rasterizeSvg, decodeAnimation } from './browser.js';
@@ -34,6 +35,15 @@ export async function loadImage(file, ctx, { firstOnly = false, svgSize } = {}) 
       const anim = await decodeWebp(file.bytes, (b) => decodeWebpStill(b, ctx), ctx);
       return Object.assign(anim, { lossless: info.lossless });
     }
+    case 'jxl': {
+      const image = await decodeJxl(file.bytes, ctx);
+      checkSize(image.width, image.height);
+      return stillAnim(image.width, image.height, image.data, 'jxl');
+    }
+    case 'qoi': {
+      const image = decodeQoi(file.bytes);
+      return stillAnim(image.width, image.height, image.data, 'qoi');
+    }
     case 'svg': {
       const text = new TextDecoder().decode(file.bytes);
       if (!firstOnly && isAnimatedSvg(text)) {
@@ -58,11 +68,11 @@ export async function loadImage(file, ctx, { firstOnly = false, svgSize } = {}) 
   }
 }
 
-export const ENCODABLE = ['png', 'jpeg', 'webp', 'gif', 'avif'];
+export const ENCODABLE = ['png', 'jpeg', 'webp', 'gif', 'avif', 'jxl', 'qoi'];
 export const ANIMATABLE = new Set(['png', 'webp', 'gif']);
-const EXTENSIONS = { png: 'png', jpeg: 'jpg', webp: 'webp', gif: 'gif', avif: 'avif' };
-const MIMES = { png: 'image/png', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', avif: 'image/avif' };
-export const NAMES = { png: 'PNG', jpeg: 'JPEG', webp: 'WebP', gif: 'GIF', avif: 'AVIF' };
+const EXTENSIONS = { png: 'png', jpeg: 'jpg', webp: 'webp', gif: 'gif', avif: 'avif', jxl: 'jxl', qoi: 'qoi' };
+const MIMES = { png: 'image/png', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', avif: 'image/avif', jxl: 'image/jxl', qoi: 'image/qoi' };
+export const NAMES = { png: 'PNG', jpeg: 'JPEG', webp: 'WebP', gif: 'GIF', avif: 'AVIF', jxl: 'JPEG XL', qoi: 'QOI' };
 
 export const resolveFormat = (choice, anim) => (choice && choice !== 'same' ? choice : ENCODABLE.includes(anim.format) ? anim.format : 'png');
 
@@ -96,6 +106,10 @@ export async function encodeImage(anim, format, o = {}, ctx) {
     }
     case 'avif':
       return encodeAvif(first, { quality, lossless: o.lossless }, ctx);
+    case 'jxl':
+      return encodeJxl(first, { quality, lossless: o.lossless }, ctx);
+    case 'qoi':
+      return encodeQoi(first);
     default:
       throw new ToolError(t('Blade can’t write that format.'));
   }

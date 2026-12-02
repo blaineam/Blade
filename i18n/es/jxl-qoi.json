@@ -1,0 +1,9 @@
+{
+ "Quality (JPEG XL)": "Calidad (JPEG XL)",
+ "JPEG XL (still only)": "JPEG XL (solo imagen fija)",
+ "QOI (still only)": "QOI (solo imagen fija)",
+ "Quality (JPEG, WebP, AVIF, JPEG XL)": "Calidad (JPEG, WebP, AVIF, JPEG XL)",
+ "Lossless (WebP, AVIF and JPEG XL)": "Sin pérdida (WebP, AVIF y JPEG XL)",
+ "This JPEG XL file is damaged or not a JPEG XL.": "Este archivo JPEG XL está dañado o no es un JPEG XL.",
+ "This QOI file is damaged or not a QOI.": "Este archivo QOI está dañado o no es un QOI."
+}

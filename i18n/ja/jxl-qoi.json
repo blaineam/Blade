@@ -1,0 +1,9 @@
+{
+ "Quality (JPEG XL)": "品質（JPEG XL）",
+ "JPEG XL (still only)": "JPEG XL（静止画のみ）",
+ "QOI (still only)": "QOI（静止画のみ）",
+ "Quality (JPEG, WebP, AVIF, JPEG XL)": "品質（JPEG、WebP、AVIF、JPEG XL）",
+ "Lossless (WebP, AVIF and JPEG XL)": "ロスレス（WebP、AVIF、JPEG XL）",
+ "This JPEG XL file is damaged or not a JPEG XL.": "このJPEG XLファイルは破損しているか、JPEG XLではありません。",
+ "This QOI file is damaged or not a QOI.": "このQOIファイルは破損しているか、QOIではありません。"
+}

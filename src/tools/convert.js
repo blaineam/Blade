@@ -9,6 +9,10 @@ const SHARED = {
     { id: 'quality', type: 'range', label: msg('Quality (JPEG)'), default: 90, min: 1, max: 100 },
     { id: 'background', type: 'color', label: msg('Background color for transparent areas'), default: '#ffffff' },
   ],
+  jxlOpts: [
+    { id: 'quality', type: 'range', label: msg('Quality (JPEG XL)'), default: 75, min: 1, max: 100 },
+    { id: 'lossless', type: 'bool', label: msg('Lossless'), default: false },
+  ],
   pdfImages: [
     { id: 'pages', type: 'text', label: msg('Pages (for example 1-3, 5; empty for all)'), default: '' },
     { id: 'dpi', type: 'select', label: msg('Resolution (dots per inch)'), default: '150', choices: ['72', '96', '150', '200', '300'] },

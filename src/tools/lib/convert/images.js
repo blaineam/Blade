@@ -95,3 +95,11 @@ export async function anyImageToBmp(file, o, ctx) {
   const bg = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) || 0);
   return makeFile(`${baseName(file.name)}.bmp`, encodeBmp(anim.width, anim.height, anim.frames[0].data, bg), 'image/bmp');
 }
+
+/** Any picture Blade can read, saved as `format` by the same encoders as the image tools. */
+export const imageVia = (format) => async (file, o = {}, ctx) => {
+  const { loadImage } = await import('../image/io.js');
+  check(file);
+  const anim = await loadImage(file, ctx, { firstOnly: true });
+  return saveImage(file, anim, { ...OUT, ...o, format }, ctx);
+};

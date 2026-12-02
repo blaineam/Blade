@@ -52,8 +52,10 @@ own page ("HEIC to JPG", "DOCX to Markdown"). Today that covers
 
 - documents: DOCX, ODT, RTF, EPUB, PPTX, old Word (.doc) and PDF to text, HTML or Markdown (a .doc also to DOCX); Markdown, HTML and text to
   DOCX or EPUB; PDF to PNG or JPG
-- pictures: HEIC, TIFF and Photoshop (PSD) to PNG or JPG; any picture to BMP; plus the existing
-  PNG, JPG, WebP, GIF, AVIF and SVG converters
+- pictures: HEIC, TIFF and Photoshop (PSD) to PNG or JPG; any picture to BMP; JPEG XL and QOI to and
+  from PNG, JPG, WebP, GIF and AVIF (every image tool reads and writes them); plus the existing PNG, JPG,
+  WebP, GIF, AVIF and SVG converters. JPEG XL "lossless" is off by one on a few values in smooth
+  gradients in the WebAssembly build Blade uses; QOI is exact.
 - fonts: TTF, OTF, WOFF and EOT
 - 3D models: STL, OBJ and PLY
 - maps: GPX, KML, GeoJSON and CSV points

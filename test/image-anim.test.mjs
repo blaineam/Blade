@@ -11,7 +11,8 @@ import * as px from '../src/tools/lib/image/pixels.js';
 import { decodeGif, encodeGif } from '../src/tools/lib/image/gif.js';
 import { decodePng, encodePng, pngChunks, pngChunk, isApng, crc32 } from '../src/tools/lib/image/png.js';
 import { decodeWebp, encodeAnimatedWebp, parseWebp, muxWebp, webpChunks } from '../src/tools/lib/image/webp.js';
-import { provideWasm, encodeWebpStill, decodeWebpStill, encodeJpeg, encodeAvif, optimisePng } from '../src/tools/lib/image/codecs.js';
+import { provideWasm, encodeWebpStill, decodeWebpStill, encodeJpeg, encodeAvif, encodeJxl, decodeJxl, optimisePng } from '../src/tools/lib/image/codecs.js';
+import { encodeQoi, decodeQoi } from '../src/tools/lib/image/qoi.js';
 import { stripGif, stripPng, stripWebp, stripJpeg, jpegOrientation, jpegSize } from '../src/tools/lib/image/meta.js';
 import { optimiseFile, loadImage, saveImage } from '../src/tools/lib/image/io.js';
 import { buildIco } from '../src/tools/lib/image/ico.js';
@@ -763,4 +764,52 @@ test('reducing frames keeps the running time', async () => {
     if (expected > 1) assert.equal(duration(out), duration(anim), `${mode} ${value} duration`);
     assert.equal(out.frames[0].data, anim.frames[0].data);
   }
+});
+
+// ---- JPEG XL and QOI ---------------------------------------------------------
+
+const busy = (w, h) => picture(w, h, (x, y) => (y < 10 ? [200, 30, 30, 255] : x % 7 === 0 ? [(x * 6) % 256, (y * 8) % 256, (x * y) % 256, (x + y) % 2 ? 255 : 128] : [10 + (y % 5), 10, 10, 255]));
+
+test('QOI keeps every pixel, with transparency, runs and large jumps, and is recognised', () => {
+  const [w, h] = [40, 30];
+  const data = busy(w, h);
+  const bytes = encodeQoi({ width: w, height: h, data });
+  assert.equal(sniff(bytes).ext, 'qoi');
+  const back = decodeQoi(bytes);
+  assert.deepEqual([back.width, back.height], [w, h]);
+  assert.deepEqual(back.data, data);
+  assert.ok(bytes.length < w * h * 4, 'flat areas are compressed');
+  assert.throws(() => decodeQoi(new Uint8Array(40)), /QOI/);
+  assert.throws(() => decodeQoi(bytes.slice(0, 30)), /QOI/);
+});
+
+test('JPEG XL lossless is exact, lossy is close, and both are recognised', async () => {
+  const [w, h] = [40, 30];
+  const data = busy(w, h);
+  const exact = await encodeJxl({ data, width: w, height: h }, { lossless: true }, ctx);
+  assert.equal(sniff(exact).ext, 'jxl');
+  const back = await decodeJxl(exact, ctx);
+  assert.deepEqual([back.width, back.height], [w, h]);
+  assert.deepEqual(back.data, data);
+  const lossy = await decodeJxl(await encodeJxl({ data, width: w, height: h }, { quality: 80 }, ctx), ctx);
+  let total = 0;
+  for (let i = 0; i < data.length; i++) total += Math.abs(lossy.data[i] - data[i]);
+  assert.ok(total / data.length < 12, `lossy JPEG XL drifted by ${total / data.length}`);
+  await assert.rejects(decodeJxl(new Uint8Array([0xff, 0x0a, 1, 2, 3]), ctx), /JPEG XL/);
+});
+
+test('the image tools read and write JPEG XL and QOI', async () => {
+  const anim = { width: 20, height: 12, loop: 0, format: 'png', frames: [{ data: busy(20, 12), delay: 0 }] };
+  for (const format of ['jxl', 'qoi']) {
+    const out = await saveImage({ name: 'pic.png' }, anim, { format, lossless: true, quality: 90 }, ctx);
+    assert.equal(out.name, `pic.${format}`);
+    assert.equal(out.type, `image/${format}`);
+    const again = await loadImage(out, ctx);
+    assert.equal(again.format, format);
+    assert.deepEqual(again.frames[0].data, anim.frames[0].data);
+    const png = await saveImage(out, again, { format: 'png' }, ctx);
+    assert.equal(png.name, 'pic.png');
+  }
+  const gif = { ...anim, frames: [anim.frames[0], { data: busy(20, 12), delay: 100 }] };
+  await assert.rejects(saveImage({ name: 'a.gif' }, gif, { format: 'jxl' }, ctx), /animat|JPEG XL/i);
 });

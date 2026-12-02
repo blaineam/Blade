@@ -26,6 +26,20 @@ test.describe('pictures', () => {
     expect(startsWith(out.bytes, 0xff, 0xd8, 0xff)).toBe(true);
   });
 
+  test('JPEG XL and QOI, both ways (the JPEG XL codec is WebAssembly)', async ({ page }) => {
+    const problems = watchErrors(page);
+    const [jxl] = await convert(page, 'png-to-jxl', await png());
+    expect(jxl.name).toBe('pic.jxl');
+    expect(startsWith(jxl.bytes, 0xff, 0x0a) || startsWith(jxl.bytes, 0, 0, 0, 0x0c, 0x4a, 0x58, 0x4c, 0x20)).toBe(true);
+    const [back] = await convert(page, 'jxl-to-png', { name: 'pic.jxl', buffer: Buffer.from(jxl.bytes) });
+    expect(startsWith(back.bytes, 0x89, 0x50, 0x4e, 0x47)).toBe(true);
+    const [qoi] = await convert(page, 'png-to-qoi', await png());
+    expect(ascii(qoi.bytes, 0, 4)).toBe('qoif');
+    const [fromQoi] = await convert(page, 'qoi-to-png', { name: 'pic.qoi', buffer: Buffer.from(qoi.bytes) });
+    expect(startsWith(fromQoi.bytes, 0x89, 0x50, 0x4e, 0x47)).toBe(true);
+    expect(problems).toEqual([]);
+  });
+
   test('any picture to BMP', async ({ page }) => {
     const [out] = await convert(page, 'image-to-bmp', await png());
     expect(ascii(out.bytes, 0, 2)).toBe('BM');

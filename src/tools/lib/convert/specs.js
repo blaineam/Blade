@@ -5,6 +5,7 @@
 import { msg } from '../../../core/i18n.js';
 
 export const FORMATS = {
+  jxl: { name: 'JPEG XL', ext: ['jxl'] }, qoi: { name: 'QOI', ext: ['qoi'] },
   doc: { name: 'DOC', ext: ['doc'] }, xlsx: { name: 'XLSX', ext: ['xlsx'] }, xls: { name: 'XLS', ext: ['xls'] }, '7z': { name: '7z', ext: ['7z'] }, rar: { name: 'RAR', ext: ['rar'] }, iso: { name: 'ISO', ext: ['iso'] }, cab: { name: 'CAB', ext: ['cab'] }, zip: { name: 'ZIP', ext: ['zip'] },
   docx: { name: 'DOCX', ext: ['docx'] }, odt: { name: 'ODT', ext: ['odt'] }, rtf: { name: 'RTF', ext: ['rtf'] }, epub: { name: 'EPUB', ext: ['epub'] },
   pptx: { name: 'PPTX', ext: ['pptx'] }, pdf: { name: 'PDF', ext: ['pdf'] }, html: { name: 'HTML', ext: ['html', 'htm'] }, md: { name: 'Markdown', ext: ['md', 'markdown'] },
@@ -67,6 +68,12 @@ export const CONVERSIONS = [
   ['tiff', 'jpg', 'image', lazyMade('images', 'imageTo', 'tiff', 'jpeg'), { tags: ['tif'], opts: 'jpegOpts' }],
   ['psd', 'png', 'image', lazyMade('images', 'imageTo', 'psd', 'png'), { tags: ['photoshop'] }],
   ['psd', 'jpg', 'image', lazyMade('images', 'imageTo', 'psd', 'jpeg'), { tags: ['photoshop'], opts: 'jpegOpts' }],
+  ['jxl', 'png', 'image', lazyMade('images', 'imageVia', 'png'), { tags: ['jpeg xl', 'jpegxl'] }],
+  ['jxl', 'jpg', 'image', lazyMade('images', 'imageVia', 'jpeg'), { tags: ['jpeg xl', 'jpegxl'], opts: 'jpegOpts' }],
+  ['png', 'jxl', 'image', lazyMade('images', 'imageVia', 'jxl'), { tags: ['jpeg xl', 'jpegxl'], opts: 'jxlOpts' }],
+  ['jpg', 'jxl', 'image', lazyMade('images', 'imageVia', 'jxl'), { tags: ['jpeg xl', 'jpegxl'], opts: 'jxlOpts' }],
+  ['qoi', 'png', 'image', lazyMade('images', 'imageVia', 'png')],
+  ['png', 'qoi', 'image', lazyMade('images', 'imageVia', 'qoi')],
   ['image', 'bmp', 'image', lazy('images', 'anyImageToBmp'), { opts: [{ id: 'background', type: 'color', label: msg('Background color for transparent areas'), default: '#ffffff' }] }],
   // fonts
   ['ttf', 'woff', 'files', lazyMade('fonts', 'fontTo', 'woff'), { tags: ['webfont'] }],
@@ -123,17 +130,19 @@ export const acceptOf = (from) => FORMATS[from].ext.map((e) => `.${e}`).join(','
 
 // ---- conversions that other Blade tools already do, so the File Converter can offer them too ------------
 
-const PICTURES = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'avif', 'bmp'];
+const PICTURES = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'avif', 'bmp', 'jxl', 'qoi'];
+// Pairs that already have a page of their own are not listed a second time.
+const covered = new Set(CONVERSIONS.map(([from, to]) => `${from}>${to}`));
 const AUDIO = ['mp3', 'm4a', 'aac', 'wav', 'ogg', 'oga', 'opus', 'flac', 'weba'];
 const VIDEO = ['mp4', 'm4v', 'mov', 'webm', 'mkv'];
-const LABELS = { jpeg: 'JPG', jpg: 'JPG', webp: 'WebP', gif: 'GIF', avif: 'AVIF', svg: 'SVG', mp3: 'MP3', m4a: 'M4A', wav: 'WAV', ogg: 'Ogg', flac: 'FLAC', mp4: 'MP4', webm: 'WebM', mov: 'MOV', mkv: 'MKV',
+const LABELS = { jxl: 'JPEG XL', qoi: 'QOI', jpeg: 'JPG', jpg: 'JPG', webp: 'WebP', gif: 'GIF', avif: 'AVIF', svg: 'SVG', mp3: 'MP3', m4a: 'M4A', wav: 'WAV', ogg: 'Ogg', flac: 'FLAC', mp4: 'MP4', webm: 'WebM', mov: 'MOV', mkv: 'MKV',
   yaml: 'YAML', toml: 'TOML', xml: 'XML', tsv: 'TSV', ndjson: 'NDJSON', plist: 'plist', vcf: 'vCard', ics: 'iCalendar', xlsx: 'XLSX', csv: 'CSV', json: 'JSON', html: 'HTML', md: 'Markdown' };
 export const labelOf = (ext) => LABELS[ext] || FORMATS[ext]?.name || ext.toUpperCase();
 const text = (from, to, tool) => ({ from: [from], to, tool, toExt: to });
 
 /** {from: [extensions], to: extension, tool: id of an existing tool, opts: forced options, toExt}. */
 export const EXTRAS = [
-  ...['png', 'jpg', 'webp', 'gif', 'avif'].map((to) => ({ from: PICTURES.filter((f) => f !== to && !(to === 'jpg' && f === 'jpeg')), to, tool: 'image-convert', opts: { format: to === 'jpg' ? 'jpeg' : to }, toExt: to })),
+  ...['png', 'jpg', 'webp', 'gif', 'avif', 'jxl', 'qoi'].map((to) => ({ from: PICTURES.filter((f) => f !== to && !(to === 'jpg' && f === 'jpeg') && !covered.has(`${f === 'jpeg' ? 'jpg' : f}>${to}`)), to, tool: 'image-convert', opts: { format: to === 'jpg' ? 'jpeg' : to }, toExt: to })),
   ...['png', 'jpg', 'webp'].map((to) => ({ from: ['svg'], to, tool: 'svg-to-png', opts: { format: to === 'jpg' ? 'jpeg' : to }, toExt: to })),
   ...['mp3', 'm4a', 'wav', 'ogg', 'flac'].map((to) => ({ from: [...AUDIO, ...VIDEO].filter((f) => f !== to), to, tool: 'audio-converter', opts: { format: to }, toExt: to })),
   ...['mp4', 'webm', 'mov', 'mkv'].map((to) => ({ from: VIDEO.filter((f) => f !== to), to, tool: 'video-converter', opts: { format: to }, toExt: to })),

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.0 — 2026-12-02
+
+- Images: JPEG XL and QOI. Every image tool reads and writes both (Convert Image, Resize, Crop and the
+  rest), the File Converter offers them, and there are pages for JPEG XL and QOI to and from PNG and JPG.
+  Animated JPEG XL is read as its first frame. In all 9 languages.
+
 ## 1.8.0 — 2026-12-02
 
 - File Converter: 7z, RAR, ISO and CAB archives to ZIP, and an extractor that unpacks them (and TAR, ZIP

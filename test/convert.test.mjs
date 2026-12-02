@@ -5,13 +5,18 @@ import { getTool } from '../src/core/registry.js';
 import { CONVERSIONS, EXTRAS, allConversions, pairId, FORMATS } from '../src/tools/lib/convert/specs.js';
 import { build as buildPairs } from '../build/pairs.mjs';
 import { readFileSync } from 'node:fs';
+import { provideWasm } from '../src/tools/lib/image/codecs.js';
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
 const file = (name, data) => ({ name, type: '', bytes: typeof data === 'string' ? enc.encode(data) : data });
 const text = (out) => dec.decode((Array.isArray(out) ? out[0] : out).bytes);
 
-before(async () => { await loadTools(); });
+before(async () => {
+  await loadTools();
+  const assets = JSON.parse(readFileSync(new URL('../src/tools/image.assets.json', import.meta.url), 'utf8'));
+  for (const [to, from] of Object.entries(assets)) provideWasm(to.slice(5), await WebAssembly.compile(readFileSync(new URL(`../${from}`, import.meta.url))));
+});
 
 const run = (id, input, options = {}) => {
   const tool = getTool(id);
@@ -240,4 +245,25 @@ test('7z and RAR archives are unpacked into a ZIP, and protected or damaged ones
   assert.equal(dec.decode(flat[1].bytes), 'nested ünï\n');
   await assert.rejects(run('7z-to-zip', fixture('enc.7z')), /password-protected/);
   await assert.rejects(run('7z-to-zip', file('x.7z', 'not an archive')), /valid 7z/);
+});
+
+test('JPEG XL and QOI pictures convert to and from PNG, with the pair pages and the File Converter offering them', async () => {
+  const png = file('pic.png', new Uint8Array(readFileSync(new URL('./fixtures/s.png', import.meta.url))));
+  for (const kind of ['jxl', 'qoi']) {
+    const packed = await run(`png-to-${kind}`, png, { lossless: true });
+    assert.equal(packed.name, `pic.${kind}`);
+    const back = await run(`${kind}-to-png`, packed);
+    assert.equal(back.name, 'pic.png');
+    assert.deepEqual([...back.bytes.subarray(1, 4)], [80, 78, 71]);
+    const { loadImage } = await import('../src/tools/lib/image/io.js');
+    const [before, after] = [await loadImage(png, {}), await loadImage(back, {})];
+    // QOI is exact. The WebAssembly JPEG XL build's "lossless" mode is off by one in a few hundredths of a
+    // percent of values on smooth gradients, so it is held to that rather than to equality.
+    const worst = after.frames[0].data.reduce((m, v, i) => Math.max(m, Math.abs(v - before.frames[0].data[i])), 0);
+    assert.ok(worst <= (kind === 'qoi' ? 0 : 1), `${kind}: pixels drifted by ${worst}`);
+  }
+  assert.ok(getTool('jxl-to-jpg') && getTool('jpg-to-jxl'));
+  const offered = allConversions().filter((c) => c.from.includes('jxl')).map((c) => c.toName);
+  assert.ok(['PNG', 'JPG', 'WebP', 'GIF', 'AVIF', 'QOI'].every((n) => offered.includes(n)), offered.join());
+  await assert.rejects(run('jxl-to-png', file('x.jxl', 'not a picture')), /JPEG XL|not an image/);
 });

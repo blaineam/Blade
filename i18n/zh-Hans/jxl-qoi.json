@@ -1,0 +1,9 @@
+{
+ "Quality (JPEG XL)": "质量（JPEG XL）",
+ "JPEG XL (still only)": "JPEG XL（仅静态图）",
+ "QOI (still only)": "QOI（仅静态图）",
+ "Quality (JPEG, WebP, AVIF, JPEG XL)": "质量（JPEG、WebP、AVIF、JPEG XL）",
+ "Lossless (WebP, AVIF and JPEG XL)": "无损（WebP、AVIF 和 JPEG XL）",
+ "This JPEG XL file is damaged or not a JPEG XL.": "此 JPEG XL 文件已损坏，或不是 JPEG XL 文件。",
+ "This QOI file is damaged or not a QOI.": "此 QOI 文件已损坏，或不是 QOI 文件。"
+}

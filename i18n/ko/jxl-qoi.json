@@ -1,0 +1,9 @@
+{
+ "Quality (JPEG XL)": "품질(JPEG XL)",
+ "JPEG XL (still only)": "JPEG XL(정지 이미지만)",
+ "QOI (still only)": "QOI(정지 이미지만)",
+ "Quality (JPEG, WebP, AVIF, JPEG XL)": "품질(JPEG, WebP, AVIF, JPEG XL)",
+ "Lossless (WebP, AVIF and JPEG XL)": "무손실(WebP, AVIF, JPEG XL)",
+ "This JPEG XL file is damaged or not a JPEG XL.": "이 JPEG XL 파일은 손상되었거나 JPEG XL이 아닙니다.",
+ "This QOI file is damaged or not a QOI.": "이 QOI 파일은 손상되었거나 QOI가 아닙니다."
+}

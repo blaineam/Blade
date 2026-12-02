@@ -20,9 +20,9 @@ import { buildIco } from './lib/image/ico.js';
 
 const formatOption = (fallback = 'same') => ({
   id: 'format', type: 'select', label: msg('Output format'), default: fallback,
-  choices: [['same', msg('Same as input')], ['png', 'PNG / APNG'], ['webp', 'WebP'], ['gif', 'GIF'], ['jpeg', 'JPEG'], ['avif', msg('AVIF (still only)')]],
+  choices: [['same', msg('Same as input')], ['png', 'PNG / APNG'], ['webp', 'WebP'], ['gif', 'GIF'], ['jpeg', 'JPEG'], ['avif', msg('AVIF (still only)')], ['jxl', msg('JPEG XL (still only)')], ['qoi', msg('QOI (still only)')]],
 });
-const qualityOption = { id: 'quality', type: 'range', label: msg('Quality (JPEG, WebP, AVIF)'), default: 85, min: 1, max: 100 };
+const qualityOption = { id: 'quality', type: 'range', label: msg('Quality (JPEG, WebP, AVIF, JPEG XL)'), default: 85, min: 1, max: 100 };
 const backgroundOption = { id: 'background', type: 'color', label: msg('Background color for JPEG'), default: '#ffffff' };
 const animatedOption = {
   id: 'animated', type: 'select', label: msg('If an animation meets a still-only format'), default: 'error',
@@ -66,7 +66,7 @@ function place(position, W, H, w, h, margin = 0) {
   return { x, y };
 }
 
-const image = (def) => ({ cat: 'image', in: 'file', accept: 'image/*', browser: true, ...def });
+const image = (def) => ({ cat: 'image', in: 'file', accept: 'image/*,.jxl,.qoi', browser: true, ...def });
 
 /** Load, change every frame, save. The frame timing and loop count carry through. */
 async function edit(file, o, ctx, frameFn) {
@@ -243,7 +243,7 @@ export default [
     opts: [
       { ...formatOption('webp'), choices: formatOption().choices.slice(1) },
       qualityOption,
-      { id: 'lossless', type: 'bool', label: msg('Lossless (WebP and AVIF)'), default: false },
+      { id: 'lossless', type: 'bool', label: msg('Lossless (WebP, AVIF and JPEG XL)'), default: false },
       int('colors', msg('Colors for PNG and GIF (0 = automatic)'), 0, 0, 256),
       { id: 'dither', type: 'bool', label: msg('Dither when reducing colors (GIF)'), default: false },
       backgroundOption,

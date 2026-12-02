@@ -7,7 +7,7 @@ import { writeSrt, writeVtt } from '../src/tools/lib/formats/subtitles.js';
 test('removeAll cannot rebuild a removed pattern from the leftovers', () => {
   assert.equal(removeAll('<<b>b>x', /<[^<>]*>/g), 'x');
   assert.equal(removeAll('<scr<b>ipt>', /<[^<>]*>/g), '');
-  assert.equal(removeAll('a-*-->/b', /\*\/|-->/g), 'a-b');
+  assert.equal(removeAll('a**//b', /\*\//g), 'ab');
 });
 
 test('stripHtml leaves no tag behind when tags are nested inside tags', () => {

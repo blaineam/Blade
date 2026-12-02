@@ -1,5 +1,7 @@
 # Blade
 
+[![Browsers](https://github.com/blaineam/Blade/actions/workflows/browsers.yml/badge.svg)](https://github.com/blaineam/Blade/actions/workflows/browsers.yml)
+
 **900+ web tools that run entirely in your browser.** No ads, no accounts, no uploads, no tracking.
 Chain them into pipelines ("Blades"), share them with a link, call them from Apple Shortcuts, and
 use them offline.
@@ -28,6 +30,20 @@ Live at **[wemiller.com/tools/blade](https://wemiller.com/tools/blade/)** in Eng
 | Site Audits | whole-site SEO report card, SEO page audit, HTML and CSS validators, accessibility scan, HAR and Lighthouse reports, a scan-this-page bookmarklet |
 | Calculators & Units | unit conversion, finance, statistics |
 | Date & Time | timestamps, time zones, cron, durations |
+
+## Browser support
+
+Every push, and every Monday, GitHub Actions builds the site and runs the end-to-end tests in `e2e/` in
+Chromium (Chrome, Edge), Firefox and WebKit (Safari), with WebKit on both Linux and macOS. The tests open
+the real pages and run the tools that lean hardest on the browser: the WebAssembly image codecs, PDF.js,
+the libarchive worker, MP3 and Opus encoding, the service worker (offline), the page's security policy
+(any blocked request fails the test), downloads, translated pages, and a phone-width layout with no
+sideways scrolling. Run them yourself with `npm run build && npm run e2e` (`npx playwright install` first).
+
+What the tests do not prove: they drive Playwright's own builds of each engine, not the Safari or Firefox
+you have installed, so a behaviour that only a shipped browser has can still slip through. Two known gaps:
+the offline test is skipped in WebKit (Playwright cannot go offline with a service worker there), and
+video re-encoding is not in the matrix because Playwright's Chromium has no H.264.
 
 ## File conversions
 

@@ -1,0 +1,11 @@
+{
+ "ZIP compression (0 to 9)": "ZIP圧縮（0〜9）",
+ "Extract 7z, RAR and Other Archives": "7z、RAR、その他のアーカイブを展開",
+ "Unpack 7z, RAR, ISO, CAB, TAR, ZIP and more into separate files you can download, without uploading the archive.": "7z、RAR、ISO、CAB、TAR、ZIPなどを個別のファイルに展開してダウンロードできます。アーカイブはアップロードされません。",
+ "Ignore folders (put every file side by side)": "フォルダを無視する（すべてのファイルを同じ場所に並べる）",
+ "This archive is password-protected, which is not supported.": "このアーカイブはパスワードで保護されており、対応していません。",
+ "A file could not be unpacked. The archive may be damaged.": "展開できないファイルがありました。アーカイブが破損している可能性があります。",
+ "This document is password-protected, which is not supported.": "この文書はパスワードで保護されており、対応していません。",
+ "This workbook is password-protected, which is not supported.": "このブックはパスワードで保護されており、対応していません。",
+ "This is an Excel 5 or 95 file, which is too old to read here. Open it in Excel and save it as .xlsx.": "Excel 5 または 95 のファイルで、ここで読み込むには古すぎます。Excelで開き、.xlsxとして保存してください。"
+}

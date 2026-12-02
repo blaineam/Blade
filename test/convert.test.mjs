@@ -197,3 +197,47 @@ test('empty files and files of the wrong kind are explained, not crashed on', as
   await assert.rejects(run('odt-to-txt', file('x.odt', 'plain')), /valid ODT/);
   await assert.rejects(run('epub-to-txt', file('x.epub', 'plain')), /valid EPUB/);
 });
+
+const fixture = (name) => file(name, new Uint8Array(readFileSync(new URL(`./fixtures/${name}`, import.meta.url))));
+
+test('an old Word file (.doc) gives its text, and can be saved as a newer one', async () => {
+  const doc = fixture('old.doc');
+  assert.equal(text(await run('doc-to-txt', doc)), 'Hello old Word\n\nSecond paragraph with café — dash.\n');
+  assert.match(text(await run('doc-to-md', doc)), /^Hello old Word\n\nSecond paragraph with café — dash\.$/);
+  assert.match(text(await run('doc-to-html', doc)), /<p>Hello old Word<\/p>/);
+  const docx = await run('doc-to-docx', doc);
+  assert.match(text(await run('docx-to-txt', docx)), /Second paragraph with café — dash\./);
+  await assert.rejects(run('doc-to-txt', file('x.doc', 'plain text')), /valid DOC/);
+});
+
+test('an old Excel file (.xls) gives its sheets with numbers, dates, booleans and long text tables', async () => {
+  const xls = fixture('old.xls');
+  const csv = await run('xls-to-csv', xls);
+  assert.deepEqual(csv.map((f) => f.name), ['old-People.csv', 'old-Second.csv']);
+  const people = text(csv[0]).split('\r\n');
+  assert.deepEqual(people.slice(0, 2), ['name,age,born,ok', 'Zoë,41.5,1984-03-09,TRUE']);
+  assert.equal(people.filter(Boolean).length, 300, 'a shared string table that spans several records');
+  assert.equal(people[299], 'row299,,,');
+  assert.equal(text(csv[1]), 'x\r\n-12345.678\r\n');
+  assert.equal(text(await run('xls-to-csv', xls, { sheet: 'Second' })), 'x\r\n-12345.678\r\n');
+  const json = JSON.parse(text(await run('xls-to-json', xls, { sheet: '1', header: true })));
+  assert.deepEqual(json[0], { name: 'Zoë', age: '41.5', born: '1984-03-09', ok: 'TRUE' });
+  assert.equal(JSON.parse(text(await run('xls-to-json', xls, { header: false, dates: false }))).People[1][2], '30750');
+  const xlsx = await run('xls-to-xlsx', xls);
+  const back = await run('xlsx-to-csv', xlsx, { sheet: 'People' });
+  assert.match(String(back), /^name,age,born,ok\r?\nZoë,41\.5,1984-03-09,TRUE\r?\n/);
+  await assert.rejects(run('xls-to-csv', xls, { sheet: 'Nope' }), /no sheet/);
+  await assert.rejects(run('xls-to-csv', file('x.xls', 'plain')), /valid XLS/);
+});
+
+test('7z and RAR archives are unpacked into a ZIP, and protected or damaged ones are explained', async () => {
+  const { unzipSync } = await import('fflate');
+  const read = (zip) => Object.fromEntries(Object.entries(unzipSync(zip.bytes)).map(([k, v]) => [k, dec.decode(v)]));
+  assert.deepEqual(read(await run('7z-to-zip', fixture('test.7z'))), { 'arch/a.txt': 'hello\n', 'arch/sub/b.txt': 'nested ünï\n' });
+  assert.deepEqual(read(await run('rar-to-zip', fixture('store.rar'))), { 'a.txt': 'hello\n', 'sub/b.txt': 'nested\n' });
+  const flat = await run('extract-archive', fixture('test.7z'), { flatten: true });
+  assert.deepEqual(flat.map((f) => f.name), ['a.txt', 'b.txt']);
+  assert.equal(dec.decode(flat[1].bytes), 'nested ünï\n');
+  await assert.rejects(run('7z-to-zip', fixture('enc.7z')), /password-protected/);
+  await assert.rejects(run('7z-to-zip', file('x.7z', 'not an archive')), /valid 7z/);
+});

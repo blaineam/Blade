@@ -1,6 +1,6 @@
 {
   "name": "blade",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "Hundreds of web tools that run entirely in your browser. No ads, no uploads, works offline.",
   "type": "module",
   "private": true,
@@ -35,6 +35,7 @@
     "axe-core": "^4.14.1",
     "bson": "^7.3.4",
     "cbor-x": "^1.6.9",
+    "cfb": "^1.2.2",
     "cronstrue": "^3.53.0",
     "css-tree": "^3.2.1",
     "csso": "^5.0.5",
@@ -58,6 +59,7 @@
     "jsbarcode": "^3.12.3",
     "json5": "^2.2.3",
     "jsqr": "^1.4.0",
+    "libarchive.js": "^2.0.2",
     "libheif-js": "^1.23.5",
     "mammoth": "^1.13.0",
     "marked": "^18.4.0",

@@ -34,14 +34,15 @@ Live at **[wemiller.com/tools/blade](https://wemiller.com/tools/blade/)** in Eng
 The **File Converter** takes any file and lists everything it can become; each conversion is also its
 own page ("HEIC to JPG", "DOCX to Markdown"). Today that covers
 
-- documents: DOCX, ODT, RTF, EPUB, PPTX and PDF to text, HTML or Markdown; Markdown, HTML and text to
+- documents: DOCX, ODT, RTF, EPUB, PPTX, old Word (.doc) and PDF to text, HTML or Markdown (a .doc also to DOCX); Markdown, HTML and text to
   DOCX or EPUB; PDF to PNG or JPG
 - pictures: HEIC, TIFF and Photoshop (PSD) to PNG or JPG; any picture to BMP; plus the existing
   PNG, JPG, WebP, GIF, AVIF and SVG converters
 - fonts: TTF, OTF, WOFF and EOT
 - 3D models: STL, OBJ and PLY
 - maps: GPX, KML, GeoJSON and CSV points
-- data: MessagePack, CBOR, BSON and Parquet to and from JSON (Parquet also to CSV)
+- data: MessagePack, CBOR, BSON and Parquet to and from JSON (Parquet also to CSV); old Excel (.xls) to CSV, JSON or XLSX
+- archives: 7z, RAR, ISO and CAB to ZIP, or unpacked into separate files (no password-protected archives: the WebAssembly build of libarchive has no decryption)
 - subtitles and lyrics: SRT, WebVTT, ASS, SBV, LRC and TTML
 - text encodings and line endings (UTF-8, UTF-16, Windows, Shift_JIS, GBK, Big5, EUC-KR and more)
 - audio and video (below)

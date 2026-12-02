@@ -1,0 +1,11 @@
+{
+ "ZIP compression (0 to 9)": "ZIP 압축(0~9)",
+ "Extract 7z, RAR and Other Archives": "7z, RAR 등 압축 파일 풀기",
+ "Unpack 7z, RAR, ISO, CAB, TAR, ZIP and more into separate files you can download, without uploading the archive.": "7z, RAR, ISO, CAB, TAR, ZIP 등을 개별 파일로 풀어 다운로드할 수 있습니다. 압축 파일은 업로드되지 않습니다.",
+ "Ignore folders (put every file side by side)": "폴더 무시(모든 파일을 한곳에 나란히 두기)",
+ "This archive is password-protected, which is not supported.": "이 압축 파일은 비밀번호로 보호되어 있어 지원되지 않습니다.",
+ "A file could not be unpacked. The archive may be damaged.": "풀 수 없는 파일이 있습니다. 압축 파일이 손상되었을 수 있습니다.",
+ "This document is password-protected, which is not supported.": "이 문서는 비밀번호로 보호되어 있어 지원되지 않습니다.",
+ "This workbook is password-protected, which is not supported.": "이 통합 문서는 비밀번호로 보호되어 있어 지원되지 않습니다.",
+ "This is an Excel 5 or 95 file, which is too old to read here. Open it in Excel and save it as .xlsx.": "Excel 5 또는 95 파일이라 여기서 읽기에는 너무 오래되었습니다. Excel에서 열어 .xlsx로 저장하세요."
+}

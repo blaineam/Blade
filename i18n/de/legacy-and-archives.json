@@ -1,0 +1,11 @@
+{
+ "ZIP compression (0 to 9)": "ZIP-Komprimierung (0 bis 9)",
+ "Extract 7z, RAR and Other Archives": "7z, RAR und andere Archive entpacken",
+ "Unpack 7z, RAR, ISO, CAB, TAR, ZIP and more into separate files you can download, without uploading the archive.": "7z, RAR, ISO, CAB, TAR, ZIP und mehr in einzelne Dateien entpacken, die Sie herunterladen können, ohne das Archiv hochzuladen.",
+ "Ignore folders (put every file side by side)": "Ordner ignorieren (alle Dateien nebeneinander ablegen)",
+ "This archive is password-protected, which is not supported.": "Dieses Archiv ist passwortgeschützt, was nicht unterstützt wird.",
+ "A file could not be unpacked. The archive may be damaged.": "Eine Datei konnte nicht entpackt werden. Das Archiv ist möglicherweise beschädigt.",
+ "This document is password-protected, which is not supported.": "Dieses Dokument ist passwortgeschützt, was nicht unterstützt wird.",
+ "This workbook is password-protected, which is not supported.": "Diese Arbeitsmappe ist passwortgeschützt, was nicht unterstützt wird.",
+ "This is an Excel 5 or 95 file, which is too old to read here. Open it in Excel and save it as .xlsx.": "Dies ist eine Excel-5- oder -95-Datei, die zu alt ist, um sie hier zu lesen. Öffnen Sie sie in Excel und speichern Sie sie als .xlsx."
+}

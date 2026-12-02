@@ -5,6 +5,7 @@
 import { msg } from '../../../core/i18n.js';
 
 export const FORMATS = {
+  doc: { name: 'DOC', ext: ['doc'] }, xlsx: { name: 'XLSX', ext: ['xlsx'] }, xls: { name: 'XLS', ext: ['xls'] }, '7z': { name: '7z', ext: ['7z'] }, rar: { name: 'RAR', ext: ['rar'] }, iso: { name: 'ISO', ext: ['iso'] }, cab: { name: 'CAB', ext: ['cab'] }, zip: { name: 'ZIP', ext: ['zip'] },
   docx: { name: 'DOCX', ext: ['docx'] }, odt: { name: 'ODT', ext: ['odt'] }, rtf: { name: 'RTF', ext: ['rtf'] }, epub: { name: 'EPUB', ext: ['epub'] },
   pptx: { name: 'PPTX', ext: ['pptx'] }, pdf: { name: 'PDF', ext: ['pdf'] }, html: { name: 'HTML', ext: ['html', 'htm'] }, md: { name: 'Markdown', ext: ['md', 'markdown'] },
   txt: { name: 'TXT', ext: ['txt'] }, heic: { name: 'HEIC', ext: ['heic', 'heif'] }, tiff: { name: 'TIFF', ext: ['tif', 'tiff'] }, psd: { name: 'PSD', ext: ['psd'] },
@@ -46,6 +47,19 @@ export const CONVERSIONS = [
   ['pdf', 'txt', 'files', lazy('pdf', 'pdfToText'), { opts: [{ id: 'pages', type: 'text', label: msg('Pages (for example 1-3, 5; empty for all)'), default: '' }, { id: 'markers', type: 'bool', label: msg('Mark where each page starts'), default: false }] }],
   ['pdf', 'png', 'image', lazyMade('pdf', 'pdfToImages', 'png'), { opts: 'pdfImages' }],
   ['pdf', 'jpg', 'image', lazyMade('pdf', 'pdfToImages', 'jpg'), { opts: 'pdfImages' }],
+  // old Office files
+  ['doc', 'txt', 'files', lazy('legacy', 'docToText'), { tags: ['word 97', 'word 2003', 'legacy'] }],
+  ['doc', 'html', 'files', lazy('legacy', 'docToHtml'), { tags: ['word 97', 'word 2003', 'legacy'] }],
+  ['doc', 'md', 'files', lazy('legacy', 'docToMarkdown'), { tags: ['word 97', 'word 2003', 'legacy'] }],
+  ['doc', 'docx', 'files', lazy('legacy', 'docToDocx'), { tags: ['word 97', 'word 2003', 'legacy', 'upgrade'] }],
+  ['xls', 'csv', 'data', lazy('legacy', 'xlsToCsv'), { tags: ['excel 97', 'excel 2003', 'legacy', 'spreadsheet'], opts: 'xlsOpts' }],
+  ['xls', 'json', 'data', lazy('legacy', 'xlsToJson'), { tags: ['excel 97', 'excel 2003', 'legacy', 'spreadsheet'], opts: 'xlsJsonOpts' }],
+  ['xls', 'xlsx', 'data', lazy('legacy', 'xlsToXlsx'), { tags: ['excel 97', 'excel 2003', 'legacy', 'upgrade', 'spreadsheet'] }],
+  // archives
+  ['7z', 'zip', 'files', lazyMade('archives', 'archiveToZip', '7z'), { tags: ['7-zip', 'sevenzip', 'extract', 'archive'], opts: 'archiveOpts' }],
+  ['rar', 'zip', 'files', lazyMade('archives', 'archiveToZip', 'RAR'), { tags: ['winrar', 'extract', 'archive'], opts: 'archiveOpts' }],
+  ['iso', 'zip', 'files', lazyMade('archives', 'archiveToZip', 'ISO'), { tags: ['disc image', 'extract', 'archive'], opts: 'archiveOpts' }],
+  ['cab', 'zip', 'files', lazyMade('archives', 'archiveToZip', 'CAB'), { tags: ['cabinet', 'extract', 'archive'], opts: 'archiveOpts' }],
   // pictures
   ['heic', 'jpg', 'image', lazyMade('images', 'imageTo', 'heic', 'jpeg'), { tags: ['iphone', 'heif'], opts: 'jpegOpts' }],
   ['heic', 'png', 'image', lazyMade('images', 'imageTo', 'heic', 'png'), { tags: ['iphone', 'heif'] }],

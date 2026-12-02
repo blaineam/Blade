@@ -1,0 +1,11 @@
+{
+ "ZIP compression (0 to 9)": "ZIP 压缩（0 到 9）",
+ "Extract 7z, RAR and Other Archives": "解压 7z、RAR 及其他压缩包",
+ "Unpack 7z, RAR, ISO, CAB, TAR, ZIP and more into separate files you can download, without uploading the archive.": "将 7z、RAR、ISO、CAB、TAR、ZIP 等解压为可下载的单个文件，无需上传压缩包。",
+ "Ignore folders (put every file side by side)": "忽略文件夹（所有文件并排放置）",
+ "This archive is password-protected, which is not supported.": "此压缩包受密码保护，暂不支持。",
+ "A file could not be unpacked. The archive may be damaged.": "有一个文件无法解压。压缩包可能已损坏。",
+ "This document is password-protected, which is not supported.": "此文档受密码保护，暂不支持。",
+ "This workbook is password-protected, which is not supported.": "此工作簿受密码保护，暂不支持。",
+ "This is an Excel 5 or 95 file, which is too old to read here. Open it in Excel and save it as .xlsx.": "这是 Excel 5 或 95 文件，太旧，无法在此读取。请在 Excel 中打开并另存为 .xlsx。"
+}

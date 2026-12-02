@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.8.0 — 2026-12-02
+
+- File Converter: 7z, RAR, ISO and CAB archives to ZIP, and an extractor that unpacks them (and TAR, ZIP
+  and more) into separate files. Old Word files (.doc) to text, HTML, Markdown or DOCX. Old Excel files
+  (.xls) to CSV, JSON or XLSX. Password-protected archives are refused with a clear message. In all 9
+  languages.
+
 ## 1.7.0 — 2026-12-02
 
 - File Converter: drop any file and see what it can become. 70 new conversions: DOCX, ODT, RTF, EPUB,

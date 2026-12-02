@@ -13,6 +13,18 @@ const SHARED = {
     { id: 'pages', type: 'text', label: msg('Pages (for example 1-3, 5; empty for all)'), default: '' },
     { id: 'dpi', type: 'select', label: msg('Resolution (dots per inch)'), default: '150', choices: ['72', '96', '150', '200', '300'] },
   ],
+  xlsOpts: [
+    { id: 'sheet', type: 'text', label: msg('Sheet name or number (blank for all)'), default: '' },
+    { id: 'dates', type: 'bool', label: msg('Show dates as dates'), default: true },
+  ],
+  xlsJsonOpts: [
+    { id: 'sheet', type: 'text', label: msg('Sheet name or number (blank for all)'), default: '' },
+    { id: 'header', type: 'bool', label: msg('First row is a header'), default: true },
+    { id: 'dates', type: 'bool', label: msg('Show dates as dates'), default: true },
+  ],
+  archiveOpts: [
+    { id: 'level', type: 'range', label: msg('ZIP compression (0 to 9)'), default: 6, min: 0, max: 9 },
+  ],
   stlOpts: [{ id: 'binary', type: 'bool', label: msg('Write a binary STL (smaller)'), default: true }],
 };
 
@@ -34,6 +46,16 @@ const tools = CONVERSIONS.map(([from, to, cat, run, extra = {}]) => ({
 
 export default [
   ...tools,
+  {
+    id: 'extract-archive', name: msg('Extract 7z, RAR and Other Archives'), cat: 'files', in: 'file', browser: true, live: false,
+    accept: '.7z,.rar,.iso,.cab,.zip,.tar,.tgz,.gz,.bz2,.xz,.cpio,.lha,.lzh',
+    desc: msg('Unpack 7z, RAR, ISO, CAB, TAR, ZIP and more into separate files you can download, without uploading the archive.'),
+    tags: ['7-zip', 'winrar', 'unzip', 'unrar', 'un7z', 'extract', 'decompress', 'open archive', 'iso', 'cab'],
+    opts: [
+      { id: 'flatten', type: 'bool', label: msg('Ignore folders (put every file side by side)'), default: false },
+    ],
+    run: async (file, o, ctx) => (await import('./lib/convert/archives.js')).extractArchive(file, o, ctx),
+  },
   {
     id: 'file-converter', name: msg('File Converter'), cat: 'files', in: 'none', browser: true,
     desc: msg('Drop a file and see everything it can be converted to: documents, pictures, audio, video, fonts, 3D models, maps, data and subtitles.'),

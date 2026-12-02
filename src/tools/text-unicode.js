@@ -1,7 +1,7 @@
 // Text pack, part 4: Unicode cleanup and inspection, slugs, quotes, markup stripping,
 // styled lettering and spoken or tapped alphabets.
 import { t, msg } from '../core/i18n.js';
-import { ToolError } from '../core/values.js';
+import { ToolError, removeAll } from '../core/values.js';
 import { guard, eachOf, mapLines, chars, graphemes, escapeRegExp, randomSource } from './text.js';
 
 const hex = (n, size = 4) => n.toString(16).toUpperCase().padStart(size, '0');
@@ -259,8 +259,8 @@ export function stripHtml(html) {
     .replace(/<li\b[^<>]*>/gi, '\n- ')
     .replace(/<\/(p|h[1-6]|blockquote|pre|ul|ol|table|article|section|header|footer|figure)\s*>/gi, '\n\n')
     .replace(/<\/?(div|p|h[1-6]|tr|ul|ol|table|blockquote|pre|hr|dt|dd|nav|main|aside|title)\b[^<>]*>/gi, '\n')
-    .replace(/<\/(td|th)\s*>(?=\s*<t[dh])/gi, '\t')
-    .replace(/<\/?[A-Za-z!?](?:"[^"]*"|'[^']*'|[^<>"'])*>/g, '');
+    .replace(/<\/(td|th)\s*>(?=\s*<t[dh])/gi, '\t');
+  s = removeAll(s, /<\/?[A-Za-z!?](?:"[^"]*"|'[^']*'|[^<>"'])*>/g);
   return decodeEntities(s).replace(/(?<![ \t])[ \t]*\n[ \t]*/g, '\n').replace(/\n{3,}/g, '\n\n').replace(/^\n+/, '').trimEnd().replace(/^ +/, '');
 }
 
@@ -271,8 +271,8 @@ function stripMarkdown(markdown, o) {
   s = s.replace(/^[ \t]*(```|~~~)[^\n]*\n([\s\S]*?)(?:^[ \t]*\1[ \t]*$\n?|(?![\s\S]))/gm, (m, f, body) => hold(body));
   s = s.replace(/(?<!`)(`{1,3})(?!`)([^\n]{1,1000}?)(?<!`)\1(?!`)/g, (m, f, body) => hold(body));
   s = s.replace(/\\([\\*_{}[\]()#+\-.!|>~])/g, (m, c) => hold(c));
-  s = removeSpans(s, '<!--', '-->')
-    .replace(/<\/?[A-Za-z](?:"[^"\n]*"|'[^'\n]*'|[^<>"'])*>/g, '')
+  s = removeAll(removeSpans(s, '<!--', '-->'), /<\/?[A-Za-z](?:"[^"\n]*"|'[^'\n]*'|[^<>"'])*>/g);
+  s = s
     .replace(/^[ \t]{0,3}\[[^\]\n]+\]:[ \t]*\S+.*$\n?/gm, '')
     .replace(/!\[([^[\]]*)\](\([^()\n]*(?:\([^()\n]*\))?[^()\n]*\)|\[[^[\]\n]*\])/g, o.images ? '$1' : '')
     .replace(/\[([^[\]]*)\]\(([^()\n]*(?:\([^()\n]*\))?[^()\n]*)\)/g, (m, label, url) => (o.links ? `${label} (${url.trim().split(/\s+/)[0]})` : label))

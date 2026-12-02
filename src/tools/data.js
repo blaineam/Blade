@@ -363,7 +363,7 @@ const padTo = (s, w, align = 'left') => {
 const columnWidths = (grid, min = 1) => (grid[0] || []).map((_, i) => grid.reduce((n, r) => Math.max(n, Math.min(120, displayWidth(r[i]))), min));
 
 function markdownTable({ header, rows }, align = 'none') {
-  const clean = (v) => cellText(v).replace(/\|/g, '\\|').replace(/\r?\n/g, '<br>');
+  const clean = (v) => cellText(v).replace(/[\\|]/g, '\\$&').replace(/\r?\n/g, '<br>');
   const grid = [header, ...rows].map((r) => r.map(clean));
   const widths = columnWidths(grid, 3);
   const how = (i) => (Array.isArray(align) ? align[i] || 'none' : align);

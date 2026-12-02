@@ -12,6 +12,17 @@ const encoder = new TextEncoder();
 
 export const utf8 = (s) => encoder.encode(s);
 
+/** Applies a removal until nothing changes, so a pattern cannot be rebuilt from the pieces left behind (<<b>b> and similar). */
+export function removeAll(s, pattern, replacement = '') {
+  let out = String(s);
+  for (let i = 0; i < 100; i++) {
+    const next = out.replace(pattern, replacement);
+    if (next === out) return next;
+    out = next;
+  }
+  return out;
+}
+
 export function makeFile(name, bytes, type) {
   if (typeof bytes === 'string') bytes = utf8(bytes);
   else if (bytes instanceof ArrayBuffer) bytes = new Uint8Array(bytes);

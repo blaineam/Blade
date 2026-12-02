@@ -1,6 +1,6 @@
 // Text pack, part 3: regular expressions, extraction, comparison, counting and Markdown helpers.
 import { t, msg } from '../core/i18n.js';
-import { ToolError } from '../core/values.js';
+import { ToolError, removeAll } from '../core/values.js';
 import {
   guard, splitLines, linesOf, unescapeText, escapeRegExp, compileRegex, chars, graphemes, width, pad, ignoreCaseOpt,
 } from './text.js';
@@ -354,9 +354,8 @@ function findTables(lines) {
   return out;
 }
 
-const headingText = (s) => s
-  .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
-  .replace(/<[^<>]*>/g, '')
+const headingText = (s) => removeAll(s
+  .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1'), /<[^<>]*>/g)
   .replace(/`([^`]*)`/g, '$1')
   .replace(/(\*\*|__|~~)(?=\S)(.*?\S)\1/g, '$2')
   .replace(/(?<![\p{L}\p{N}\\])([*_])(?=\S)(.*?\S)\1(?![\p{L}\p{N}])/gu, '$2')
@@ -942,7 +941,7 @@ export default [
         counters.length = depth + 1;
         counters[depth] = (counters[depth] || 0) + 1;
         const mark = o.numbered ? `${counters[depth]}.` : '-';
-        const label = x.text.replace(/([[\]])/g, '\\$1');
+        const label = x.text.replace(/([[\]\\])/g, '\\$1');
         return `${(o.numbered ? '   ' : '  ').repeat(depth)}${mark} ${o.links ? `[${label}](#${x.anchor})` : x.text}`;
       }).join('\n');
     },

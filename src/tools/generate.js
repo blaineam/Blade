@@ -1,6 +1,6 @@
 // IDs, random values, placeholder and test data, QR codes, barcodes and project files.
 import { t, msg } from '../core/i18n.js';
-import { ToolError, makeFile, utf8 } from '../core/values.js';
+import { ToolError, makeFile, utf8, removeAll } from '../core/values.js';
 import { shellSplit } from './encode.js';
 import { randomInt, randomItem, randomBytes, randomChars, toHex } from './security.js';
 
@@ -912,7 +912,7 @@ const projectTools = [
     ],
     (o) => {
       const comment = COMMENTS[o.style];
-      return [o.holder && comment(`SPDX-FileCopyrightText: ${new Date().getFullYear()} ${oneLine(o.holder).replace(/\*\/|-->/g, '')}`), comment(`SPDX-License-Identifier: ${o.license}`)].filter(Boolean).join('\n');
+      return [o.holder && comment(`SPDX-FileCopyrightText: ${new Date().getFullYear()} ${removeAll(oneLine(o.holder), /\*\/|-->/g)}`), comment(`SPDX-License-Identifier: ${o.license}`)].filter(Boolean).join('\n');
     }, { out: '// SPDX-License-Identifier: MIT' }),
   fileGen('readme-generator', msg('README Generator'), msg('A clean Markdown README skeleton for your project.'), ['markdown', 'documentation', 'template'],
     [

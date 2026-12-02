@@ -1,6 +1,6 @@
 // App translation files: Apple .strings and .xcstrings, Android strings.xml and gettext .po.
 import { t } from '../../../core/i18n.js';
-import { ToolError } from '../../../core/values.js';
+import { ToolError, removeAll } from '../../../core/values.js';
 
 const failAt = (source, index) => new ToolError(t('The file could not be read near line {line}.', { line: source.slice(0, index).split('\n').length }));
 
@@ -70,7 +70,7 @@ function androidValue(inner) {
 const nameOf = (attrs) => /(?:^|\s)name\s*=\s*(?:"([^"]*)"|'([^']*)')/.exec(attrs)?.slice(1).find((x) => x !== undefined);
 
 export function readAndroidStrings(text) {
-  const source = String(text).replace(/<!--[\s\S]*?-->/g, '');
+  const source = removeAll(text, /<!--[\s\S]*?-->/g);
   if (!/<resources[\s>]/.test(source)) throw new ToolError(t('This is not an Android strings.xml file.'));
   const out = {};
   const element = /<(string|string-array|plurals)(\s[^>]*?)?(?:\/>|>([\s\S]*?)<\/\1\s*>)/g;

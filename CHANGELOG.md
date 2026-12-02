@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Code-scanning fixes: tag, comment and `-->` removal now repeats until nothing is left to remove,
+  and backslashes are escaped along with `|` and brackets in Markdown tables, link labels and
+  redirect patterns.
+
 ## 1.5.0 — 2026-12-01
 
 - SEO Report Card and Scan This Page: for Safari and other browsers that block bookmarklets, paste

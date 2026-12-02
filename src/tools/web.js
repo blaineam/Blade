@@ -1006,7 +1006,7 @@ function redirectPairs(text) {
   });
 }
 
-const regexPath = (s) => s.replace(/[.*+?^$()|[\]]/g, '\\$&');
+const regexPath = (s) => s.replace(/[.*+?^$()|[\]\\]/g, '\\$&');
 const codeOpt = { id: 'code', type: 'select', label: L.status, default: '301', choices: [['301', msg('301 permanent')], ['302', msg('302 temporary')], ['307', msg('307 temporary, same method')], ['308', msg('308 permanent, same method')]] };
 const SAMPLE_REDIRECTS = '/old-page /new-page\n/blog/hello https://example.com/posts/hello';
 const hostName = (s) => {

@@ -684,7 +684,7 @@ function markdownRules(service) {
   const cellTag = (n) => n.nodeName === 'TD' || n.nodeName === 'TH';
   service.addRule('tableCell', {
     filter: (node) => cellTag(node),
-    replacement: (content) => ` ${content.trim().replace(/\s*\n+\s*/g, '<br>').replace(/\|/g, '\\|')} |`,
+    replacement: (content) => ` ${content.trim().replace(/\s*\n+\s*/g, '<br>').replace(/[\\|]/g, '\\$&')} |`,
   });
   service.addRule('tableRow', {
     filter: 'tr',

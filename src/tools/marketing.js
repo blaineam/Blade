@@ -422,7 +422,7 @@ function intlPhone(raw) {
   if (digits.startsWith('0')) throw new ToolError(t('Include the country code, for example +44.'));
   return digits;
 }
-const linkOutput = (url, label, o) => (o.format === 'html' ? `<a href="${esc(url)}">${esc(label || url)}</a>` : o.format === 'markdown' ? `[${(label || url).replace(/[[\]]/g, '\\$&')}](${url})` : url);
+const linkOutput = (url, label, o) => (o.format === 'html' ? `<a href="${esc(url)}">${esc(label || url)}</a>` : o.format === 'markdown' ? `[${(label || url).replace(/[[\]\\]/g, '\\$&')}](${url})` : url);
 const linkOpts = [
   select('format', msg('Output format'), [['url', 'URL'], ['html', 'HTML'], ['markdown', 'Markdown']]),
   text('linkText', msg('Link text')),

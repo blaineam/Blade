@@ -2,7 +2,7 @@
 // Every color that reaches CSS or SVG output is parsed and re-formatted first, and names are reduced
 // to identifiers, so option values from a link cannot break out of the generated markup.
 import { t, msg } from '../core/i18n.js';
-import { ToolError } from '../core/values.js';
+import { ToolError, removeAll } from '../core/values.js';
 import {
   parseColor, hex, format, mix, ramp, rng, seedOption, clamp, round, toOklch, fromOklch, gamutMap,
   readableOn, colorList, svgPreview,
@@ -433,7 +433,7 @@ function wavePath(width, height, waves, amplitude, style, random, jitter, mid) {
 }
 
 export function svgDataUri(source) {
-  let s = source.trim().replace(/<\?xml[\s\S]*?\?>/, '').replace(/<!--[\s\S]*?-->/g, '').trim();
+  let s = removeAll(removeAll(source.trim(), /<\?xml[\s\S]*?\?>/), /<!--[\s\S]*?-->/g).trim();
   if (!/^<svg[\s>]/i.test(s)) throw new ToolError(t('Paste SVG markup that starts with <svg.'));
   if (!/^<svg[^>]*\sxmlns=/i.test(s)) s = s.replace(/^<svg/i, '<svg xmlns="http://www.w3.org/2000/svg"');
   s = s.replace(/>\s+</g, '><').replace(/\s+/g, ' ');

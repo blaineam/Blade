@@ -32,9 +32,21 @@ export async function convert(page, id, file, options = {}) {
   const done = page.locator('.file-list').nth(1).locator('figure.file-card').first();
   await expect(done.or(error)).toBeVisible();
   if (await error.count()) throw new Error(`Tool error: ${await error.innerText()}`);
-  const buttons = page.locator('.file-list').nth(1).locator('figure.file-card').getByRole('button', { name: 'Download', exact: true });
+  const cards = page.locator('.file-list').nth(1).locator('figure.file-card');
   const out = [];
-  for (let i = 0; i < await buttons.count(); i++) out.push(await download(page, buttons.nth(i)));
+  for (let i = 0; i < await cards.count(); i++) {
+    const card = cards.nth(i);
+    const name = await card.locator('strong').first().innerText();
+    // A picture's bytes are read from its preview. Playwright's headless Firefox on Linux hangs when it is
+    // asked to download an image/webp file, which says nothing about the app, so downloads of pictures are
+    // covered separately (see "downloads work" in shell.spec.mjs) and everything else is downloaded here.
+    if (await card.locator('img').count()) {
+      const bytes = await card.locator('img').evaluate(async (img) => Array.from(new Uint8Array(await (await fetch(img.src)).arrayBuffer())));
+      out.push({ name, bytes: Uint8Array.from(bytes) });
+    } else {
+      out.push(await download(page, card.getByRole('button', { name: 'Download', exact: true })));
+    }
+  }
   return out;
 }
 

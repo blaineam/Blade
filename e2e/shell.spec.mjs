@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { watchErrors, runText } from './helpers.mjs';
+import { watchErrors, runText, fixture } from './helpers.mjs';
 
 test.describe('the app', () => {
   test('loads without errors or blocked requests, and search finds a tool', async ({ page }) => {
@@ -41,6 +41,22 @@ test.describe('the app', () => {
     await expect(page.locator('h1').first()).toContainText('Base64');
     await context.setOffline(false);
   });
+});
+
+test('downloads work: a text file and a PNG', async ({ page }) => {
+  await page.goto('base64-encode/');
+  await page.locator('textarea.io').first().fill('hello');
+  await expect(page.locator('textarea.io').nth(1)).toHaveValue('aGVsbG8=');
+  const [text] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download', exact: true }).first().click()]);
+  expect(text.suggestedFilename()).toMatch(/\.txt$/);
+  await page.goto('image-convert/');
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: 'Open file…' }).click()]);
+  await chooser.setFiles({ name: 'pic.png', mimeType: 'image/png', buffer: await fixture('s.png') });
+  await page.locator('div.field', { has: page.locator('label', { hasText: 'Output format' }) }).locator('select').selectOption({ label: 'PNG / APNG' });
+  await page.getByRole('button', { name: 'Run', exact: true }).click();
+  const card = page.locator('.file-list').nth(1).locator('figure.file-card').first();
+  const [image] = await Promise.all([page.waitForEvent('download'), card.getByRole('button', { name: 'Download', exact: true }).click()]);
+  expect(image.suggestedFilename()).toBe('pic.png');
 });
 
 test.describe('on a phone', () => {

@@ -6,6 +6,9 @@ export const MAX_DOC_BYTES = 200 * 1024 * 1024;
 
 export const decodeText = (bytes) => new TextDecoder('utf-8').decode(bytes).replace(/^﻿/, '');
 export const baseName = (name) => String(name || 'file').replace(/\.[^./\\]+$/, '') || 'file';
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+/** Decodes the five XML entities in one pass, so "&amp;lt;" becomes "&lt;" and is never decoded twice. */
+export const decodeEntities = (s) => String(s).replace(/&(amp|lt|gt|quot|apos);/g, (_, e) => ENTITIES[e]);
 export const escapeHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 export function check(file) {

@@ -136,6 +136,13 @@ test('subtitles change format and keep their timing', async () => {
   await assert.rejects(run('ass-to-srt', file('a.ass', 'nothing here')), /valid ASS/);
 });
 
+test('subtitle cleanup removes nested tags and decodes entities once', async () => {
+  const sbv = '0:00:01.000,0:00:02.000\n<<b>b>nested</i> {\\an8}x\n';
+  assert.match(text(await run('sbv-to-srt', file('a.sbv', sbv))), /\nb>nested x\n/);
+  const ttml = '<tt><body><div><p begin="00:00:01.000" end="00:00:02.000">a &amp;lt; b &amp;amp; c</p></div></body></tt>';
+  assert.match(text(await run('ttml-to-srt', file('a.ttml', ttml))), /a &lt; b &amp; c/);
+});
+
 test('text encodings are read, written and detected, and line endings changed', async () => {
   const tool = getTool('text-encoding-converter');
   const go = (data, o) => tool.run(file('x.txt', data), { from: 'auto', to: 'utf-8', endings: 'keep', bom: false, ...o }, {});

@@ -1,7 +1,7 @@
 // Subtitles and lyrics: SRT, WebVTT, ASS/SSA, SBV, LRC and TTML, through a list of cues.
 import { t } from '../../../core/i18n.js';
-import { ToolError, makeFile } from '../../../core/values.js';
-import { check, baseName, decodeText, escapeHtml } from './util.js';
+import { ToolError, makeFile, removeAll } from '../../../core/values.js';
+import { check, baseName, decodeText, escapeHtml, decodeEntities } from './util.js';
 
 const bad = (what) => new ToolError(t('This does not look like a valid {what} file.', { what }));
 const pad = (n, w = 2) => String(Math.floor(n)).padStart(w, '0');
@@ -14,13 +14,13 @@ const clock = (s, comma = true, hours = true) => {
 const assClock = (s) => { const cs = Math.round(s * 100); return `${Math.floor(cs / 360000)}:${pad((cs / 6000) % 60)}:${pad((cs / 100) % 60)}.${pad(cs % 100)}`; };
 const secs = (h, m, s, f = '0') => Number(h || 0) * 3600 + Number(m) * 60 + Number(s) + Number(`0.${f}`);
 
-const cleanTags = (s) => s.replace(/\{[^}]*\}/g, '').replace(/<[^>]+>/g, '').replace(/\\N/g, '\n').replace(/\\n/g, '\n').trim();
+const cleanTags = (s) => removeAll(removeAll(s, /\{[^}]*\}/g), /<[^>]*>/g).replace(/\\N/g, '\n').replace(/\\n/g, '\n').trim();
 
 const READERS = {
   srt(text) {
     return text.replace(/\r/g, '').split(/\n{2,}/).flatMap((block) => {
       const lines = block.split('\n');
-      const i = lines.findIndex((l) => /-->/.test(l));
+      const i = lines.findIndex((l) => l.includes('-->'));
       if (i < 0) return [];
       const m = /(\d+):(\d+):(\d+)[,.](\d+)\s*-->\s*(\d+):(\d+):(\d+)[,.](\d+)/.exec(lines[i]);
       return m ? [{ start: secs(m[1], m[2], m[3], m[4]), end: secs(m[5], m[6], m[7], m[8]), text: cleanTags(lines.slice(i + 1).join('\n')) }] : [];
@@ -62,7 +62,7 @@ const READERS = {
     const time = (v) => { const m = /(\d+):(\d+):(\d+)(?:[.,](\d+))?/.exec(v || ''); return m ? secs(m[1], m[2], m[3], m[4]) : Number.parseFloat(v) || 0; };
     return [...text.matchAll(/<p\b([^>]*)>([\s\S]*?)<\/p>/g)].map((m) => ({
       start: time(/begin="([^"]*)"/.exec(m[1])?.[1]), end: time(/end="([^"]*)"/.exec(m[1])?.[1]),
-      text: cleanTags(m[2].replace(/<br\s*\/?>/g, '\n')).replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>'),
+      text: decodeEntities(cleanTags(m[2].replace(/<br\s*\/?>/g, '\n'))),
     })).filter((c) => c.text);
   },
 };

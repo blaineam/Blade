@@ -19,7 +19,8 @@
 
 - Code-scanning fixes: tag, comment and `-->` removal now repeats until nothing is left to remove,
   and backslashes are escaped along with `|` and brackets in Markdown tables, link labels and
-  redirect patterns.
+  redirect patterns. Subtitle and PowerPoint text now decode `&amp;` in the same pass as the other
+  entities, so `&amp;lt;` stays `&lt;`.
 
 ## 1.5.0 — 2026-12-01
 

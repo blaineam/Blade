@@ -3,7 +3,7 @@
 import { t } from '../../../core/i18n.js';
 import { ToolError } from '../../../core/values.js';
 import { readZip, checkArchive, unzipEntry } from '../files/zip.js';
-import { check, baseName, decodeText, escapeHtml, page, htmlToMarkdown, htmlToText, useTool, textFile } from './util.js';
+import { check, baseName, decodeText, escapeHtml, decodeEntities, page, htmlToMarkdown, htmlToText, useTool, textFile } from './util.js';
 
 const damaged = (what) => new ToolError(t('This does not look like a valid {what} file.', { what }));
 
@@ -348,7 +348,7 @@ export async function pptxToText(file) {
   for (const [i, entry] of slides.entries()) {
     const xml = decodeText(await unzipEntry(file.bytes, entry));
     const paragraphs = [...xml.matchAll(/<a:p\b[\s\S]*?<\/a:p>/g)].map((p) => [...p[0].matchAll(/<a:t[^>]*>([^<]*)<\/a:t>/g)].map((m) => m[1]).join('')).filter(Boolean);
-    out.push(`# ${t('Slide {n}', { n: i + 1 })}\n\n${paragraphs.map((s) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'")).join('\n')}\n`);
+    out.push(`# ${t('Slide {n}', { n: i + 1 })}\n\n${paragraphs.map((s) => decodeEntities(s)).join('\n')}\n`);
   }
   return textFile(`${baseName(file.name)}.txt`, out.join('\n'));
 }

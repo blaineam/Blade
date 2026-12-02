@@ -21,12 +21,22 @@ Live at **[wemiller.com/tools/blade](https://wemiller.com/tools/blade/)** in Eng
 | Color | converters, harmonies, palettes, contrast, color-vision simulation |
 | Design & CSS | gradients, shadows, shapes, type scales, SVG graphics |
 | Images | convert, compress, resize and edit, **keeping animation** in GIF, APNG and WebP |
+| Audio & Video | convert audio and video between MP3, M4A, WAV, Ogg, FLAC, MP4, WebM, MOV and MKV; trim, compress, extract or remove sound; file info |
 | PDF & Files | merge, split, rotate PDFs; ZIP, gzip; file inspection |
 | Emoji & ASCII Art | emoji lookup in 9 languages; pictures, GIFs and lettering as terminal art |
 | Marketing & SEO | UTM links, meta and social tags, schema, copy checks, campaign math |
 | Site Audits | whole-site SEO report card, SEO page audit, HTML and CSS validators, accessibility scan, HAR and Lighthouse reports, a scan-this-page bookmarklet |
 | Calculators & Units | unit conversion, finance, statistics |
 | Date & Time | timestamps, time zones, cron, durations |
+
+## Audio and video
+
+Conversion runs on your device with [Mediabunny](https://mediabunny.dev) and the browser's own codecs
+(WebCodecs), plus small MP3, FLAC and AAC encoders for browsers that lack them. Trimming and removing
+sound copy the streams without re-encoding when the format allows. What can be read or created depends
+on the browser, and the tools say so plainly when it cannot be done. The engine is
+`src/tools/lib/media/engine.js`; it also runs under Node for formats that need no codec, which is how
+the tests run.
 
 ## Site audits
 

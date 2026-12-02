@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.0 — 2026-12-02
+
+- Audio & Video: Audio Converter (MP3, M4A, WAV, Ogg, FLAC), Video Converter (MP4, WebM, MOV, MKV),
+  Video Compressor, Trim Audio or Video, Extract Audio from Video, Remove Sound from Video, and
+  Audio and Video Info. All of it runs on your device. In all 9 languages.
+
 ## Unreleased
 
 - Code-scanning fixes: tag, comment and `-->` removal now repeats until nothing is left to remove,

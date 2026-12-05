@@ -10,7 +10,7 @@ export default {
     'e2e-webkit': { type: 'cmd', cmd: 'npx', args: ['playwright', 'test', '--project=webkit'], lease: 'web', description: 'Playwright in WebKit (Safari engine)', tags: ['cross-browser'] },
     'e2e-firefox': { type: 'cmd', cmd: 'sh', args: ['-c', 'ls "$HOME/Library/Caches/ms-playwright" | grep -q firefox || { echo "soren-skip: Playwright Firefox is not installed (npx playwright install firefox)"; exit 0; }; exec npx playwright test --project=firefox'], lease: 'web', description: 'Playwright in Firefox', tags: ['cross-browser'] },
     'hank-web': {
-      type: 'hank', flow: 'qa/home.flow.json', out: 'soren-artifacts/hank-web', lease: 'web',
+      tags: ['regression'], type: 'hank', flow: 'qa/home.flow.json', out: 'soren-artifacts/hank-web', lease: 'web',
       description: 'built site opened in Chrome via Hank: home renders, search page loads, screenshots kept',
       serve: { cmd: 'node', args: ['build/serve.mjs'], url: 'http://127.0.0.1:{port}', ready: '/tools/blade/' },
     },

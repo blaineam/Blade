@@ -1,0 +1,14 @@
+{
+  "name": "blade home",
+  "device": "web:chrome",
+  "steps": [
+    { "do": "open_url", "url": "${SERVE_URL}/tools/blade/" },
+    { "do": "wait", "ms": 1500 },
+    { "do": "expect_text", "text": "Every web tool" },
+    { "do": "screenshot", "save": "home.png", "max": 1200 },
+    { "do": "open_url", "url": "${SERVE_URL}/tools/blade/base64-encode/" },
+    { "do": "wait", "ms": 1500 },
+    { "do": "expect_text", "text": "Base64" },
+    { "do": "screenshot", "save": "base64.png", "max": 1200 }
+  ]
+}

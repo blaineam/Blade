@@ -9,3 +9,7 @@ i18n/en/
 # Playwright
 test-results/
 playwright-report/
+
+soren-artifacts/
+soren-junit.xml
+soren-results.json

@@ -11,6 +11,9 @@ export const PRODUCT_LAUNCH = 'pro_launch';
 /** Whole packs that are Pro. */
 export const PRO_PACKS = new Set(['image', 'media', 'convert', 'files', 'audit', 'art', 'tables', 'design']);
 
+/** Whole categories that are Pro (owner decision 2026-12-11: Marketing and Data). */
+export const PRO_CATEGORIES = new Set(['marketing', 'data']);
+
 /** Single tools outside those packs that are Pro. */
 export const PRO_IDS = new Set(['bcrypt-hash', 'bcrypt-verify', 'htpasswd-generate', 'argon2-hash', 'argon2-verify']);
 
@@ -20,7 +23,7 @@ export const FREE_IDS = new Set();
 /** The product that unlocks a tool, or null when the tool is free. */
 export function productFor(tool) {
   if (FREE_IDS.has(tool.id)) return null;
-  return PRO_PACKS.has(tool.pack) || PRO_IDS.has(tool.id) ? PRODUCT_LAUNCH : null;
+  return PRO_PACKS.has(tool.pack) || PRO_CATEGORIES.has(tool.cat) || PRO_IDS.has(tool.id) ? PRODUCT_LAUNCH : null;
 }
 
 let bridge = null;

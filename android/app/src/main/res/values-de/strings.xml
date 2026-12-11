@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="key_title">Lizenzschlüssel eingeben</string>
+    <string name="key_hint">Füge den Schlüssel ein, der mit BLD1 beginnt</string>
+    <string name="key_paste">Einfügen</string>
+    <string name="key_unlock">Freischalten</string>
+    <string name="key_cancel">Abbrechen</string>
+    <string name="key_invalid">Dieser Schlüssel gilt nicht für Blade.</string>
+    <string name="key_revoked">Dieser Schlüssel wurde erstattet und schaltet Blade nicht mehr frei.</string>
+    <string name="key_ok">Blade Pro ist freigeschaltet.</string>
+    <string name="buy_unavailable">Der Kauf ist noch nicht verfügbar.</string>
+    <string name="webview_old">Blade benötigt ein neueres Android System WebView. Aktualisiere es im Play Store und öffne Blade erneut.</string>
+    <string name="save_failed">Die Datei konnte nicht gespeichert werden.</string>
+    <string name="save_done">Gespeichert.</string>
+</resources>

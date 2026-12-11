@@ -19,6 +19,11 @@ export default {
       vm: true, description: 'macOS app in the QA guest (StoreKit purchase/refund/restore on the test product, then UI): bundle loads, free tool opens, Pro tool shows the paywall when locked and opens when unlocked', tags: ['regression', 'apple', 'ui'],
     },
     'apple-ui-ios': { type: 'cmd', cmd: 'apple/scripts/guest-ios.sh', description: 'iOS unit (StoreKit test product) and UI tests in the QA guest simulator (Soren guest mode is macOS-only, so this script drives the guest)', tags: ['regression', 'apple', 'ui'] },
+    // Android (android/): one Gradle build at a time on this Mac, no daemon. There is no emulator suite on the host: emulator and UI
+    // tests (android/app/src/androidTest) run only in the QA environment, never on the owner's Mac.
+    'android-web': { type: 'cmd', cmd: 'npm', args: ['run', 'build:web:android'], description: 'the site built for the Android shell (android/build/assets/web)', tags: ['android'] },
+    'android-unit': { type: 'cmd', cmd: 'sh', args: ['-c', 'cd android && ANDROID_HOME=/opt/homebrew/share/android-commandlinetools ./gradlew --no-daemon --max-workers=2 -Pkotlin.compiler.execution.strategy=in-process -Dorg.gradle.jvmargs=-Xmx2g -Dorg.gradle.java.installations.paths=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home :core:test'], description: 'android/core JVM tests: licence keys, revocations, bundle paths, bridge protocol', tags: ['regression', 'android'] },
+    'android-build': { type: 'cmd', cmd: 'sh', args: ['-c', 'cd android && ANDROID_HOME=/opt/homebrew/share/android-commandlinetools ./gradlew --no-daemon --max-workers=2 -Pkotlin.compiler.execution.strategy=in-process -Dorg.gradle.jvmargs=-Xmx2g -Dorg.gradle.java.installations.paths=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home :app:lintDirectDebug :app:assembleDirectDebug :app:assembleDirectRelease :app:assembleDirectDebugAndroidTest'], description: 'lint (warnings are errors), debug and release APKs, instrumented tests compile (needs android-web first)', tags: ['regression', 'android'] },
     'hank-web': {
       tags: ['regression'], type: 'hank', flow: 'qa/home.flow.json', out: 'soren-artifacts/hank-web', lease: 'web',
       description: 'built site opened in Chrome via Hank: home renders, search page loads, screenshots kept',

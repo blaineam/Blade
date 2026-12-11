@@ -11,7 +11,8 @@
     "test": "node --test test/*.test.mjs",
     "check": "npm test && npm run build",
     "e2e": "playwright test",
-    "build:web": "NO_OG=1 NO_LANG_PAGES=1 BASE_PATH=/ DIST_DIR=apple/build/web node build/build.mjs && rm -f apple/build/web/sw.js apple/build/web/sitemap.xml"
+    "build:web": "NO_OG=1 NO_LANG_PAGES=1 BASE_PATH=/ DIST_DIR=apple/build/web node build/build.mjs && rm -f apple/build/web/sw.js apple/build/web/sitemap.xml",
+    "build:web:android": "NO_OG=1 NO_LANG_PAGES=1 BASE_PATH=/ DIST_DIR=android/build/assets/web node build/build.mjs && rm -f android/build/assets/web/sw.js android/build/assets/web/sitemap.xml"
   },
   "dependencies": {
     "@cfworker/json-schema": "^4.1.7",

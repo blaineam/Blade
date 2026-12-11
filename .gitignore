@@ -19,3 +19,9 @@ apple/build/
 apple/Blade.xcodeproj/
 apple/BladeKit/.build/
 apple/DerivedData/
+android/build/
+android/.gradle/
+android/local.properties
+android/**/build/
+*.keystore
+*.jks

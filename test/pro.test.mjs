@@ -75,3 +75,9 @@ test('the launch Pro set is frozen: what pro.js calls Pro must match src/core/pr
     + 'or goes in FREE_IDS; a tool leaving Pro takes it away from buyers. Update pro-launch.json only on purpose.');
   assert.equal(frozen.count, frozen.ids.length);
 });
+
+test('the gift entitlement `all` unlocks every Pro tool, including future products', async () => {
+  await initEntitlements({ entitlement: async () => ['all'] });
+  assert.ok(tools.filter(isPro).every((t) => !isLocked(t)));
+  await initEntitlements(undefined);
+});

@@ -54,3 +54,20 @@ Minimum OS is the current release minus two (iOS 18, macOS 15 while 27 is curren
   runs; a purchase made during the run still unlocks).
 - App Store Connect: nothing exists yet. The product id, price and Family Sharing setting are created there at
   release time, after the owner approves.
+
+## Android app (`android/`)
+
+Kotlin and Jetpack Compose around a WebView. Minimum Android 8. One codebase with release channels as flavours; `direct` is
+built first (package `com.wemiller.blade.direct`, licence keys; see `docs/LICENCE.md`), a Play flavour with Play Billing follows.
+
+- `npm run build:web:android` builds the site for the shell into `android/build/assets/web` (same options as the Apple
+  build: no posters, no translated copies, no service worker). Gradle bundles it as assets.
+- The site is served from `https://appassets.androidplatform.net/` by a `WebViewAssetLoader` path handler. `/<lang>/…`
+  URLs with no file are answered with the English page (language set on `<html>`); unknown paths get `404.html` with 404.
+- `BladeNative` is injected at document start into that origin only, over a web message listener that checks the origin and
+  main frame, validates the request and the product id, then asks the entitlement provider. A WebView too old for these
+  features shows an update message instead of loading the site (the page must never run without the bridge, or Pro would be free).
+- Files the tools produce ("download" links with blob URLs) go to the system save dialog; file inputs use the system picker.
+- `android/core` is pure JVM (licence, revocations, bundle paths, bridge protocol) and is unit tested with `./gradlew :core:test`.
+- Debug builds accept intent extras for QA: `start_path`, `pro_unlocked`, `fresh_install`.
+- No prices, keys or store ids are in this repo. `-PbladeBuyUrl=` and `-PbladeLicenceKeys=` are passed to release builds.

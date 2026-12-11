@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="key_title">输入许可证密钥</string>
+    <string name="key_hint">粘贴以 BLD1 开头的密钥</string>
+    <string name="key_paste">粘贴</string>
+    <string name="key_unlock">解锁</string>
+    <string name="key_cancel">取消</string>
+    <string name="key_invalid">此密钥不适用于 Blade。</string>
+    <string name="key_revoked">此密钥已退款，不再解锁 Blade。</string>
+    <string name="key_ok">Blade Pro 已解锁。</string>
+    <string name="buy_unavailable">暂时无法购买。</string>
+    <string name="webview_old">Blade 需要更新的 Android System WebView。请在 Play 商店更新后重新打开 Blade。</string>
+    <string name="save_failed">无法保存文件。</string>
+    <string name="save_done">已保存。</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Blade</string>
+    <string name="key_title">Enter your licence key</string>
+    <string name="key_hint">Paste the key that starts with BLD1</string>
+    <string name="key_paste">Paste</string>
+    <string name="key_unlock">Unlock</string>
+    <string name="key_cancel">Cancel</string>
+    <string name="key_invalid">That key is not valid for Blade.</string>
+    <string name="key_revoked">That key was refunded and no longer unlocks Blade.</string>
+    <string name="key_ok">Blade Pro is unlocked.</string>
+    <string name="buy_unavailable">Buying is not available yet.</string>
+    <string name="webview_old">Blade needs a newer Android System WebView. Update it in the Play Store and open Blade again.</string>
+    <string name="save_failed">The file could not be saved.</string>
+    <string name="save_done">Saved.</string>
+</resources>

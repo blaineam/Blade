@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="key_title">Introduce tu clave de licencia</string>
+    <string name="key_hint">Pega la clave que empieza por BLD1</string>
+    <string name="key_paste">Pegar</string>
+    <string name="key_unlock">Desbloquear</string>
+    <string name="key_cancel">Cancelar</string>
+    <string name="key_invalid">Esa clave no es válida para Blade.</string>
+    <string name="key_revoked">Esa clave fue reembolsada y ya no desbloquea Blade.</string>
+    <string name="key_ok">Blade Pro está desbloqueado.</string>
+    <string name="buy_unavailable">La compra aún no está disponible.</string>
+    <string name="webview_old">Blade necesita un Android System WebView más reciente. Actualízalo en Play Store y abre Blade de nuevo.</string>
+    <string name="save_failed">No se pudo guardar el archivo.</string>
+    <string name="save_done">Guardado.</string>
+</resources>

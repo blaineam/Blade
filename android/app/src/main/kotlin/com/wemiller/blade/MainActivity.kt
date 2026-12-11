@@ -1,0 +1,253 @@
+package com.wemiller.blade
+
+import android.annotation.SuppressLint
+import android.app.AlertDialog
+import android.content.ActivityNotFoundException
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.view.ViewGroup
+import android.webkit.ConsoleMessage
+import android.webkit.JsResult
+import android.webkit.RenderProcessGoneDetail
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.net.toUri
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.lifecycleScope
+import androidx.webkit.WebMessageCompat
+import androidx.webkit.WebViewAssetLoader
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
+import com.wemiller.blade.bridge.BladeOrigin
+import com.wemiller.blade.bridge.BridgeDispatcher
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.launch
+
+class MainActivity : ComponentActivity() {
+    private var keyPrompt by mutableStateOf<CompletableDeferred<String?>?>(null)
+    private var fileCallback: ValueCallback<Array<Uri>>? = null
+    private var pendingSave: Pair<ByteArray, CompletableDeferred<Boolean>>? = null
+    private lateinit var webView: WebView
+    private lateinit var entitlements: DirectEntitlements
+    private var webViewSupported = true
+
+    private val fileChooser = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        fileCallback?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result.resultCode, result.data))
+        fileCallback = null
+    }
+
+    private val createDocument = registerForActivityResult(ActivityResultContracts.CreateDocument("*/*")) { uri ->
+        val (bytes, done) = pendingSave ?: return@registerForActivityResult
+        pendingSave = null
+        if (uri == null) { done.complete(false); return@registerForActivityResult }
+        val ok = runCatching { contentResolver.openOutputStream(uri)?.use { it.write(bytes) } != null }.getOrDefault(false)
+        done.complete(ok)
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        webViewSupported = WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER) &&
+            WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)
+        val debug = BuildConfig.DEBUG
+        val keys = listOf(BuildConfig.LICENCE_KEYS, if (debug) BuildConfig.DEBUG_LICENCE_KEY else "").filter { it.isNotEmpty() }.joinToString(",")
+        val store = LicenceStore(this)
+        val flags = if (debug) DirectEntitlements.DebugFlags(
+            proUnlocked = intent.getBooleanExtra("pro_unlocked", false), freshInstall = intent.getBooleanExtra("fresh_install", false),
+        ) else DirectEntitlements.DebugFlags()
+        entitlements = DirectEntitlements(
+            store = store, publicKeyCsv = keys, buyUrl = BuildConfig.BUY_URL,
+            askForKey = ::askForKey, openBuyPage = ::openExternal, saveFile = ::saveFile,
+            strings = DirectEntitlements.Strings(getString(R.string.key_invalid), getString(R.string.key_revoked), getString(R.string.buy_unavailable)),
+            debug = flags,
+        )
+        webView = createWebView()
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() { if (webView.canGoBack()) webView.goBack() else finish() }
+        })
+        setContent {
+            MaterialTheme(colorScheme = darkColorScheme()) {
+                Box(Modifier.fillMaxSize()) {
+                    if (webViewSupported) AndroidView(factory = { webView }, modifier = Modifier.fillMaxSize())
+                    else Text(stringResource(R.string.webview_old), Modifier.padding(24.dp))
+                    keyPrompt?.let { KeyDialog(it) }
+                }
+            }
+        }
+        if (webViewSupported) {
+            val start = if (debug) intent.getStringExtra("start_path")?.takeIf { it.startsWith("/") } else null
+            webView.loadUrl(BladeOrigin.ORIGIN + (start ?: "/"))
+        }
+        handleLink(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleLink(intent)
+    }
+
+    /** `blade://license?key=BLD1.…` from the claim page. */
+    private fun handleLink(intent: Intent?) {
+        val uri = intent?.data ?: return
+        if (uri.scheme != "blade" || uri.host != "license") return
+        val key = uri.getQueryParameter("key") ?: return
+        val error = entitlements.accept(key)
+        Toast.makeText(this, error ?: getString(R.string.key_ok), Toast.LENGTH_LONG).show()
+        if (error == null && webViewSupported) webView.loadUrl(BladeOrigin.HOME)
+    }
+
+    private suspend fun askForKey(): String? {
+        val deferred = CompletableDeferred<String?>()
+        keyPrompt = deferred
+        return try { deferred.await() } finally { keyPrompt = null }
+    }
+
+    private suspend fun saveFile(name: String, mime: String, bytes: ByteArray) {
+        val done = CompletableDeferred<Boolean>()
+        pendingSave = bytes to done
+        createDocument.launch(name.ifBlank { "download" })
+        val ok = done.await()
+        Toast.makeText(this, if (ok) R.string.save_done else R.string.save_failed, Toast.LENGTH_SHORT).show()
+        @Suppress("UNUSED_VARIABLE") val unused = mime
+    }
+
+    private fun openExternal(url: String) {
+        try { startActivity(Intent(Intent.ACTION_VIEW, url.toUri()).addCategory(Intent.CATEGORY_BROWSABLE)) } catch (_: ActivityNotFoundException) { /* no handler */ }
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun createWebView(): WebView {
+        val view = WebView(this)
+        view.layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        view.setBackgroundColor(0xFF0B0E14.toInt())
+        view.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            allowFileAccess = false
+            allowContentAccess = false
+            javaScriptCanOpenWindowsAutomatically = false
+            setSupportMultipleWindows(false)
+            mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+        }
+        val loader = WebViewAssetLoader.Builder().setHttpAllowed(false).addPathHandler("/", SitePathHandler(assets)).build()
+        view.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
+                loader.shouldInterceptRequest(request.url)
+
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                val url = request.url
+                if (url.host == BladeOrigin.HOST && url.scheme == "https") return false
+                if (url.scheme in setOf("blob", "data", "about")) return false
+                if (url.scheme in setOf("http", "https", "mailto")) openExternal(url.toString())
+                return true
+            }
+
+            override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                view.loadUrl(BladeOrigin.HOME)
+                return true
+            }
+        }
+        view.webChromeClient = object : WebChromeClient() {
+            override fun onShowFileChooser(webView: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
+                fileCallback?.onReceiveValue(null)
+                fileCallback = callback
+                return try { fileChooser.launch(params.createIntent()); true } catch (_: ActivityNotFoundException) { fileCallback = null; false }
+            }
+
+            override fun onJsAlert(view: WebView, url: String, message: String, result: JsResult): Boolean {
+                AlertDialog.Builder(this@MainActivity).setMessage(message).setCancelable(false)
+                    .setPositiveButton(android.R.string.ok) { _, _ -> result.confirm() }.show()
+                return true
+            }
+
+            override fun onJsConfirm(view: WebView, url: String, message: String, result: JsResult): Boolean {
+                AlertDialog.Builder(this@MainActivity).setMessage(message).setCancelable(false)
+                    .setPositiveButton(android.R.string.ok) { _, _ -> result.confirm() }
+                    .setNegativeButton(android.R.string.cancel) { _, _ -> result.cancel() }.show()
+                return true
+            }
+
+            override fun onConsoleMessage(message: ConsoleMessage): Boolean = true
+        }
+        if (webViewSupported) installBridge(view)
+        return view
+    }
+
+    private fun installBridge(view: WebView) {
+        val dispatcher = BridgeDispatcher(entitlements)
+        val origins = setOf(BladeOrigin.ORIGIN)
+        // Both features were checked in onCreate; without them the site is never loaded (the update message shows).
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+            WebViewCompat.addDocumentStartJavaScript(view, NativeScript.source, origins)
+        }
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+            WebViewCompat.addWebMessageListener(view, NativeScript.LISTENER, origins) { _, message: WebMessageCompat, sourceOrigin, isMainFrame, reply ->
+                val text = message.data ?: return@addWebMessageListener
+                val origin = "${sourceOrigin.scheme}://${sourceOrigin.authority}"
+                lifecycleScope.launch {
+                    val (id, result) = dispatcher.handle(text, origin, isMainFrame)
+                    if (id >= 0) reply.postMessage(BridgeDispatcher.reply(id, result))
+                }
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        if (this::webView.isInitialized) { (webView.parent as? ViewGroup)?.removeView(webView); webView.destroy() }
+        super.onDestroy()
+    }
+
+    @androidx.compose.runtime.Composable
+    private fun KeyDialog(deferred: CompletableDeferred<String?>) {
+        var text by rememberSaveable { mutableStateOf("") }
+        val context = LocalContext.current
+        AlertDialog(
+            onDismissRequest = { deferred.complete(null) },
+            title = { Text(stringResource(R.string.key_title)) },
+            text = {
+                Column {
+                    OutlinedTextField(value = text, onValueChange = { text = it }, label = { Text(stringResource(R.string.key_hint)) }, singleLine = false)
+                    Row { TextButton(onClick = { text = pasted(context) }) { Text(stringResource(R.string.key_paste)) } }
+                }
+            },
+            confirmButton = { TextButton(onClick = { deferred.complete(text) }) { Text(stringResource(R.string.key_unlock)) } },
+            dismissButton = { TextButton(onClick = { deferred.complete(null) }) { Text(stringResource(R.string.key_cancel)) } },
+        )
+    }
+
+    private fun pasted(context: Context): String {
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        return clipboard.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString().orEmpty()
+    }
+}

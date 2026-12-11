@@ -37,7 +37,8 @@ export const isPro = (tool) => productFor(tool) !== null;
 /** Whether this tool is locked right now. Always false on the web. */
 export function isLocked(tool) {
   const product = productFor(tool);
-  return bridge !== null && product !== null && !owned.has(product);
+  // `all` is the gift/comp entitlement: every product, including ones added later.
+  return bridge !== null && product !== null && !owned.has(product) && !owned.has('all');
 }
 
 const toSet = (v) => new Set(Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);

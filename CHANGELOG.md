@@ -12,6 +12,12 @@
   Purchase. Translated pages are the English page rendered in the URL's language, so the app carries no
   per-language copies (46.7 MB bundled instead of 91.9). Soren suites: `apple-unit`, `apple-web`,
   `apple-build-macos`, `apple-build-ios`, `apple-ui-macos` and `apple-ui-ios` (both in the QA guest: StoreKit purchase, refund and restore on the local test product, and UI tests including a real purchase through the bridge).
+- Android app (`android/`), direct (licence key) build first: Kotlin and Jetpack Compose around a WebView, Android 8 and later,
+  package `com.wemiller.blade.direct`. The site is bundled and runs offline; Pro unlocks with a signed `BLD1` licence key checked
+  on the device (Ed25519 from BouncyCastle, so it works below Android 13), pasted or opened from a `blade://license` link, with
+  signed revocation lists for refunds. The paywall and its optional-support note come from the page. 35 JVM tests, lint with
+  warnings as errors, release build; emulator tests are written but run only in the QA environment. Key format: `docs/LICENCE.md`.
+- The `all` entitlement (gift keys) unlocks every Pro product.
 - `DIST_DIR`, `NO_LANG_PAGES` build options and `npm run build:web` for the native shells.
 
 ## 1.9.0 — 2026-12-02

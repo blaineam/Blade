@@ -1,0 +1,81 @@
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.plugin.compose")
+}
+
+// The offline site: built by `npm run build:web:android` (repo root) into android/build/assets/web.
+val webAssets = layout.projectDirectory.dir("../build/assets")
+val checkWeb = tasks.register("checkWebBundle") {
+    val index = webAssets.file("web/index.html").asFile
+    doLast { if (!index.exists()) throw GradleException("android/build/assets/web is missing. Run 'npm run build:web:android' in the repo root first.") }
+}
+tasks.matching { it.name == "preBuild" }.configureEach { dependsOn(checkWeb) }
+
+android {
+    namespace = "com.wemiller.blade"
+    compileSdk { version = release(37) { minorApiLevel = 1 } }
+
+    defaultConfig {
+        applicationId = "com.wemiller.blade"   // flavours add their own suffix
+        minSdk = 26
+        targetSdk = 37
+        versionCode = (project.findProperty("bladeVersionCode") as String?)?.toInt() ?: 1
+        versionName = (project.findProperty("bladeVersionName") as String?) ?: "1.0.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    // `direct` is the licence-key build distributed outside Play. A Play build (Play Billing) is added later as a
+    // second flavour; the page and the bridge are the same.
+    flavorDimensions += "channel"
+    productFlavors {
+        create("direct") {
+            dimension = "channel"
+            applicationIdSuffix = ".direct"
+            // Public keys only, unpadded base64url, comma separated. Release builds pass the owner's production
+            // public key (-PbladeLicenceKeys=...); the private half never touches this repo. Debug builds also trust the
+            // test key from core's test fixtures so QA can mint keys.
+            val keys = (project.findProperty("bladeLicenceKeys") as String?) ?: ""
+            buildConfigField("String", "LICENCE_KEYS", "\"$keys\"")
+            // Where "Unlock" sends the person to buy. Empty until the checkout page exists.
+            val buy = (project.findProperty("bladeBuyUrl") as String?) ?: ""
+            buildConfigField("String", "BUY_URL", "\"$buy\"")
+        }
+    }
+    sourceSets["main"].assets.directories.add(webAssets.asFile.path)
+    buildFeatures { compose = true; buildConfig = true }
+    compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+    // Typos: its dictionary flags product words (BLD1) in translated strings.
+    lint { warningsAsErrors = true; abortOnError = true; disable += "Typos" }
+    androidResources { localeFilters += listOf("en", "de", "es", "fr", "it", "ja", "ko", "pt-rBR", "b+zh+Hans") }
+    packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
+    buildTypes {
+        debug {
+            // QA only: lets the Hank-guest emulator tests mint licence keys with the test signing key.
+            buildConfigField("String", "DEBUG_LICENCE_KEY", "\"dVxMuSVsp83ErP3Gz-7ahJAX5bn5UU6ZGRvWfgsNQnY\"")
+        }
+        release {
+            buildConfigField("String", "DEBUG_LICENCE_KEY", "\"\"")
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+    }
+}
+
+kotlin { compilerOptions { allWarningsAsErrors.set(true) } }
+
+dependencies {
+    implementation(project(":core"))
+    implementation("org.bouncycastle:bcprov-jdk18on:1.87")
+    implementation(platform("androidx.compose:compose-bom:2026.12.00"))
+    implementation("androidx.core:core-ktx:1.19.1")
+    implementation("androidx.activity:activity-compose:1.13.0")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.1")
+    implementation("androidx.webkit:webkit:1.18.0")
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.material3:material3")
+    androidTestImplementation("androidx.test.ext:junit:1.3.0")
+    androidTestImplementation("org.bouncycastle:bcprov-jdk18on:1.87")
+    androidTestImplementation("androidx.test.uiautomator:uiautomator:2.4.1")
+    androidTestImplementation("androidx.test:runner:1.7.0")
+}

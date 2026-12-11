@@ -7,6 +7,11 @@ import StoreKit
 actor StoreEntitlements: EntitlementProvider {
     private var updates: Task<Void, Never>?
     private var lastOwned: Set<String>?
+    #if DEBUG
+    /// Test builds with `-BladeFreshInstall YES` ignore purchases made before this launch, so QA runs start locked
+    /// no matter what an earlier run bought; a purchase made during the run still unlocks.
+    private var purchasedThisRun: Set<String> = []
+    #endif
     private let onChange: @Sendable () -> Void
 
     /// `onChange` fires when ownership changes outside a bridge call (an Ask to Buy approval, a refund,
@@ -35,6 +40,7 @@ actor StoreEntitlements: EntitlementProvider {
         #if DEBUG
         // Test builds in the QA guest can start with Pro on, without a store sandbox: `-BladeProUnlocked YES`.
         if UserDefaults.standard.bool(forKey: "BladeProUnlocked") { return [ProductID.pro] }
+        if UserDefaults.standard.bool(forKey: "BladeFreshInstall") { return purchasedThisRun }
         #endif
         var owned: Set<String> = []
         for await result in Transaction.currentEntitlements {
@@ -53,7 +59,11 @@ actor StoreEntitlements: EntitlementProvider {
         switch try await product.purchase() {
         case .success(let verification):
             switch verification {
-            case .verified(let transaction): await transaction.finish()
+            case .verified(let transaction):
+                await transaction.finish()
+                #if DEBUG
+                purchasedThisRun.insert(transaction.productID)
+                #endif
             case .unverified: throw BridgeError.failed(String(localized: "The purchase could not be verified."))
             }
         case .pending, .userCancelled: break

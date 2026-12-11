@@ -47,7 +47,10 @@ Minimum OS is the current release minus two (iOS 18, macOS 15 while 27 is curren
 - Test builds only (`DEBUG`): `-BladeProUnlocked YES` reports Pro as owned and `-BladeStartPath /slugify/` opens a
   path, so the QA guest can test without a store sandbox. `apple/Blade.storekit` is a local test product with a
   zero placeholder price; the real price lives only in App Store Connect.
-- Tests: `apple-unit` (BladeKit), `apple-build-*` (compile, warnings are errors), `apple-ui-macos` (XCUITest in
-  the QA guest). Never run UI tests on the host Mac.
+- Tests: `apple-unit` (BladeKit), `apple-build-*` (compile, warnings are errors), `apple-ui-macos` (StoreKit
+  test-session unit tests and XCUITest, run by Soren in the QA guest) and `apple-ui-ios` (the same on the guest's
+  iOS simulator through `apple/scripts/guest-ios.sh`, because Soren's guest mode is macOS-only). Never run UI tests,
+  simulators or the app on the host Mac. Test builds also accept `-BladeFreshInstall YES` (ignore purchases from earlier
+  runs; a purchase made during the run still unlocks).
 - App Store Connect: nothing exists yet. The product id, price and Family Sharing setting are created there at
   release time, after the owner approves.

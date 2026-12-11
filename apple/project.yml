@@ -81,9 +81,30 @@ targets:
         GENERATE_INFOPLIST_FILE: NO
         "ENABLE_HARDENED_RUNTIME[sdk=macosx*]": YES
 
+  BladeTests:
+    type: bundle.unit-test
+    supportedDestinations: [iOS, macOS]
+    sources:
+      - path: Tests
+      - path: Blade.storekit
+        buildPhase: resources
+    dependencies:
+      - target: Blade
+      - package: BladeKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.wemiller.blade.tests
+        # StoreKitTest's own header carries a deprecation (SKPaymentTransactionState); Swift warnings stay errors.
+        GCC_TREAT_WARNINGS_AS_ERRORS: NO
+        OTHER_SWIFT_FLAGS: "$(inherited) -Xcc -Wno-deprecated-declarations"
+        GENERATE_INFOPLIST_FILE: YES
+        BUNDLE_LOADER: "$(TEST_HOST)"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Blade.app/Contents/MacOS/Blade"
+        "TEST_HOST[sdk=iphone*]": "$(BUILT_PRODUCTS_DIR)/Blade.app/Blade"
+
   BladeUITests:
     type: bundle.ui-testing
-    supportedDestinations: [macOS]
+    supportedDestinations: [iOS, macOS]
     sources:
       - path: UITests
     dependencies:
@@ -105,6 +126,7 @@ schemes:
     test:
       config: Debug
       targets:
+        - BladeTests
         - BladeUITests
     archive:
       config: Release

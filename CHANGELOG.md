@@ -11,7 +11,7 @@
   site offline from `blade://app/`, StoreKit 2 non-consumable `pro_launch` with Family Sharing, Universal
   Purchase. Translated pages are the English page rendered in the URL's language, so the app carries no
   per-language copies (46.7 MB bundled instead of 91.9). Soren suites: `apple-unit`, `apple-web`,
-  `apple-build-macos`, `apple-build-ios`, and `apple-ui-macos` (in the QA guest).
+  `apple-build-macos`, `apple-build-ios`, `apple-ui-macos` and `apple-ui-ios` (both in the QA guest: StoreKit purchase, refund and restore on the local test product, and UI tests including a real purchase through the bridge).
 - `DIST_DIR`, `NO_LANG_PAGES` build options and `npm run build:web` for the native shells.
 
 ## 1.9.0 — 2026-12-02

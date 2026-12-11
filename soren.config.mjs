@@ -16,8 +16,9 @@ export default {
     'apple-ui-macos': {
       type: 'xcodebuild-test', platform: 'macos', project: 'apple/Blade.xcodeproj', scheme: 'Blade', xcodegen: true,
       destination: 'platform=macOS', extraArgs: ['CODE_SIGNING_ALLOWED=YES', 'CODE_SIGN_IDENTITY=-', '-parallel-testing-enabled', 'NO'],
-      vm: true, description: 'macOS app in the QA guest: bundle loads, free tool opens, Pro tool shows the paywall when locked and opens when unlocked', tags: ['regression', 'apple', 'ui'],
+      vm: true, description: 'macOS app in the QA guest (StoreKit purchase/refund/restore on the test product, then UI): bundle loads, free tool opens, Pro tool shows the paywall when locked and opens when unlocked', tags: ['regression', 'apple', 'ui'],
     },
+    'apple-ui-ios': { type: 'cmd', cmd: 'apple/scripts/guest-ios.sh', description: 'iOS unit (StoreKit test product) and UI tests in the QA guest simulator (Soren guest mode is macOS-only, so this script drives the guest)', tags: ['regression', 'apple', 'ui'] },
     'hank-web': {
       tags: ['regression'], type: 'hank', flow: 'qa/home.flow.json', out: 'soren-artifacts/hank-web', lease: 'web',
       description: 'built site opened in Chrome via Hank: home renders, search page loads, screenshots kept',

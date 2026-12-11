@@ -63,3 +63,15 @@ test('a bridge that fails leaves Pro locked, never open; a malformed answer too'
   assert.ok(isLocked(tools.find(isPro)));
   await initEntitlements(undefined);
 });
+
+test('the launch Pro set is frozen: what pro.js calls Pro must match src/core/pro-launch.json', async () => {
+  const { readFileSync } = await import('node:fs');
+  const frozen = JSON.parse(readFileSync(new URL('../src/core/pro-launch.json', import.meta.url), 'utf8'));
+  const now = tools.filter(isPro).map((t) => t.id).sort();
+  const added = now.filter((id) => !frozen.ids.includes(id));
+  const removed = frozen.ids.filter((id) => !now.includes(id));
+  assert.deepEqual({ added, removed }, { added: [], removed: [] },
+    'The launch Pro set changed. A tool that is newly Pro belongs to a future purchase (give it its own product id) '
+    + 'or goes in FREE_IDS; a tool leaving Pro takes it away from buyers. Update pro-launch.json only on purpose.');
+  assert.equal(frozen.count, frozen.ids.length);
+});

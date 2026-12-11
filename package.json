@@ -91,5 +91,8 @@
     "@resvg/resvg-js": "^2.6.2",
     "esbuild": "^0.28.2",
     "hyparquet-writer": "^0.18.2"
+  },
+  "overrides": {
+    "css-what": "^8.1.0"
   }
 }

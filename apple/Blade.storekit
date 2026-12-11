@@ -1,0 +1,20 @@
+{
+  "identifier" : "B1ADE001",
+  "nonRenewingSubscriptions" : [],
+  "products" : [
+    {
+      "displayPrice" : "0.00",
+      "familyShareable" : true,
+      "internalID" : "6750000001",
+      "localizations" : [
+        { "description" : "TEST ONLY: placeholder product for local runs, not a price decision", "displayName" : "Blade Pro (test)", "locale" : "en_US" }
+      ],
+      "productID" : "pro_launch",
+      "referenceName" : "Blade Pro",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : { "_failTransactionsEnabled" : false, "_storeKitErrors" : [] },
+  "subscriptionGroups" : [],
+  "version" : { "major" : 4, "minor" : 0 }
+}

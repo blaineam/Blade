@@ -10,7 +10,8 @@
     "serve": "node build/serve.mjs",
     "test": "node --test test/*.test.mjs",
     "check": "npm test && npm run build",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "build:web": "NO_OG=1 NO_LANG_PAGES=1 BASE_PATH=/ DIST_DIR=apple/build/web node build/build.mjs && rm -f apple/build/web/sw.js apple/build/web/sitemap.xml"
   },
   "dependencies": {
     "@cfworker/json-schema": "^4.1.7",

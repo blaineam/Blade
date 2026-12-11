@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+- Native apps (not on the website): the engine can run inside a native shell that provides `BladeNative`.
+  Tools in the Pro set (418 of 948: images, media, file conversion, files, audits, art, tables, design,
+  marketing, data and password hashing) show a paywall with the optional-support note in all 9 languages,
+  and the engine refuses to run them until the shell reports the purchase. On the web nothing changes: every
+  tool stays free. The Pro set is frozen by a test; a newly Pro tool needs its own product id.
+- Apple app (iPhone, iPad, Mac), `apple/`: one SwiftUI project, bundle id `com.wemiller.blade`, serving the
+  site offline from `blade://app/`, StoreKit 2 non-consumable `pro_launch` with Family Sharing, Universal
+  Purchase. Translated pages are the English page rendered in the URL's language, so the app carries no
+  per-language copies (46.7 MB bundled instead of 91.9). Soren suites: `apple-unit`, `apple-web`,
+  `apple-build-macos`, `apple-build-ios`, and `apple-ui-macos` (in the QA guest).
+- `DIST_DIR`, `NO_LANG_PAGES` build options and `npm run build:web` for the native shells.
+
 ## 1.9.0 — 2026-12-02
 
 - Images: JPEG XL and QOI. Every image tool reads and writes both (Convert Image, Resize, Crop and the

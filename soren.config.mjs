@@ -9,6 +9,15 @@ export default {
     // WebKit's WebAssembly-heavy specs time out when the Mac is loaded; CI runs one job per engine. Informational here.
     'e2e-webkit': { type: 'cmd', cmd: 'npx', args: ['playwright', 'test', '--project=webkit'], lease: 'web', description: 'Playwright in WebKit (Safari engine)', tags: ['cross-browser'] },
     'e2e-firefox': { type: 'cmd', cmd: 'sh', args: ['-c', 'ls "$HOME/Library/Caches/ms-playwright" | grep -q firefox || { echo "soren-skip: Playwright Firefox is not installed (npx playwright install firefox)"; exit 0; }; exec npx playwright test --project=firefox'], lease: 'web', description: 'Playwright in Firefox', tags: ['cross-browser'] },
+    'apple-web': { type: 'cmd', cmd: 'npm', args: ['run', 'build:web'], description: 'the site built for the Apple shell (apple/build/web, no posters, served from /)', tags: ['apple'] },
+    'apple-unit': { type: 'cmd', cmd: 'swift', args: ['test', '--package-path', 'apple/BladeKit'], description: 'BladeKit: bundle resolver, MIME types, bridge protocol and dispatcher', tags: ['regression', 'apple'] },
+    'apple-build-macos': { type: 'cmd', cmd: 'sh', args: ['-c', 'cd apple && xcodegen generate >/dev/null && xcodebuild -project Blade.xcodeproj -scheme Blade -destination generic/platform=macOS -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO build'], description: 'macOS build, warnings as errors (needs apple-web first)', tags: ['regression', 'apple'] },
+    'apple-build-ios': { type: 'cmd', cmd: 'sh', args: ['-c', 'cd apple && xcodegen generate >/dev/null && xcodebuild -project Blade.xcodeproj -scheme Blade -destination generic/platform=iOS -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO build'], description: 'iOS build (device SDK, no simulator), warnings as errors (needs apple-web first)', tags: ['regression', 'apple'] },
+    'apple-ui-macos': {
+      type: 'xcodebuild-test', platform: 'macos', project: 'apple/Blade.xcodeproj', scheme: 'Blade', xcodegen: true,
+      destination: 'platform=macOS', extraArgs: ['CODE_SIGNING_ALLOWED=YES', 'CODE_SIGN_IDENTITY=-', '-parallel-testing-enabled', 'NO'],
+      vm: true, description: 'macOS app in the QA guest: bundle loads, free tool opens, Pro tool shows the paywall when locked and opens when unlocked', tags: ['regression', 'apple', 'ui'],
+    },
     'hank-web': {
       tags: ['regression'], type: 'hank', flow: 'qa/home.flow.json', out: 'soren-artifacts/hank-web', lease: 'web',
       description: 'built site opened in Chrome via Hank: home renders, search page loads, screenshots kept',

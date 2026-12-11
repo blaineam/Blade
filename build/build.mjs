@@ -19,7 +19,11 @@ const ORIGIN = (process.env.SITE_ORIGIN || 'https://wemiller.com').replace(/\/$/
 const BASE = `/${(process.env.BASE_PATH || '/tools/blade/').replace(/^\/|\/$/g, '')}/`.replace('//', '/');
 const DEV = !!process.env.DEV;
 const NO_OG = !!process.env.NO_OG;
-const DIST = join(ROOT, 'dist');
+// The native apps serve /<lang>/… from the English page (the client renders the language from the URL), so they skip the translated pre-rendered copies.
+const NO_LANG_PAGES = !!process.env.NO_LANG_PAGES;
+// DIST_DIR (relative to the repo) lets the native shells build their own copy, e.g. DIST_DIR=apple/build/web.
+const DIST_REL = (process.env.DIST_DIR || 'dist').replace(/\/$/, '');
+const DIST = join(ROOT, DIST_REL);
 
 const hash = (data) => createHash('sha1').update(data).digest('hex').slice(0, 10);
 const write = (path, data) => {
@@ -56,7 +60,7 @@ const emptyNodeBuiltins = {
 const result = await esbuild.build({
   absWorkingDir: ROOT,
   entryPoints: ['src/ui/app.js', 'src/ui/styles.css'],
-  outdir: 'dist/assets',
+  outdir: join(DIST, 'assets'),
   bundle: true,
   splitting: true,
   format: 'esm',
@@ -76,7 +80,7 @@ const result = await esbuild.build({
 });
 
 const outputs = Object.entries(result.metafile.outputs);
-const entry = (source) => outputs.find(([, o]) => o.entryPoint === source)[0].replace(/^dist\//, '');
+const entry = (source) => outputs.find(([, o]) => o.entryPoint === source)[0].slice(DIST_REL.length + 1);
 const APP_JS = entry('src/ui/app.js');
 const APP_CSS = entry('src/ui/styles.css');
 
@@ -87,7 +91,7 @@ function staticClosure(file, seen = new Set()) {
   for (const i of result.metafile.outputs[file]?.imports || []) if (i.kind === 'import-statement') staticClosure(i.path, seen);
   return seen;
 }
-const shellScripts = [...staticClosure(`dist/${APP_JS}`)].map((f) => f.replace(/^dist\//, ''));
+const shellScripts = [...staticClosure(`${DIST_REL}/${APP_JS}`)].map((f) => f.slice(DIST_REL.length + 1));
 
 // ---- wasm codecs -----------------------------------------------------------
 // A pack lists what it loads at runtime in src/tools/<pack>.assets.json: {"wasm/name.wasm": "node_modules/…"}.
@@ -229,6 +233,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\
 </body>
 </html>
 `;
+  if (NO_LANG_PAGES && lang !== 'en') return html;
   write(join(pagePath(lang, path), 'index.html'), html);
   if (index) sitemap.push({ lang, path });
   return html;

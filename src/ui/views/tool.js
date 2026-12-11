@@ -10,10 +10,13 @@ import { addRecent, favorites, toggleFavorite } from '../state.js';
 import { url, absoluteUrl, navigate } from '../app.js';
 import { handoff } from '../handoff.js';
 import { toolCard } from './browse.js';
+import { isLocked } from '../../core/pro.js';
+import { paywallView } from './paywall.js';
 
 const AUTO_LIMIT = 200_000;
 
 export function toolView(tool) {
+  if (isLocked(tool)) return paywallView(tool);
   addRecent(tool.id);
   const cat = getCategory(tool.cat);
   const root = h('div.tool-page', { style: { '--hue': String(cat.hue) } });

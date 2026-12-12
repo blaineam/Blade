@@ -36,7 +36,8 @@ class DirectEntitlements(
     private val openBuyPage: (String) -> Unit,
     private val saveFile: suspend (String, String, ByteArray) -> Unit,
     private val strings: Strings,
-    private val debug: DebugFlags = DebugFlags(),
+    /** Replaced by QA launches in debug builds (see MainActivity.onNewIntent); never changed in release. */
+    @Volatile var debug: DebugFlags = DebugFlags(),
 ) : EntitlementProvider {
     /** Text the provider shows through the page, from resources so it is translated. */
     class Strings(val invalid: String, val revoked: String, val buyUnavailable: String)
@@ -48,9 +49,12 @@ class DirectEntitlements(
     private val verifier = LicenceVerifier(keys)
     private val revocations = RevocationStore(keys).also { r -> store.revocations?.let { r.accept(it) } }
     /** A key accepted during this run; fresh-install QA runs ignore a key stored by an earlier run. */
-    private var sessionKey: String? = null
+    @Volatile private var sessionKey: String? = null
 
     /** Takes a key (pasted or from a link). Returns null when it was accepted, else the reason to show. */
+    /** A QA launch starts from a clean slate: a key accepted earlier in this process no longer counts. */
+    fun forgetSessionKey() { sessionKey = null }
+
     fun accept(key: String): String? = when (val s = verifier.verify(key, revocations.list.ids)) {
         is LicenceStatus.Active -> { store.key = key.trim(); sessionKey = key.trim(); null }
         is LicenceStatus.Invalid -> if (s.reason == Reason.REVOKED) strings.revoked else strings.invalid

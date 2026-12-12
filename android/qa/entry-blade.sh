@@ -4,4 +4,4 @@
 set -euo pipefail
 PORT="${EMU_PORT:-5584}"
 exec emulator -avd "${EMU_AVD:-haven_phone}" -port "$PORT" -no-window -no-audio -no-boot-anim -no-snapshot-load -no-snapshot-save \
-  -gpu "${EMU_GPU:-swiftshader_indirect}" -accel on -dns-server 1.1.1.1,8.8.8.8 -crash-report-mode never -read-only ${EMU_EXTRA:-}
+  -gpu "${EMU_GPU:-guest}" -accel on -dns-server 1.1.1.1,8.8.8.8 -crash-report-mode never -read-only ${EMU_EXTRA:-}

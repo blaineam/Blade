@@ -87,18 +87,23 @@ The emulator never runs on the owner's Mac. `android/scripts/nas-emulator.sh <av
 - The run is detached and watched: if adb stops answering or no output arrives for 7 minutes, diagnostics go to `android/build/qa/<avd>/wedge-N/`, the container is
   replaced and the run retried once; the result line always prints `WEDGES=n`, so a wedge is never silent. A failing case leaves a screenshot and UI dump.
 
-#### What the earlier "wedges" were (diagnosed 2026-12-11)
+#### What the earlier "wedges" were (diagnosed 2026-12-11/12)
 
-Three separate causes, found one at a time with the watchdog's diagnostics (`wedge-N/`, `memory.txt`, `anr.txt`):
+Several separate causes, each found with the watchdog's evidence (`wedge-N/`, `memory.txt`, `anr.txt`, `container-state.txt`, and a main-thread sampler in the tests):
 
-1. **Tests hid the window** (`pressHome()` between cases). The emulator's software GPU then stalled the app's render thread, the main thread waited on it in
-   `HardwareRenderer.setStopped` and Android killed the run as an ANR (`keyDispatchingTimedOut`, trace in `anr.txt`). Fixed: no `pressHome`/`force-stop` between cases
-   (instrumentation runs inside the app's process anyway), animations off.
-2. **The container's `/tmp` was full.** The emulator keeps its disk overlays there; with a 1 GB tmpfs it was already 78% full right after boot, and further writes
-   froze QEMU (CPU dropped to about 3%, adb dead, no ANR). It showed up only on the 1.5 GB profile. Fixed: `/tmp` is 4 GB, and its use is sampled in `memory.txt`.
-3. **CPU starvation.** QEMU runs at 400% CPU under the WebView, so 4 container CPUs starved the guest (ANRs with guest-side rendering). The container now has 6 CPUs
-   (the AVD still has 4 cores) and uses `swiftshader_indirect`.
+1. **Tests hid and replaced the window** (`pressHome()`, `CLEAR_TASK` relaunches). The emulator renders on the CPU, so the main thread waited on the renderer
+   (`HardwareRenderer.nSyncAndDrawFrame` / `setStopped`, 3 s and more at a time) and Android killed the run as an ANR (`keyDispatchingTimedOut`). Now the live `singleTask`
+   activity is reset in place through `onNewIntent` (debug builds only) and tests wait for a new document (`performance.timeOrigin`).
+2. **The container's `/tmp` was full.** The emulator keeps its disk overlays there; a 1 GB tmpfs was 78% full right after boot and further writes froze QEMU (CPU fell to 3%,
+   adb dead). It showed on the 1.5 GB profile. `/tmp` is now 4 GB and sampled.
+3. **CPU starvation.** QEMU sits at 400% CPU under the WebView. The container has 6 CPUs, the display is 720x1600 (a 1080x2400 frame could take over 5 s), the stock images' Google
+   Play services first-boot work is stopped (never the WebView provider) and the run waits for the emulator to go idle before testing.
+4. **`swiftshader_indirect` crashed the Android 13 emulator** (exit 139, a segfault about 50 s into the run, twice in a row after eight clean runs). `-gpu guest` (default now,
+   `EMU_GPU` overrides) did not.
+5. The heaviest Pro tool page (Image Optimizer) stalls the software renderer past the ANR limit on its own, so unlocked-tool cases use a light Pro tool (Bcrypt Hash).
 
 Test flakes fixed along the way: UiAutomator reads WebView's accessibility tree lazily (stale paywall text after unlocking, a status line never exposed), so page content
-is read and clicked with JavaScript and UiAutomator is used only for native widgets; `executeShellCommand` has no shell (no quotes, globs or redirects); scoped storage hides
-file content from the shell, so the download case checks the saved file's size.
+is read and clicked with JavaScript and UiAutomator is used only for native widgets; `executeShellCommand` has no shell (no quotes, globs or redirects); scoped storage hides file
+content from the shell, so the download case checks the saved file's size; a lost tap on the key dialog is retried.
+
+Result of the last confirmation run: all four images, two passes, 8 of 8 clean (WEDGES=0).

@@ -121,6 +121,17 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        // Debug builds only: the instrumented tests relaunch the app with new QA extras and expect a fresh start. Replacing the activity
+        // instead made Android kill the run as an ANR when the old window's render thread was busy, so the live instance is reset here.
+        if (BuildConfig.DEBUG && intent.action == Intent.ACTION_MAIN && webViewSupported) {
+            entitlements.debug = DirectEntitlements.DebugFlags(
+                proUnlocked = intent.getBooleanExtra("pro_unlocked", false), freshInstall = intent.getBooleanExtra("fresh_install", false),
+            )
+            entitlements.forgetSessionKey()
+            val start = intent.getStringExtra("start_path")?.takeIf { it.startsWith("/") }
+            webView.loadUrl(BladeOrigin.ORIGIN + (start ?: "/"))
+            return
+        }
         handleLink(intent)
     }
 

@@ -23,12 +23,26 @@ ping_adb() { "${SSH[@]}" "timeout 20 docker exec $NAME adb -s $SER shell true" >
 start_emulator() {
   NAME="blade-qa-$AVD-$$-$1"
   local gid; gid=$("${SSH[@]}" "getent group kvm | cut -d: -f3")
-  "${SSH[@]}" "docker run -d --name $NAME --device /dev/kvm --group-add $gid --cpus ${EMU_CPUS:-6} --memory ${EMU_MEM:-8g} --memory-swap ${EMU_MEM:-8g} --pids-limit 2048 --network none --tmpfs /tmp:rw,size=${EMU_TMP:-4g} -e EMU_AVD=$AVD -e EMU_GPU=${EMU_GPU:-swiftshader_indirect} blade-emulator:local" >/dev/null || return 4
+  "${SSH[@]}" "docker run -d --name $NAME --device /dev/kvm --group-add $gid --cpus ${EMU_CPUS:-6} --memory ${EMU_MEM:-8g} --memory-swap ${EMU_MEM:-8g} --pids-limit 2048 --network none --tmpfs /tmp:rw,size=${EMU_TMP:-4g} -e EMU_AVD=$AVD -e EMU_GPU=${EMU_GPU:-guest} blade-emulator:local" >/dev/null || return 4
   echo "booting $AVD (attempt $1)…"
   for _ in $(seq 1 60); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 10; done
   [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] || { echo "emulator never booted"; "${SSH[@]}" "docker logs $NAME 2>&1 | tail -20"; return 5; }
   { echo "android $(adb shell getprop ro.build.version.release | tr -d '\r') sdk $(adb shell getprop ro.build.version.sdk | tr -d '\r') ram $(adb shell getprop ro.boot.qemu.ram 2>/dev/null | tr -d '\r')"; adb shell dumpsys webviewupdate | grep -i "current webview" | head -1; } | tee "$OUT/device.txt"
   adb shell settings put global hide_error_dialogs 1 >/dev/null
+  # The emulator renders on the CPU: a 1080x2400 WebView frame can take over 5 s under load (the main thread waits in nSyncAndDrawFrame and Android
+  # kills the run as an ANR). A smaller display is the standard cure for emulator UI tests.
+  adb shell wm size 720x1600 >/dev/null; adb shell wm density 300 >/dev/null
+  # Stock images run Google Play services' first-boot work for minutes, which starves the guest on a CPU-rendered emulator (an ANR in the app 3-4 minutes
+  # in, exactly when this noise peaks). Stop those packages (never the WebView provider), then wait for the emulator to go idle before testing.
+  for p in com.google.android.gms com.android.vending com.google.android.googlequicksearchbox com.google.android.apps.messaging com.google.android.apps.photos com.google.android.youtube com.google.android.gm; do
+    adb shell pm disable-user --user 0 $p >/dev/null 2>&1; adb shell am force-stop $p >/dev/null 2>&1; done
+  calm=0
+  for _ in $(seq 1 36); do
+    cpu=$("${SSH[@]}" "docker stats --no-stream --format '{{.CPUPerc}}' $NAME" 2>/dev/null | tr -d '%' | cut -d. -f1); cpu="${cpu:-999}"
+    if [ "$cpu" -lt 150 ]; then calm=$((calm+1)); else calm=0; fi
+    [ "$calm" -ge 3 ] && break; sleep 5
+  done
+  echo "emulator idle after boot: cpu=${cpu}% calm=$calm" | tee -a "$OUT/device.txt"
   for k in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $k 0 >/dev/null; done
   "${SSH[@]}" "docker exec $NAME mkdir -p /tmp/apks"
   for f in "$APP" "$TEST"; do "${SSH[@]}" "docker exec -i $NAME sh -c 'cat > /tmp/apks/$(basename "$f")'" < "$f"; done
@@ -38,6 +52,7 @@ start_emulator() {
 
 wedge_diag() { # $1 = dir
   mkdir -p "$1"
+  "${SSH[@]}" "docker inspect --format 'state={{.State.Status}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}} finished={{.State.FinishedAt}} error={{.State.Error}}' $NAME" > "$1/container-state.txt" 2>&1
   "${SSH[@]}" "docker stats --no-stream $NAME; docker exec $NAME ps -eo pid,pcpu,pmem,rss,stat,etime,args --sort=-pcpu | head -8 | cut -c1-200; docker logs $NAME 2>&1 | tail -40; echo "--- instrumentation tail:"; docker exec $NAME tail -c 700 /tmp/instr.txt; uptime; free -m" > "$1/nas.txt" 2>&1
   adb logcat -d -t 1500 > "$1/logcat.txt" 2>&1 || true
 }

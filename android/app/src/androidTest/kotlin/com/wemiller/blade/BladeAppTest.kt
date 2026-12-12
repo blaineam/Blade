@@ -50,6 +50,24 @@ class BladeAppTest {
         WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)
 
     @get:Rule val timeout: Timeout = Timeout.seconds(300)
+    /** Evidence for stalls: while a test runs, log the app's main-thread stack whenever it has not moved for 3 s (tag BladeQA, in app-log.txt). */
+    @get:Rule val mainThreadWatch = object : TestWatcher() {
+        @Volatile private var running = false
+        override fun starting(d: Description) {
+            running = true
+            val main = android.os.Looper.getMainLooper().thread
+            Thread {
+                var last = ""; var same = 0
+                while (running) {
+                    val top = main.stackTrace.take(14).joinToString(" < ") { "${it.className.substringAfterLast('.')}.${it.methodName}" }
+                    if (top == last && !top.contains("MessageQueue.nativePollOnce")) { same++; if (same == 3 || same % 10 == 0) android.util.Log.w("BladeQA", "main thread stuck ${same}s in ${d.methodName}: $top") } else { same = 0; last = top }
+                    Thread.sleep(1_000)
+                }
+            }.apply { isDaemon = true; start() }
+        }
+        override fun finished(d: Description) { running = false }
+    }
+
     @get:Rule val onFail = object : TestWatcher() {
         override fun failed(e: Throwable?, d: Description) {
             device.takeScreenshot(java.io.File("/sdcard/Download/fail-${d.methodName}.png"))
@@ -61,8 +79,9 @@ class BladeAppTest {
     // window made the emulator's software GPU stall the app's render thread (ANR in HardwareRenderer.setStopped).
 
     private fun launch(path: String? = null, pro: Boolean = false, data: Uri? = null, fresh: Boolean = true) {
+        val previousDocument = js("performance.timeOrigin")
         val intent = (if (data != null) Intent(Intent.ACTION_VIEW, data) else context.packageManager.getLaunchIntentForPackage(pkg)!!)
-            .setPackage(pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            .setPackage(pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)  // no CLEAR_TASK: the live singleTask activity gets onNewIntent and resets itself
         if (path != null) intent.putExtra("start_path", path)
         if (pro) intent.putExtra("pro_unlocked", true) else if (fresh) intent.putExtra("fresh_install", true)
         // A cold start right after the previous test's teardown occasionally loses the launch on slower images: ask once more.
@@ -73,6 +92,8 @@ class BladeAppTest {
             if (shown) break
         }
         assertTrue("app did not come to the front", shown)
+        // The live activity reloads in place (onNewIntent), so wait for a new document: the old page's text must never satisfy a check.
+        if (data == null) assertTrue("the page never reloaded", waitFor(60_000, "a new document") { js("performance.timeOrigin").let { it != null && it != "null" && it != previousDocument } })
     }
 
     /** Runs JavaScript in the page; the result comes back JSON-encoded, or null when no activity is showing or it timed out. */
@@ -110,6 +131,8 @@ class BladeAppTest {
         return false
     }
 
+    // Unlocked cases use a light Pro tool (Bcrypt Hash): the Image Optimizer's own page is heavy enough that the emulator's software renderer
+    // stalls the main thread past the ANR limit, which says nothing about Blade. The paywall page (any Pro tool, locked) is light.
     @Test fun oldWebViewFailsClosed() {
         assumeFalse(webViewReady)
         launch("/image-optimize/")
@@ -141,8 +164,8 @@ class BladeAppTest {
 
     @Test fun proToolOpensWhenUnlocked() {
         assumeTrue(webViewReady)
-        launch("/image-optimize/", pro = true)
-        assertTrue(waitText("Optimize Image", 15_000))
+        launch("/bcrypt-hash/", pro = true)
+        assertTrue(waitText("Bcrypt Hash", 15_000))
         assertTrue("paywall must not show", waitGone(paywall, 8_000))
     }
 
@@ -203,12 +226,19 @@ class BladeAppTest {
         val field = device.wait(Until.findObject(By.clazz("android.widget.EditText")), 20_000)
         assertNotNull("the key dialog never opened", field)
         field.text = key
-        device.wait(Until.findObject(By.text("Unlock")), 10_000)!!.click()
+        // A tap on a slow image can be lost: click until the dialog has closed.
+        var closed = false
+        for (attempt in 1..4) {
+            device.wait(Until.findObject(By.text("Unlock")), 10_000)?.click()
+            closed = device.wait(Until.gone(By.text("Enter your licence key")), 6_000) == true  // not EditText: an unlocked tool page has its own text area
+            if (closed) break
+        }
+        assertTrue("the key dialog never closed", closed)
     }
 
     @Test fun pastingAValidKeyUnlocksPro() {
         assumeTrue(webViewReady)
-        launch("/image-optimize/")
+        launch("/bcrypt-hash/")
         restoreWith(TestKeys.key())
         assertTrue("still locked after a valid key", waitGone(paywall, 30_000))
     }
@@ -226,8 +256,8 @@ class BladeAppTest {
         launch(data = Uri.parse("blade://license?key=${TestKeys.key()}"), fresh = false)
         assertTrue("the app never showed after the link", waitText("Search tools", 30_000))
         // The key is stored: a later launch (not a fresh install) opens the Pro tool with no paywall.
-        launch("/image-optimize/", fresh = false)
-        assertTrue(waitText("Optimize Image", 15_000))
+        launch("/bcrypt-hash/", fresh = false)
+        assertTrue(waitText("Bcrypt Hash", 15_000))
         assertTrue("paywall must not show", waitGone(paywall, 8_000))
     }
 }

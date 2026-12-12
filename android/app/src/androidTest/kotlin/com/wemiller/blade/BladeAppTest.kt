@@ -6,33 +6,61 @@ import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
-import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
+import androidx.webkit.WebViewFeature
 import java.util.Base64
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import org.bouncycastle.crypto.params.Ed25519PrivateKeyParameters
 import org.bouncycastle.crypto.signers.Ed25519Signer
-import org.junit.After
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeFalse
+import org.junit.Assume.assumeTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TestWatcher
+import org.junit.rules.Timeout
+import org.junit.runner.Description
 import org.junit.runner.RunWith
 
 /**
  * Runs the real app (the `direct` debug build) on an emulator in the QA environment, never on the host Mac.
- * The same cases as the Apple UI tests, plus the licence-key paths that Android has instead of a store: pasting a
- * key (Restore) and the `blade://license` link. The page's text comes through the accessibility tree.
+ * The same cases as the Apple UI tests, plus the licence-key paths Android has instead of a store (pasting a key,
+ * the `blade://license` link), a WebAssembly tool and a file download through the system save dialog.
+ *
+ * Page content is read and clicked with JavaScript in the page. WebView refreshes its accessibility tree lazily, so UiAutomator
+ * saw stale text (a paywall that stayed "visible" after unlocking, a status line that never showed); it is used only for native
+ * widgets (the key dialog, the system save dialog).
  */
 @RunWith(AndroidJUnit4::class)
 class BladeAppTest {
     private val device: UiDevice = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val pkg = "com.wemiller.blade.direct"
+    private val paywall = "This tool is part of Blade Pro"
+
+    /** The site needs web message listeners and document-start scripts; an older WebView must show the update message instead. */
+    private val webViewReady = WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER) &&
+        WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)
+
+    @get:Rule val timeout: Timeout = Timeout.seconds(300)
+    @get:Rule val onFail = object : TestWatcher() {
+        override fun failed(e: Throwable?, d: Description) {
+            device.takeScreenshot(java.io.File("/sdcard/Download/fail-${d.methodName}.png"))
+            device.dumpWindowHierarchy(java.io.File("/sdcard/Download/fail-${d.methodName}.xml"))
+        }
+    }
+
+    // No force-stop and no pressHome between tests: instrumentation runs inside the app's process (stopping it kills the run), and hiding the
+    // window made the emulator's software GPU stall the app's render thread (ANR in HardwareRenderer.setStopped).
 
     private fun launch(path: String? = null, pro: Boolean = false, data: Uri? = null, fresh: Boolean = true) {
-        device.pressHome()
         val intent = (if (data != null) Intent(Intent.ACTION_VIEW, data) else context.packageManager.getLaunchIntentForPackage(pkg)!!)
             .setPackage(pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
         if (path != null) intent.putExtra("start_path", path)
@@ -43,123 +71,164 @@ class BladeAppTest {
             context.startActivity(intent)
             shown = device.wait(Until.hasObject(By.pkg(pkg).depth(0)), 45_000)
             if (shown) break
-            device.pressHome()
         }
         assertTrue("app did not come to the front", shown)
     }
 
-    /** Finds page text through the accessibility tree. WebView refreshes that tree lazily, so a miss nudges the page and asks again. */
-    private fun page(text: String, timeout: Long = 60_000): UiObject2? {
+    /** Runs JavaScript in the page; the result comes back JSON-encoded, or null when no activity is showing or it timed out. */
+    private fun js(expr: String): String? {
+        var activity: MainActivity? = null
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            activity = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).firstOrNull() as? MainActivity
+        }
+        val page = activity ?: return null
+        val done = CountDownLatch(1)
+        var out: String? = null
+        page.runOnUiThread { page.pageForTest().evaluateJavascript(expr) { out = it; done.countDown() } }
+        return if (done.await(10, TimeUnit.SECONDS)) out else null
+    }
+
+    private fun waitFor(timeout: Long = 60_000, what: String = "condition", check: () -> Boolean): Boolean {
         val end = System.currentTimeMillis() + timeout
-        while (true) {
-            val slice = minOf(6_000L, maxOf(end - System.currentTimeMillis(), 1_000L))
-            (device.wait(Until.findObject(By.textContains(text)), slice) ?: device.findObject(By.descContains(text)))?.let { return it }
-            if (System.currentTimeMillis() >= end) {
-                // Evidence taken at the moment of the miss, before the test's cleanup moves the app.
-                val tag = text.filter { it.isLetterOrDigit() }.take(24)
-                device.takeScreenshot(java.io.File("/sdcard/Download/fail-miss-$tag.png"))
-                device.dumpWindowHierarchy(java.io.File("/sdcard/Download/fail-miss-$tag.xml"))
-                return null
-            }
-            val w = device.displayWidth; val h = device.displayHeight
-            device.swipe(w / 2, h / 2, w / 2, h / 2 + 40, 5)
-        }
+        while (System.currentTimeMillis() < end) { if (check()) return true; Thread.sleep(700) }
+        InstrumentationRegistry.getInstrumentation().let { android.util.Log.w("BladeQA", "timed out waiting for $what; page text: ${js("document.body.innerText.slice(0,300)")}") }
+        return false
     }
 
-    /** The site needs web message listeners and document-start scripts; an older WebView must show the update message instead. */
-    private val webViewReady = androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.WEB_MESSAGE_LISTENER) &&
-        androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.DOCUMENT_START_SCRIPT)
+    private fun hasText(text: String) = js("document.body.innerText.includes(${org.json.JSONObject.quote(text)})") == "true"
+    private fun waitText(text: String, timeout: Long = 60_000) = waitFor(timeout, "text '$text'") { hasText(text) }
+    private fun waitGone(text: String, timeout: Long = 20_000) = waitFor(timeout, "text '$text' to go") { js("document.body.innerText.includes(${org.json.JSONObject.quote(text)})") == "false" }
+    private fun clickButton(label: String) = js("[...document.querySelectorAll('button,a')].find(b => b.textContent.trim() === ${org.json.JSONObject.quote(label)})?.click()")
+    private fun exampleOutput() = js("[...document.querySelectorAll('textarea,pre,output,.io')].map(e => e.value ?? e.textContent).join('|')").orEmpty()
 
-    @get:org.junit.Rule val timeout: org.junit.rules.Timeout = org.junit.rules.Timeout.seconds(180)
-    @get:org.junit.Rule val onFail = object : org.junit.rules.TestWatcher() {
-        override fun failed(e: Throwable?, d: org.junit.runner.Description) {
-            device.takeScreenshot(java.io.File("/sdcard/Download/fail-${d.methodName}.png"))
-            device.dumpWindowHierarchy(java.io.File("/sdcard/Download/fail-${d.methodName}.xml"))
+    /** Clicks "Try an example" until the tool has produced output (a click before the page's handlers attach is lost). */
+    private fun runExample(contains: String): Boolean {
+        for (attempt in 1..6) {
+            clickButton("Try an example")
+            if (waitFor(15_000, "example output (attempt $attempt)") { exampleOutput().contains(contains) }) return true
         }
+        return false
     }
-
-    // No force-stop here: instrumentation runs inside the app's own process, so stopping the package would kill the test run.
-    @After fun leave() { device.pressHome() }
 
     @Test fun oldWebViewFailsClosed() {
-        org.junit.Assume.assumeFalse(webViewReady)
+        assumeFalse(webViewReady)
         launch("/image-optimize/")
-        assertNotNull("must show the update message", page("WebView", 20_000))
-        assertNull(device.findObject(By.textContains("Unlock Blade Pro")))
+        assertNotNull("must show the update message", device.wait(Until.findObject(By.textContains("WebView")), 30_000))
+        assertTrue(device.findObject(By.textContains("Unlock Blade Pro")) == null)
     }
 
     @Test fun homeLoadsFromTheBundle() {
-        org.junit.Assume.assumeTrue(webViewReady)
+        assumeTrue(webViewReady)
         launch()
-        assertNotNull("home page text never appeared", page("Blade"))
+        assertTrue("home never rendered", waitText("Search tools"))
     }
 
     @Test fun freeToolOpensDirectly() {
-        org.junit.Assume.assumeTrue(webViewReady)
+        assumeTrue(webViewReady)
         launch("/slugify/")
-        assertNotNull(page("Slugify"))
-        assertNull(device.findObject(By.textContains("This tool is part of Blade Pro")))
+        assertTrue(waitText("Slugify", 15_000))
+        assertTrue("paywall must not show", waitGone(paywall, 8_000))
     }
 
     @Test fun proToolShowsThePaywallWhenLocked() {
-        org.junit.Assume.assumeTrue(webViewReady)
+        assumeTrue(webViewReady)
         launch("/image-optimize/")
-        assertNotNull("paywall heading missing", page("This tool is part of Blade Pro"))
-        assertNotNull(page("Unlock Blade Pro", 5_000))
-        assertNotNull(page("Restore purchase", 5_000))
-        assertNotNull("the optional-support note must be on the paywall", page("completely optional", 5_000))
+        assertTrue("paywall heading missing", waitText(paywall))
+        assertTrue(waitText("Unlock Blade Pro", 15_000))
+        assertTrue(waitText("Restore purchase", 15_000))
+        assertTrue("the optional-support note must be on the paywall", waitText("completely optional", 15_000))
     }
 
     @Test fun proToolOpensWhenUnlocked() {
-        org.junit.Assume.assumeTrue(webViewReady)
+        assumeTrue(webViewReady)
         launch("/image-optimize/", pro = true)
-        assertNotNull(page("Optimize"))
-        assertNull(device.wait(Until.findObject(By.textContains("This tool is part of Blade Pro")), 8_000))
+        assertTrue(waitText("Optimize Image", 15_000))
+        assertTrue("paywall must not show", waitGone(paywall, 8_000))
     }
 
     @Test fun germanDeepLinksRenderInGerman() {
-        org.junit.Assume.assumeTrue(webViewReady)
+        assumeTrue(webViewReady)
         launch("/de/image-optimize/")
-        assertNotNull("German paywall missing", page("Dieses Werkzeug gehört zu Blade Pro"))
-        assertNotNull(page("völlig freiwillig", 5_000))
+        assertTrue("German paywall missing", waitText("Dieses Werkzeug gehört zu Blade Pro"))
+        assertTrue(waitText("völlig freiwillig", 15_000))
     }
 
     @Test fun unknownTranslatedPathStillShowsTheApp() {
-        org.junit.Assume.assumeTrue(webViewReady)
+        assumeTrue(webViewReady)
         launch("/ja/no-such-tool-xyz/")
-        assertNotNull(page("Blade"))
+        assertTrue(waitText("Blade", 15_000))
+    }
+
+    /** A WebAssembly tool runs inside the Android WebView: the Go formatter compiles its module and formats the example. */
+    @Test fun webAssemblyToolRuns() {
+        assumeTrue(webViewReady)
+        launch("/go-format/", pro = true)
+        assertTrue(waitText("Try an example", 15_000))
+        assertTrue("wasm formatter produced no output: ${exampleOutput().take(200)}", runExample("x := 1"))
+    }
+
+    /** Download buttons make a blob link; the shell hands it to the system save dialog and writes the bytes there. */
+    @Test fun downloadGoesThroughTheSystemSaveDialog() {
+        assumeTrue(webViewReady)
+        launch("/go-format/", pro = true)
+        assertTrue(waitText("Try an example", 15_000))
+        assertTrue("wasm formatter produced no output", runExample("x := 1"))
+        assertTrue("no Download button", waitText("Download", 20_000))
+        clickButton("Download")
+        val save = device.wait(Until.findObject(By.res("com.android.documentsui", "menu_save")), 30_000)
+            ?: device.wait(Until.findObject(By.text("Save")), 5_000) ?: device.wait(Until.findObject(By.text("SAVE")), 5_000)
+        assertNotNull("the system save dialog never opened", save)
+        val target = "${save.resourceName} / ${save.text}"
+        save.click()
+        // executeShellCommand does not use a shell: no quoting, globbing or redirects, so list the folder and filter here.
+        var saved = ""
+        val found = waitFor(30_000, "saved file") {
+            saved = device.executeShellCommand("ls /sdcard/Download").lines().map { it.trim() }.firstOrNull { it.startsWith("blade") }.orEmpty()
+            saved.isNotEmpty()
+        }
+        assertTrue("the saved file never appeared in Downloads (clicked $target)", found)
+        // Scoped storage hides the file's content from the shell and from path reads, but the listing shows the size: the formatted
+        // example is 45 bytes ("45 characters" in the page), where an empty or failed write would be 0.
+        var size = -1L
+        waitFor(20_000, "the 45 formatted bytes") {
+            size = device.executeShellCommand("ls -l /sdcard/Download/$saved").trim().split(Regex("\\s+")).getOrNull(4)?.toLongOrNull() ?: -1
+            size == 45L
+        }
+        assertTrue("the saved file '$saved' is $size bytes, expected the 45 formatted bytes", size == 45L)
+    }
+
+    private fun restoreWith(key: String) {
+        assertTrue(waitText("Restore purchase", 15_000))
+        clickButton("Restore purchase")
+        val field = device.wait(Until.findObject(By.clazz("android.widget.EditText")), 20_000)
+        assertNotNull("the key dialog never opened", field)
+        field.text = key
+        device.wait(Until.findObject(By.text("Unlock")), 10_000)!!.click()
     }
 
     @Test fun pastingAValidKeyUnlocksPro() {
-        org.junit.Assume.assumeTrue(webViewReady)
+        assumeTrue(webViewReady)
         launch("/image-optimize/")
-        page("Restore purchase")!!.click()
-        val field = device.wait(Until.findObject(By.clazz("android.widget.EditText")), 20_000)
-        assertNotNull("the key dialog never opened", field)
-        field.text = TestKeys.key()
-        device.wait(Until.findObject(By.text("Unlock")), 10_000)!!.click()
-        assertNull("still locked after a valid key", device.wait(Until.findObject(By.textContains("This tool is part of Blade Pro")), 15_000))
+        restoreWith(TestKeys.key())
+        assertTrue("still locked after a valid key", waitGone(paywall, 30_000))
     }
 
     @Test fun anInvalidKeyIsRefusedAndStaysLocked() {
-        org.junit.Assume.assumeTrue(webViewReady)
+        assumeTrue(webViewReady)
         launch("/image-optimize/")
-        page("Restore purchase")!!.click()
-        val field = device.wait(Until.findObject(By.clazz("android.widget.EditText")), 20_000)
-        field.text = "BLD1.e30.AAAA"
-        device.wait(Until.findObject(By.text("Unlock")), 10_000)!!.click()
-        // The refusal message is on screen but WebView does not expose that status line to accessibility, so assert the outcome.
-        assertNotNull("paywall must still be there", page("Unlock Blade Pro", 20_000))
+        restoreWith("BLD1.e30.AAAA")
+        assertTrue("the refusal message never appeared in the page", waitText("There is no earlier purchase to restore", 30_000))
+        assertTrue(waitText(paywall))
     }
 
     @Test fun theLicenceLinkUnlocksPro() {
-        org.junit.Assume.assumeTrue(webViewReady)
+        assumeTrue(webViewReady)
         launch(data = Uri.parse("blade://license?key=${TestKeys.key()}"), fresh = false)
-        assertNotNull("the app never showed after the link", page("Blade", 30_000))
+        assertTrue("the app never showed after the link", waitText("Search tools", 30_000))
         // The key is stored: a later launch (not a fresh install) opens the Pro tool with no paywall.
         launch("/image-optimize/", fresh = false)
-        assertNotNull(page("Optimize", 60_000))
-        assertNull(device.wait(Until.findObject(By.textContains("This tool is part of Blade Pro")), 5_000))
+        assertTrue(waitText("Optimize Image", 15_000))
+        assertTrue("paywall must not show", waitGone(paywall, 8_000))
     }
 }
 

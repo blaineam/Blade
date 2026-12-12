@@ -78,10 +78,27 @@ The emulator never runs on the owner's Mac. `android/scripts/nas-emulator.sh <av
 
 - A container from `blade-emulator:local` (`android/qa/Dockerfile.emulator`, built on the existing `android-emulator:local`): KVM acceleration
   (`/dev/kvm` is passed in; the NAS CPU has VT-x), 4 CPUs, 6 GB, no network at all, so adb is reachable only through `docker exec` and nothing listens on the NAS.
-  Headless, no audio, no hardware. The container is removed when the run ends, and a NAS-side lock allows one Blade emulator at a time.
+  Headless, no audio, no hardware, animations off. The container is removed when the run ends, and a NAS-side lock allows one Blade emulator at a time.
 - AVDs: `blade_api26` (Android 8, WebView 69: the app must refuse to load and show the update message), `blade_api33` (Android 13, WebView 109),
   `haven_phone` (Android 15, WebView 124) and `blade_lowram` (Android 15 at 1.5 GB).
-- Cases: home from the bundle, free tool, Pro paywall with the optional-support note, unlocked Pro, German deep link, unknown translated path, pasting a valid
-  and an invalid key, the `blade://license` link, and the old-WebView fail-closed message. A failing case leaves a screenshot and a UI dump in `android/build/qa/<avd>/`.
-- Not covered: wasm tools and file downloads through the system save dialog have no case yet; the page's refusal message after a bad key is on screen but WebView
-  does not expose that status line to accessibility, so the test asserts the paywall stays instead.
+- Cases: home from the bundle, free tool, Pro paywall with the optional-support note, unlocked Pro, German deep link, unknown translated path, a WebAssembly
+  tool (Go formatter), a file download through the system save dialog (the 45 formatted bytes land in Downloads), pasting a valid and an invalid key (the
+  refusal message is asserted), the `blade://license` link, and the old-WebView fail-closed message.
+- The run is detached and watched: if adb stops answering or no output arrives for 7 minutes, diagnostics go to `android/build/qa/<avd>/wedge-N/`, the container is
+  replaced and the run retried once; the result line always prints `WEDGES=n`, so a wedge is never silent. A failing case leaves a screenshot and UI dump.
+
+#### What the earlier "wedges" were (diagnosed 2026-12-11)
+
+Three separate causes, found one at a time with the watchdog's diagnostics (`wedge-N/`, `memory.txt`, `anr.txt`):
+
+1. **Tests hid the window** (`pressHome()` between cases). The emulator's software GPU then stalled the app's render thread, the main thread waited on it in
+   `HardwareRenderer.setStopped` and Android killed the run as an ANR (`keyDispatchingTimedOut`, trace in `anr.txt`). Fixed: no `pressHome`/`force-stop` between cases
+   (instrumentation runs inside the app's process anyway), animations off.
+2. **The container's `/tmp` was full.** The emulator keeps its disk overlays there; with a 1 GB tmpfs it was already 78% full right after boot, and further writes
+   froze QEMU (CPU dropped to about 3%, adb dead, no ANR). It showed up only on the 1.5 GB profile. Fixed: `/tmp` is 4 GB, and its use is sampled in `memory.txt`.
+3. **CPU starvation.** QEMU runs at 400% CPU under the WebView, so 4 container CPUs starved the guest (ANRs with guest-side rendering). The container now has 6 CPUs
+   (the AVD still has 4 cores) and uses `swiftshader_indirect`.
+
+Test flakes fixed along the way: UiAutomator reads WebView's accessibility tree lazily (stale paywall text after unlocking, a status line never exposed), so page content
+is read and clicked with JavaScript and UiAutomator is used only for native widgets; `executeShellCommand` has no shell (no quotes, globs or redirects); scoped storage hides
+file content from the shell, so the download case checks the saved file's size.

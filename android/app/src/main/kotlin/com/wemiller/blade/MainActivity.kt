@@ -60,6 +60,9 @@ class MainActivity : ComponentActivity() {
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private var pendingSave: Pair<ByteArray, CompletableDeferred<Boolean>>? = null
     private lateinit var webView: WebView
+
+    /** For the instrumented tests: they read page state with JavaScript instead of through WebView's lazily refreshed accessibility tree. */
+    internal fun pageForTest(): WebView = webView
     private lateinit var entitlements: DirectEntitlements
     private var webViewSupported = true
 
@@ -69,15 +72,19 @@ class MainActivity : ComponentActivity() {
     }
 
     private val createDocument = registerForActivityResult(ActivityResultContracts.CreateDocument("*/*")) { uri ->
+        android.util.Log.i("Blade", "save dialog returned $uri, pending=${pendingSave != null}, instance=${System.identityHashCode(this)}")
         val (bytes, done) = pendingSave ?: return@registerForActivityResult
         pendingSave = null
         if (uri == null) { done.complete(false); return@registerForActivityResult }
-        val ok = runCatching { contentResolver.openOutputStream(uri)?.use { it.write(bytes) } != null }.getOrDefault(false)
+        val ok = runCatching { contentResolver.openOutputStream(uri)?.use { it.write(bytes) } != null }
+            .onFailure { android.util.Log.w("Blade", "save failed", it) }.getOrDefault(false)
+        android.util.Log.i("Blade", "save to $uri: $ok (${bytes.size} bytes)")
         done.complete(ok)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        android.util.Log.i("Blade", "onCreate instance=${System.identityHashCode(this)} restored=${savedInstanceState != null}")
         webViewSupported = WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER) &&
             WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)
         val debug = BuildConfig.DEBUG

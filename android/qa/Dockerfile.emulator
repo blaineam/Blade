@@ -7,3 +7,7 @@ RUN for a in 26 33; do echo no | /home/emu/sdk/cmdline-tools/latest/bin/avdmanag
  && echo no | /home/emu/sdk/cmdline-tools/latest/bin/avdmanager create avd -n blade_lowram -k "system-images;android-35;google_apis;x86_64" -d pixel_6 --force \
  && for n in blade_api26 blade_api33 blade_lowram; do printf "hw.ramSize=%s\nhw.keyboard=yes\ndisk.dataPartition.size=3G\nhw.audioInput=no\nhw.audioOutput=no\n" "$([ $n = blade_lowram ] && echo 1536 || echo 2048)" >> ~/.android/avd/$n.avd/config.ini; done \
  && ls ~/.android/avd
+# One hw.ramSize per AVD (the base profile already sets 1536M; a second line made the effective size unclear: the "1.5 GB" guest reported 2.5 GB).
+RUN for n in blade_api26 blade_api33 blade_lowram; do f=$HOME/.android/avd/$n.avd/config.ini; sed -i '/^hw.ramSize=/d' $f; echo "hw.ramSize=$([ $n = blade_lowram ] && echo 1536 || echo 2048)" >> $f; done; grep -H ramSize $HOME/.android/avd/blade_*.avd/config.ini
+COPY --chown=emu entry-blade.sh /home/emu/entry-blade.sh
+ENTRYPOINT ["/home/emu/entry-blade.sh"]

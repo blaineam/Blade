@@ -63,7 +63,7 @@ sealed interface BridgeReply {
     data object Done : BridgeReply
 }
 
-/** The shell side of the bridge. The direct build checks a signed licence key; a Play build would use Play Billing. */
+/** The shell side of the bridge. The direct build checks a signed licence key. There is no Play Billing anywhere. */
 interface EntitlementProvider {
     suspend fun owned(): Set<String>
     suspend fun purchase(product: String)

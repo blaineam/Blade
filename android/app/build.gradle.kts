@@ -24,8 +24,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    // `direct` is the licence-key build distributed outside Play. A Play build (Play Billing) is added later as a
-    // second flavour; the page and the bridge are the same.
+    // `direct` is the licence-key build, the only place an Android purchase happens (owner: no Google Play Billing anywhere).
     flavorDimensions += "channel"
     productFlavors {
         create("direct") {

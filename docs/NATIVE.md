@@ -71,3 +71,17 @@ built first (package `com.wemiller.blade.direct`, licence keys; see `docs/LICENC
 - `android/core` is pure JVM (licence, revocations, bundle paths, bridge protocol) and is unit tested with `./gradlew :core:test`.
 - Debug builds accept intent extras for QA: `start_path`, `pro_unlocked`, `fresh_install`.
 - No prices, keys or store ids are in this repo. `-PbladeBuyUrl=` and `-PbladeLicenceKeys=` are passed to release builds.
+
+### Android emulator tests (NAS only)
+
+The emulator never runs on the owner's Mac. `android/scripts/nas-emulator.sh <avd>` runs the `androidTest` suite on the NAS (`ssh fort`):
+
+- A container from `blade-emulator:local` (`android/qa/Dockerfile.emulator`, built on the existing `android-emulator:local`): KVM acceleration
+  (`/dev/kvm` is passed in; the NAS CPU has VT-x), 4 CPUs, 6 GB, no network at all, so adb is reachable only through `docker exec` and nothing listens on the NAS.
+  Headless, no audio, no hardware. The container is removed when the run ends, and a NAS-side lock allows one Blade emulator at a time.
+- AVDs: `blade_api26` (Android 8, WebView 69: the app must refuse to load and show the update message), `blade_api33` (Android 13, WebView 109),
+  `haven_phone` (Android 15, WebView 124) and `blade_lowram` (Android 15 at 1.5 GB).
+- Cases: home from the bundle, free tool, Pro paywall with the optional-support note, unlocked Pro, German deep link, unknown translated path, pasting a valid
+  and an invalid key, the `blade://license` link, and the old-WebView fail-closed message. A failing case leaves a screenshot and a UI dump in `android/build/qa/<avd>/`.
+- Not covered: wasm tools and file downloads through the system save dialog have no case yet; the page's refusal message after a bad key is on screen but WebView
+  does not expose that status line to accessibility, so the test asserts the paywall stays instead.

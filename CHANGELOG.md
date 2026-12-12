@@ -17,6 +17,7 @@
   on the device (Ed25519 from BouncyCastle, so it works below Android 13), pasted or opened from a `blade://license` link, with
   signed revocation lists for refunds. The paywall and its optional-support note come from the page. 35 JVM tests, lint with
   warnings as errors, release build; emulator tests are written but run only in the QA environment. Key format: `docs/LICENCE.md`.
+- Android emulator tests run on the NAS only (`android/scripts/nas-emulator.sh`, Soren suites `android-ui`, `android-ui-lowram`): a KVM container with no network on Android 8, 13 and 15; the app refuses to load on an old WebView.
 - The `all` entitlement (gift keys) unlocks every Pro product.
 - `DIST_DIR`, `NO_LANG_PAGES` build options and `npm run build:web` for the native shells.
 

@@ -57,8 +57,8 @@ Minimum OS is the current release minus two (iOS 18, macOS 15 while 27 is curren
 
 ## Android app (`android/`)
 
-Kotlin and Jetpack Compose around a WebView. Minimum Android 8. One codebase with release channels as flavours; `direct` is
-built first (package `com.wemiller.blade.direct`, licence keys; see `docs/LICENCE.md`), the only Android purchase path is the direct build (web checkout plus licence key). There is no Google Play Billing and no paid-unlock or checkout path in any Play-distributed build (owner decision, 2026-12-11).
+Kotlin and Jetpack Compose around a WebView. Minimum Android 8. One codebase, one `direct` flavour (sideloaded APK via the android-sideload repo flow); `direct` is
+built first (package `com.wemiller.blade.direct`, licence keys; see `docs/LICENCE.md`), the only Android purchase path is the direct build (web checkout plus licence key). There is no Google Play Billing and no paid-unlock or checkout path in any Play-distributed build (owner decision, 2026-12-11). Payments for the direct build go through Stripe Managed Payments and the shared licensing worker (not Paddle; owner decision 2026-12-13); Apple builds use StoreKit. Android developer-verification registration exists only so the sideloaded APK installs; there is no Play listing. No prices are recorded in this repo.
 
 - `npm run build:web:android` builds the site for the shell into `android/build/assets/web` (same options as the Apple
   build: no posters, no translated copies, no service worker). Gradle bundles it as assets.

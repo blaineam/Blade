@@ -6,6 +6,8 @@ They serve the bundled `dist/` and inject one object, `globalThis.BladeNative`, 
 
 ## What the page does with it
 
+**Direction (owner decision 2026-12-13, not yet applied to `pro.js`):** Blade Pro sells only native-only capabilities (network tools and heavy performance tools a browser cannot do). Every tool that runs in the browser stays free, in the apps too, so the frozen launch list below is superseded and the Pro set will be the new native tools. Pro is a subscription (monthly, and yearly with a free trial) with a per-app lifetime option, and is included in the Miller Suite and Ultimate subscriptions. Prices come only from the stores.
+
 `src/core/pro.js` decides which tools are Pro (a list of packs and ids, easy to change) and, only when
 `BladeNative` exists, asks it which products the person owns.
 

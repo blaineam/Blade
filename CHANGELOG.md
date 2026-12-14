@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Docs: Blade Pro direction recorded (native-only tools are Pro; everything the browser runs stays free). Code unchanged until the native tools exist.
+
 - Android direct: licence keys now use the shared licensing service's format (`BLD1`, app id `blade-direct`, account, expiry with a 7-day grace week, `BLDR1` revocations) with its shared test vectors, replacing the earlier private key shape. Nothing had shipped.
 
 - Native apps (not on the website): the engine can run inside a native shell that provides `BladeNative`.

@@ -82,6 +82,12 @@ class MainActivity : ComponentActivity() {
         done.complete(ok)
     }
 
+    /** Off the main thread, at most every few hours, and never changes access when it fails. */
+    private fun syncLicence(keyCsv: String) {
+        val sync = com.wemiller.blade.licence.LicenceSync(BuildConfig.LICENSING_URL, com.wemiller.blade.licence.LicenceFormat.parsePublicKeys(keyCsv))
+        lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) { entitlements.syncLicence(sync) }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         android.util.Log.i("Blade", "onCreate instance=${System.identityHashCode(this)} restored=${savedInstanceState != null}")
@@ -100,6 +106,7 @@ class MainActivity : ComponentActivity() {
             debug = flags,
         )
         webView = createWebView()
+        syncLicence(keys)
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() { if (webView.canGoBack()) webView.goBack() else finish() }
         })

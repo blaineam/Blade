@@ -5,6 +5,8 @@ object LicenceFormat {
     const val PREFIX = "BLD1"
     /** The licensing service's client app id for this build (the `p` claim). */
     const val APP_ID = "blade-direct"
+    /** The service's product id, used to fetch the revocation list. */
+    const val PRODUCT = "blade"
     /** A gift or comp key: every product, including ones added later. */
     const val FEATURE_ALL = "all"
 

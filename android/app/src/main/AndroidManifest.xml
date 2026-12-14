@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- No permissions: the site is bundled and runs offline, and the app collects nothing. Buying opens the browser. -->
+    <!-- INTERNET: the native tools that use the network, and licence refresh against the licensing service. The site itself is
+         bundled and the app collects no analytics or personal data. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"

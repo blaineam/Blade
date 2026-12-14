@@ -125,6 +125,7 @@ class RevocationTest {
 class DebugKeyPinTest {
     /** app/build.gradle.kts pins the public half of the test key for debug builds; it must match the fixtures. */
     @Test fun theDebugBuildPinMatchesTheFixtureKey() {
-        assertEquals("dVxMuSVsp83ErP3Gz-7ahJAX5bn5UU6ZGRvWfgsNQnY", java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(Fixtures.publicKey))
+        val pinned = java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(Fixtures.publicKey)
+        assertTrue(java.io.File("../app/build.gradle.kts").readText().contains("\\\"$pinned,"))
     }
 }

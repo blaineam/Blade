@@ -1,7 +1,7 @@
 # Blade licence keys (direct builds)
 
 The Android direct build (and later the Windows and other desktop direct builds) unlock Blade Pro with a signed
-licence key. The key is verified offline against pinned public keys. Issuing and refreshing keys is the licensing service's job (Stripe checkout, claim, `/v1/licence/refresh`); no refresh is wired into the app yet (see docs/NATIVE.md).
+licence key. Every key is verified on the device against pinned public keys. Issuing and refreshing keys is the licensing service's job (Stripe checkout, claim, `/v1/licence/refresh`).
 
 ## Format
 
@@ -26,6 +26,19 @@ The shared licensing service's format v1 (its `docs/LICENCE-FORMAT.md`): `BLD1.<
 Refunds are listed in a signed list `BLDR1.<{"iat":<unix>,"ids":["<licence id>",…]}>.<signature>` (same signing). The app keeps
 the newest list it has seen and never accepts an older one. A missing or unreachable list never locks anyone out:
 revocation only adds ids.
+
+## What the app contacts, and when
+
+The Android app has the INTERNET permission: some native tools use the network, and licences are refreshed. For licensing it
+talks only to the licensing service (a host fixed at build time; debug builds use its test host):
+
+- `POST /v1/licence/refresh` with the current licence as the bearer token and `{"app":"blade-direct"}`, only when the licence has
+  7 days or less left (or is in its grace week). The answer is verified against the pinned keys before it replaces the stored key.
+- `GET /v1/revocations/blade`, at most every 6 hours, keeping only the newest validly signed list.
+
+At most one sync every 6 hours, off the main thread, at app start. A failed sync (offline, server error, forged answer, a refusal)
+changes nothing: the licence keeps working until its expiry plus the 7-day grace week. Nothing else is sent: no device id,
+no analytics, no personal data. Network tools send only what the person runs them with.
 
 ## Getting a key to the app
 

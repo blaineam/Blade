@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Android direct: INTERNET permission (native tools use the network) and background licence refresh against the licensing service (refresh within 7 days of expiry, signed revocation list, every 6 hours at most; failures never change access). Docs list exactly what the app contacts; Blade collects no analytics or personal data.
+
 - Docs: Blade Pro direction recorded (native-only tools are Pro; everything the browser runs stays free). Code unchanged until the native tools exist.
 
 - Android direct: licence keys now use the shared licensing service's format (`BLD1`, app id `blade-direct`, account, expiry with a 7-day grace week, `BLDR1` revocations) with its shared test vectors, replacing the earlier private key shape. Nothing had shipped.

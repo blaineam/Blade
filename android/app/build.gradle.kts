@@ -50,10 +50,14 @@ android {
     buildTypes {
         debug {
             // QA only: lets the Hank-guest emulator tests mint licence keys with the test signing key.
-            buildConfigField("String", "DEBUG_LICENCE_KEY", "\"dVxMuSVsp83ErP3Gz-7ahJAX5bn5UU6ZGRvWfgsNQnY\"")
+            // Debug builds also trust the licensing service's TEST signing key and talk to its test host, never the live one.
+            buildConfigField("String", "DEBUG_LICENCE_KEY", "\"dVxMuSVsp83ErP3Gz-7ahJAX5bn5UU6ZGRvWfgsNQnY,TGxAhmjlQ5D795-w0d1RqMVeQQ-PywzZf3SWma90D-k\"")
+            buildConfigField("String", "LICENSING_URL", "\"https://licensed-test.wemiller.com\"")
         }
         release {
             buildConfigField("String", "DEBUG_LICENCE_KEY", "\"\"")
+            // The licensing service this build refreshes against; the pinned keys come from -PbladeLicenceKeys.
+            buildConfigField("String", "LICENSING_URL", "\"${(project.findProperty("bladeLicensingUrl") as String?) ?: "https://licensed.wemiller.com"}\"")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

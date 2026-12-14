@@ -7,6 +7,8 @@ import com.wemiller.blade.bridge.Entitlements
 import com.wemiller.blade.bridge.EntitlementProvider
 import com.wemiller.blade.bridge.ProductId
 import com.wemiller.blade.licence.LicenceStatus
+import com.wemiller.blade.licence.LicenceSync
+import com.wemiller.blade.licence.RefreshResult
 import com.wemiller.blade.licence.Reason
 import com.wemiller.blade.licence.RevocationStore
 import com.wemiller.blade.licence.LicenceFormat
@@ -17,15 +19,20 @@ class LicenceStore(context: Context) {
     var key: String?
         get() = prefs.getString("key", null)
         set(value) { prefs.edit { if (value == null) remove("key") else putString("key", value) } }
+    /** Seconds since the epoch of the last licence sync attempt, so a launch loop cannot hammer the service. */
+    var lastSync: Long
+        get() = prefs.getLong("last_sync", 0)
+        set(value) { prefs.edit { putLong("last_sync", value) } }
     var revocations: String?
         get() = prefs.getString("revocations", null)
         set(value) { prefs.edit { putString("revocations", value) } }
 }
 
 /**
- * The direct build's entitlement provider: ownership is a signed licence key checked offline against the embedded
- * public keys. Buying happens in the browser (the checkout page issues the key); the key comes back by the
- * `blade://license?key=` link or by pasting it, and nothing is sent anywhere.
+ * The direct build's entitlement provider: ownership is a signed licence key, always verified on the device against the
+ * embedded public keys. Buying happens in the browser (the checkout page issues the key); the key comes back by the
+ * `blade://license?key=` link or by pasting it. The app contacts the licensing service only to exchange the licence for a
+ * fresh one shortly before it expires and to fetch the signed revocation list (see [syncLicence]); no analytics, no personal data.
  */
 class DirectEntitlements(
     private val store: LicenceStore,
@@ -61,6 +68,22 @@ class DirectEntitlements(
         is LicenceStatus.Invalid -> if (s.reason == Reason.REVOKED) strings.revoked else strings.invalid
     }
 
+    /**
+     * Refreshes the stored licence when it is near its end and fetches the revocation list, at most every [SYNC_EVERY_SECONDS].
+     * Any failure (offline, server error, forged answer) leaves access exactly as it was.
+     */
+    fun syncLicence(sync: LicenceSync, force: Boolean = false) {
+        val now = now()
+        if (!force && now - store.lastSync < SYNC_EVERY_SECONDS) return
+        store.lastSync = now
+        sync.fetchRevocations()?.let { text -> if (revocations.accept(text)) store.revocations = text }
+        val key = store.key ?: return
+        when (val r = sync.refresh(key, now)) {
+            is RefreshResult.Refreshed -> store.key = r.token
+            is RefreshResult.Refused, RefreshResult.NotNeeded, RefreshResult.Unavailable -> Unit
+        }
+    }
+
     override suspend fun owned(): Set<String> {
         if (debug.proUnlocked) return setOf(ProductId.PRO)
         val key = (if (debug.freshInstall) sessionKey else store.key) ?: return emptySet()
@@ -80,4 +103,6 @@ class DirectEntitlements(
     override suspend fun price(product: String): String? = null
 
     override suspend fun save(name: String, mime: String, bytes: ByteArray) = saveFile(name, mime, bytes)
+
+    private companion object { const val SYNC_EVERY_SECONDS = 6 * 3600L }
 }

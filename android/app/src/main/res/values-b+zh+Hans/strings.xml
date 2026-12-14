@@ -9,6 +9,7 @@
     <string name="key_revoked">此密钥已退款，不再解锁 Blade。</string>
     <string name="key_ok">Blade Pro 已解锁。</string>
     <string name="buy_unavailable">暂时无法购买。</string>
+    <string name="pro_required">运行此工具需要 Blade Pro。</string>
     <string name="webview_old">Blade 需要更新的 Android System WebView。请在 Play 商店更新后重新打开 Blade。</string>
     <string name="save_failed">无法保存文件。</string>
     <string name="save_done">已保存。</string>

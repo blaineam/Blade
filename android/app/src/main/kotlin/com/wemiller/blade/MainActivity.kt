@@ -102,7 +102,7 @@ class MainActivity : ComponentActivity() {
         entitlements = DirectEntitlements(
             store = store, publicKeyCsv = keys, buyUrl = BuildConfig.BUY_URL,
             askForKey = ::askForKey, openBuyPage = ::openExternal, saveFile = ::saveFile,
-            strings = DirectEntitlements.Strings(getString(R.string.key_invalid), getString(R.string.key_revoked), getString(R.string.buy_unavailable)),
+            strings = DirectEntitlements.Strings(getString(R.string.key_invalid), getString(R.string.key_revoked), getString(R.string.buy_unavailable), getString(R.string.pro_required)),
             debug = flags,
         )
         webView = createWebView()

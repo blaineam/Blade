@@ -1,0 +1,22 @@
+package com.wemiller.blade.nativetools
+
+import org.json.JSONObject
+
+/** Entry point for the page's native-only tools: an id, the input text and the options object in, text out. */
+object NativeTools {
+    val IDS = setOf("native-dns-lookup", "native-http-request", "native-tls-inspector", "native-port-check", "native-ping", "native-wake-on-lan")
+
+    fun run(tool: String, input: String, opts: JSONObject): String {
+        fun s(k: String, d: String = "") = opts.optString(k, d)
+        fun i(k: String, d: Int) = if (opts.has(k)) opts.optInt(k, d) else d
+        return when (tool) {
+            "native-dns-lookup" -> Network.dns(input, s("type", "A"), s("resolver"))
+            "native-http-request" -> Network.http(input, s("method", "GET"), s("headers"), s("body"), opts.optBoolean("follow", true))
+            "native-tls-inspector" -> Network.tls(input, i("port", 443))
+            "native-port-check" -> Network.ports(input, s("ports", "80,443"))
+            "native-ping" -> Network.ping(input, i("port", 443), i("count", 4))
+            "native-wake-on-lan" -> Network.wake(input, s("broadcast"))
+            else -> throw ToolRefusal("Unknown tool.")
+        }
+    }
+}

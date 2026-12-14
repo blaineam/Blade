@@ -9,6 +9,7 @@
     <string name="key_revoked">이 키는 환불되어 더 이상 Blade를 잠금 해제하지 않습니다.</string>
     <string name="key_ok">Blade Pro가 잠금 해제되었습니다.</string>
     <string name="buy_unavailable">아직 구매할 수 없습니다.</string>
+    <string name="pro_required">이 도구를 실행하려면 Blade Pro가 필요합니다.</string>
     <string name="webview_old">Blade에는 더 최신 Android System WebView가 필요합니다. Play 스토어에서 업데이트한 뒤 Blade를 다시 여세요.</string>
     <string name="save_failed">파일을 저장할 수 없습니다.</string>
     <string name="save_done">저장했습니다.</string>

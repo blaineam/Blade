@@ -9,6 +9,7 @@
     <string name="key_revoked">Questa chiave è stata rimborsata e non sblocca più Blade.</string>
     <string name="key_ok">Blade Pro è sbloccato.</string>
     <string name="buy_unavailable">L’acquisto non è ancora disponibile.</string>
+    <string name="pro_required">Per eseguire questo strumento serve Blade Pro.</string>
     <string name="webview_old">Blade richiede una versione più recente di Android System WebView. Aggiornala dal Play Store e riapri Blade.</string>
     <string name="save_failed">Impossibile salvare il file.</string>
     <string name="save_done">Salvato.</string>

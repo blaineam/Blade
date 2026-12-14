@@ -30,6 +30,7 @@ object NativeScript {
           purchase: (id) => call('purchase', id),
           restore: () => call('restore'),
           price: (id) => call('price', id),
+          runNative: (tool, input, opts) => call('native', { tool, input, opts }),
         }),
         enumerable: false,
       });

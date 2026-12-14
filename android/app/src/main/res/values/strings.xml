@@ -10,6 +10,7 @@
     <string name="key_revoked">That key was refunded and no longer unlocks Blade.</string>
     <string name="key_ok">Blade Pro is unlocked.</string>
     <string name="buy_unavailable">Buying is not available yet.</string>
+    <string name="pro_required">Blade Pro is required to run this tool.</string>
     <string name="webview_old">Blade needs a newer Android System WebView. Update it in the Play Store and open Blade again.</string>
     <string name="save_failed">The file could not be saved.</string>
     <string name="save_done">Saved.</string>

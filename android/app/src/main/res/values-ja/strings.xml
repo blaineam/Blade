@@ -9,6 +9,7 @@
     <string name="key_revoked">このキーは返金済みのため、Bladeのロックを解除できません。</string>
     <string name="key_ok">Blade Proのロックを解除しました。</string>
     <string name="buy_unavailable">購入はまだ利用できません。</string>
+    <string name="pro_required">このツールの実行には Blade Pro が必要です。</string>
     <string name="webview_old">Bladeには新しいAndroid System WebViewが必要です。Playストアで更新してからBladeを開き直してください。</string>
     <string name="save_failed">ファイルを保存できませんでした。</string>
     <string name="save_done">保存しました。</string>

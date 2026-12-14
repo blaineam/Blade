@@ -9,6 +9,7 @@
     <string name="key_revoked">Cette clé a été remboursée et ne déverrouille plus Blade.</string>
     <string name="key_ok">Blade Pro est déverrouillé.</string>
     <string name="buy_unavailable">L’achat n’est pas encore disponible.</string>
+    <string name="pro_required">Blade Pro est nécessaire pour exécuter cet outil.</string>
     <string name="webview_old">Blade nécessite une version plus récente d’Android System WebView. Mettez-la à jour dans le Play Store, puis rouvrez Blade.</string>
     <string name="save_failed">Le fichier n’a pas pu être enregistré.</string>
     <string name="save_done">Enregistré.</string>

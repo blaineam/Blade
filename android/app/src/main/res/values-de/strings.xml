@@ -9,6 +9,7 @@
     <string name="key_revoked">Dieser Schlüssel wurde erstattet und schaltet Blade nicht mehr frei.</string>
     <string name="key_ok">Blade Pro ist freigeschaltet.</string>
     <string name="buy_unavailable">Der Kauf ist noch nicht verfügbar.</string>
+    <string name="pro_required">Zum Ausführen dieses Werkzeugs ist Blade Pro nötig.</string>
     <string name="webview_old">Blade benötigt ein neueres Android System WebView. Aktualisiere es im Play Store und öffne Blade erneut.</string>
     <string name="save_failed">Die Datei konnte nicht gespeichert werden.</string>
     <string name="save_done">Gespeichert.</string>

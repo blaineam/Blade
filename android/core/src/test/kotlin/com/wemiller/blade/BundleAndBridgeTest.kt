@@ -94,6 +94,11 @@ private class FakeStore : EntitlementProvider {
     override suspend fun restore() { if (failing) throw BridgeException("offline") }
     override suspend fun price(product: String): String? = if (product == "pro_launch") "$0" else null
     override suspend fun save(name: String, mime: String, bytes: ByteArray) { saved += Triple(name, mime, bytes.size) }
+    var ran = mutableListOf<String>()
+    override suspend fun runNative(tool: String, input: String, opts: org.json.JSONObject): String {
+        if ("pro_launch" !in ownedSet) throw BridgeException("Blade Pro is required to run this tool.")
+        ran += "$tool:$input:${opts.optString("port")}"; return "ran"
+    }
 }
 
 class BridgeTest {
@@ -105,6 +110,19 @@ class BridgeTest {
         assertEquals(BridgeReply.Products(emptyList()), call(d, """{"id":1,"name":"entitlement"}""").second.getOrThrow())
         assertEquals(BridgeReply.Products(listOf("pro_launch")), call(d, """{"id":2,"name":"purchase","arg":"pro_launch"}""").second.getOrThrow())
         assertEquals(2, call(d, """{"id":2,"name":"restore"}""").first)
+    }
+
+    @Test fun nativeToolsNeedThePurchaseAnAllowedIdAndATrustedPage() {
+        val store = FakeStore(); val d = BridgeDispatcher(store)
+        val req = """{"id":7,"name":"native","arg":{"tool":"native-ping","input":"example.com","opts":{"port":443}}}"""
+        assertTrue(call(d, req).second.isFailure, "locked without Pro")
+        store.ownedSet += "pro_launch"
+        assertEquals(BridgeReply.Text("ran"), call(d, req).second.getOrThrow())
+        assertEquals(listOf("native-ping:example.com:443"), store.ran)
+        assertTrue(call(d, """{"id":8,"name":"native","arg":{"tool":"rm-rf","input":""}}""").second.isFailure, "unknown tool refused")
+        assertTrue(call(d, req, origin = "https://evil.example").second.isFailure, "untrusted page refused")
+        assertTrue(call(d, req, main = false).second.isFailure, "subframe refused")
+        assertTrue(call(d, """{"id":9,"name":"native","arg":{"tool":"native-ping","input":"${"x".repeat(20_001)}"}}""").second.isFailure, "oversized input refused")
     }
 
     @Test fun priceIsTheStoresOrEmpty() {

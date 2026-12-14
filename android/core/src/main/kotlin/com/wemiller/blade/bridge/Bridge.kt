@@ -32,6 +32,8 @@ sealed interface BridgeRequest {
     data class Purchase(override val id: Int, val product: String) : BridgeRequest
     data class Price(override val id: Int, val product: String) : BridgeRequest
     data class Save(override val id: Int, val name: String, val mime: String, val base64: String) : BridgeRequest
+    /** A native-only tool: its id, the input text and the options as JSON text. */
+    data class Native(override val id: Int, val tool: String, val input: String, val opts: String) : BridgeRequest
 
     companion object {
         /** Decodes `{id, name, arg}` from the page. Throws [BridgeException] for anything else. */
@@ -49,6 +51,14 @@ sealed interface BridgeRequest {
                 "save" -> {
                     val arg = o.optJSONObject("arg") ?: throw BridgeException("Malformed request")
                     Save(id, arg.optString("name").take(200), arg.optString("mime").take(100), arg.optString("data"))
+                }
+                "native" -> {
+                    val arg = o.optJSONObject("arg") ?: throw BridgeException("Malformed request")
+                    val tool = arg.optString("tool")
+                    if (tool !in com.wemiller.blade.nativetools.NativeTools.IDS) throw BridgeException("Unknown tool")
+                    val input = arg.optString("input")
+                    if (input.length > 20_000) throw BridgeException("Input too large")
+                    Native(id, tool, input, (arg.optJSONObject("opts") ?: JSONObject()).toString())
                 }
                 else -> throw BridgeException("Malformed request")
             }
@@ -71,6 +81,8 @@ interface EntitlementProvider {
     suspend fun price(product: String): String?
     /** Saves a file the page produced. */
     suspend fun save(name: String, mime: String, bytes: ByteArray)
+    /** Runs a native-only tool (network and performance tools a browser cannot run) and returns its text result. */
+    suspend fun runNative(tool: String, input: String, opts: JSONObject): String
 }
 
 /** Routes decoded requests to the provider. Pure logic, so the trust and validation rules are unit tested. */
@@ -88,6 +100,7 @@ class BridgeDispatcher(private val provider: EntitlementProvider) {
                 is BridgeRequest.Purchase -> { provider.purchase(request.product); BridgeReply.Products(provider.owned().sorted()) }
                 is BridgeRequest.Restore -> { provider.restore(); BridgeReply.Products(provider.owned().sorted()) }
                 is BridgeRequest.Price -> BridgeReply.Text(provider.price(request.product).orEmpty())
+                is BridgeRequest.Native -> BridgeReply.Text(provider.runNative(request.tool, request.input, JSONObject(request.opts)))
                 is BridgeRequest.Save -> {
                     val bytes = try { java.util.Base64.getDecoder().decode(request.base64) } catch (_: IllegalArgumentException) { throw BridgeException("Malformed file") }
                     provider.save(request.name, request.mime, bytes)

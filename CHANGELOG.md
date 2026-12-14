@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Native-only network tools, group 1 (Android): DNS Lookup, HTTP Request, TLS Certificate Inspector, Port Check, Connection Ping, Wake on LAN. New bridge call `runNative`, safety rules and rate limits in the shell, nine-language strings, unit tests (local servers) and emulator UI cases. The website build never contains them. A refused bridge call now rejects in the page instead of hanging.
+
 - Native Pro split revised (owner rule of 2026-12-13): 95 tools are Pro in the native apps (SEO/site audits, heavy conversion, archives, PDF toolbox, media, and every `native-` tool); 853 stay free; the website is unchanged. The paywall copy and its eight translations describe the new set.
 
 - Android direct: INTERNET permission (native tools use the network) and background licence refresh against the licensing service (refresh within 7 days of expiry, signed revocation list, every 6 hours at most; failures never change access). Docs list exactly what the app contacts; Blade collects no analytics or personal data.

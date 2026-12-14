@@ -134,7 +134,7 @@ class TlsAndPortsTest {
         val t = thread { try { (server.accept() as javax.net.ssl.SSLSocket).use { it.startHandshake(); it.inputStream.read() } } catch (_: Exception) {} }
         try {
             val out = Network.tls("127.0.0.1", server.localPort, now = System.currentTimeMillis())
-            assertTrue(out.contains("CN=blade.test"), out); assertTrue(out.contains("self-signed")); assertTrue(out.contains("blade.test, www.blade.test")); assertTrue(out.contains("days left")); assertTrue(out.contains("sha256: "))
+            assertTrue(out.contains("CN=blade.test"), out); assertTrue(out.contains("self-signed")); assertTrue(out.contains("blade.test, www.blade.test")); assertTrue(out.contains("days left")); assertTrue(out.contains("sha256: ")); assertTrue(out.contains("trust: NOT trusted"), out)
         } finally { server.close(); t.join(2000) }
     }
 

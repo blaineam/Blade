@@ -67,7 +67,7 @@ test('a bridge that fails leaves Pro locked, never open; a malformed answer too'
 test('the launch Pro set is frozen: what pro.js calls Pro must match src/core/pro-launch.json', async () => {
   const { readFileSync } = await import('node:fs');
   const frozen = JSON.parse(readFileSync(new URL('../src/core/pro-launch.json', import.meta.url), 'utf8'));
-  const now = tools.filter(isPro).map((t) => t.id).sort();
+  const now = tools.filter(isPro).map((t) => t.id).filter((id) => !id.startsWith('native-')).sort();
   const added = now.filter((id) => !frozen.ids.includes(id));
   const removed = frozen.ids.filter((id) => !now.includes(id));
   assert.deepEqual({ added, removed }, { added: [], removed: [] },

@@ -5,6 +5,7 @@ import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Socket
 import java.net.URI
+import java.security.KeyStore
 import java.security.cert.X509Certificate
 import javax.net.ssl.SSLContext
 import javax.net.ssl.SSLSocket
@@ -85,17 +86,26 @@ object Network {
         k to v
     }
 
-    private val trustAll = arrayOf<TrustManager>(object : X509TrustManager {
-        override fun checkClientTrusted(chain: Array<out X509Certificate>?, authType: String?) = Unit
-        override fun checkServerTrusted(chain: Array<out X509Certificate>?, authType: String?) = Unit
-        override fun getAcceptedIssuers(): Array<X509Certificate> = emptyArray()
-    })
+    /** Records the chain the server presents and whether the system's trust store accepts it. It never rejects: this tool only inspects. */
+    private class Recording : X509TrustManager {
+        private val system = javax.net.ssl.TrustManagerFactory.getInstance(javax.net.ssl.TrustManagerFactory.getDefaultAlgorithm())
+            .apply { init(null as KeyStore?) }.trustManagers.filterIsInstance<X509TrustManager>().first()
+        @Volatile var chain: List<X509Certificate> = emptyList()
+        @Volatile var trust: String = "unknown"
+        override fun checkClientTrusted(chain: Array<out X509Certificate>?, authType: String?) = throw java.security.cert.CertificateException("client certificates are not supported")
+        override fun checkServerTrusted(chain: Array<out X509Certificate>?, authType: String?) {
+            this.chain = chain?.toList().orEmpty()
+            trust = try { system.checkServerTrusted(chain, authType); "trusted by the system" } catch (e: java.security.cert.CertificateException) { "NOT trusted (${e.message ?: "validation failed"})" }
+        }
+        override fun getAcceptedIssuers(): Array<X509Certificate> = system.acceptedIssuers
+    }
 
     /** Reads a server's certificate chain. It completes the handshake only to read the chain and sends no data. */
     fun tls(hostText: String, port: Int, now: Long = System.currentTimeMillis()): String = rate.run("tls") {
         val host = Policy.host(hostText)
         if (port !in 1..65535) throw ToolRefusal("Ports are numbers from 1 to 65535.")
-        val ctx = SSLContext.getInstance("TLS").apply { init(null, trustAll, null) }
+        val recorder = Recording()
+        val ctx = SSLContext.getInstance("TLS").apply { init(null, arrayOf<TrustManager>(recorder), null) }
         val socket = (ctx.socketFactory.createSocket() as SSLSocket)
         try {
             socket.soTimeout = 10_000
@@ -103,8 +113,8 @@ object Network {
             val params = socket.sslParameters; if (!Policy.isIpLiteral(host)) params.serverNames = listOf(javax.net.ssl.SNIHostName(host)); socket.sslParameters = params
             socket.startHandshake()
             val s = socket.session
-            val chain = s.peerCertificates.filterIsInstance<X509Certificate>()
-            format(host, port, s.protocol, s.cipherSuite, chain, now)
+            val chain = recorder.chain.ifEmpty { s.peerCertificates.filterIsInstance<X509Certificate>() }
+            format(host, port, s.protocol, s.cipherSuite, chain, now) + "\n\ntrust: ${recorder.trust}"
         } catch (e: java.io.IOException) {
             throw ToolRefusal("Could not complete a TLS handshake: ${e.message ?: e.javaClass.simpleName}")
         } finally { try { socket.close() } catch (_: java.io.IOException) {} }

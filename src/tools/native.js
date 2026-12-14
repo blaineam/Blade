@@ -1,0 +1,70 @@
+// Native-only tools: they exist only inside a native shell (Android and Apple apps), never on the website, because a browser
+// cannot do these jobs (no CORS rules, raw DNS, TLS handshakes, TCP connects, broadcast packets). Every id starts with `native-`
+// and is Pro. The work happens in the shell: `BladeNative.runNative(id, input, options)` returns the finished text.
+// The shells refuse anything that is not on their own list, enforce the safety rules (see docs/NATIVE.md) and rate limit.
+import { msg } from '../core/i18n.js';
+import { ToolError } from '../core/values.js';
+
+const call = async (id, input, o) => {
+  const native = globalThis.BladeNative;
+  if (!native || typeof native.runNative !== 'function') throw new ToolError(msg('This tool only runs in the Blade app.'));
+  try { return String(await native.runNative(id, String(input ?? ''), o)); } catch (e) { throw new ToolError(e?.message || String(e)); }
+};
+
+const base = { cat: 'web', in: 'text', eachLine: false, native: true };
+
+export default [
+  {
+    ...base, id: 'native-dns-lookup', name: msg('DNS Lookup'),
+    desc: msg('Ask a DNS server for any record type: A, AAAA, MX, TXT, NS, CNAME, SOA, SRV, CAA or PTR.'),
+    tags: ['dig', 'nslookup', 'mx', 'txt', 'nameserver'],
+    opts: [
+      { id: 'type', type: 'select', label: msg('Record type'), default: 'A', choices: ['A', 'AAAA', 'MX', 'TXT', 'NS', 'CNAME', 'SOA', 'SRV', 'CAA', 'PTR'] },
+      { id: 'resolver', type: 'text', label: msg('DNS server'), help: msg('An IP address or host name. Empty uses 1.1.1.1.'), default: '' },
+    ],
+    run: (input, o) => call('native-dns-lookup', input, o),
+  },
+  {
+    ...base, id: 'native-http-request', name: msg('HTTP Request'),
+    desc: msg('Send a web request with any method, headers and body and see the status, timing, headers and body. No browser limits apply.'),
+    tags: ['curl', 'api', 'rest', 'headers', 'status code', 'redirect'],
+    opts: [
+      { id: 'method', type: 'select', label: msg('Method'), default: 'GET', choices: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'] },
+      { id: 'headers', type: 'textarea', label: msg('Headers'), help: msg('One per line as Name: value.'), default: '' },
+      { id: 'body', type: 'textarea', label: msg('Request body'), default: '' },
+      { id: 'follow', type: 'bool', label: msg('Follow redirects'), default: true },
+    ],
+    run: (input, o) => call('native-http-request', input, o),
+  },
+  {
+    ...base, id: 'native-tls-inspector', name: msg('TLS Certificate Inspector'),
+    desc: msg('Read the certificate chain a server presents: names, issuer, expiry, key and fingerprints.'),
+    tags: ['ssl', 'https', 'certificate', 'expiry', 'chain'],
+    opts: [{ id: 'port', type: 'int', label: msg('Port'), default: 443, min: 1, max: 65535 }],
+    run: (input, o) => call('native-tls-inspector', input, o),
+  },
+  {
+    ...base, id: 'native-port-check', name: msg('Port Check'),
+    desc: msg('See which TCP ports accept a connection on one host. Use it only on hosts you own or may test.'),
+    tags: ['open ports', 'tcp', 'firewall', 'nmap', 'scanner'],
+    opts: [{ id: 'ports', type: 'text', label: msg('Ports'), help: msg('Like 22,80,443 or 8000-8010. Up to 64 on your own network, 5 elsewhere.'), default: '80,443' }],
+    run: (input, o) => call('native-port-check', input, o),
+  },
+  {
+    ...base, id: 'native-ping', name: msg('Connection Ping'),
+    desc: msg('Time TCP connections to a host and port, with minimum, average, maximum and packet loss.'),
+    tags: ['latency', 'ping', 'reachability', 'uptime'],
+    opts: [
+      { id: 'port', type: 'int', label: msg('Port'), default: 443, min: 1, max: 65535 },
+      { id: 'count', type: 'int', label: msg('Tries'), default: 4, min: 1, max: 10 },
+    ],
+    run: (input, o) => call('native-ping', input, o),
+  },
+  {
+    ...base, id: 'native-wake-on-lan', name: msg('Wake on LAN'),
+    desc: msg('Switch on a computer on your own network by sending it a magic packet. Enter its MAC address.'),
+    tags: ['wol', 'magic packet', 'power on', 'mac address'],
+    opts: [{ id: 'broadcast', type: 'text', label: msg('Broadcast address'), help: msg('Empty uses 255.255.255.255. Your own network only.'), default: '' }],
+    run: (input, o) => call('native-wake-on-lan', input, o),
+  },
+];

@@ -63,6 +63,23 @@ Minimum OS is the current release minus two (iOS 18, macOS 15 while 27 is curren
 - App Store Connect: nothing exists yet. The product id, price and Family Sharing setting are created there at
   release time, after the owner approves.
 
+## Native-only tools (`src/tools/native.js`)
+
+Tools a browser cannot do. Their ids start with `native-`, they are always Pro, and they exist only in app builds
+(`BLADE_NATIVE=1`, set by `npm run build:web` and `build:web:android`); the website build never contains them. The page calls
+`BladeNative.runNative(id, input, options)`; the shell checks the id against its own list, requires Pro, enforces the rules below and
+returns text. Group 1, network: **DNS Lookup** (raw DNS over UDP, any record type, chosen resolver), **HTTP Request** (any method,
+headers, body, no CORS, redirects shown hop by hop, body capped at 1 MB), **TLS Certificate Inspector** (chain, names, expiry,
+fingerprints, and whether the system trusts it; it never sends application data), **Port Check**, **Connection Ping** (TCP connect timing:
+apps have no ICMP) and **Wake on LAN**. Android has them now; the Apple shell does not yet.
+
+Safety rules (enforced in the shell, tested in `NativeToolsTest`): a tool acts only on the one host the person typed; hosts are validated
+(no URLs, credentials or odd characters); a Port Check covers at most 5 ports on a host outside the local network and 64 on it (private,
+loopback, link-local and carrier-grade ranges count as local), so there is no internet-wide scanning; Wake-on-LAN refuses non-local
+targets; one run per tool at a time with a one-second gap; ping is limited to 10 tries; request bodies and responses are size capped;
+the bridge refuses unknown tool ids, untrusted origins and sub-frames, oversized input and anything without Pro. The tool pages carry the
+consent line "use it only on hosts you own or may test". Refusal messages come from the shell in English for now (translating them is open).
+
 ## Android app (`android/`)
 
 Kotlin and Jetpack Compose around a WebView. Minimum Android 8. One codebase, one `direct` flavour (sideloaded APK via the android-sideload repo flow); `direct` is

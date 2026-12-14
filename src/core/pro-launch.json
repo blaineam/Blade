@@ -1,5 +1,5 @@
 {
- "note": "Frozen launch Pro set: everything here is unlocked by the launch product (pro_launch). Nothing had shipped when it was regenerated (owner rule of 2026-12-13: native performant utilities; the earlier 418-tool list is retired). Tools added later that would be Pro need a deliberate decision, not a silent edit of this list.",
+ "note": "Frozen launch Pro set: everything here is unlocked by the launch product (pro_launch). Nothing had shipped when it was regenerated (owner rule of 2026-12-13: native performant utilities; the earlier 418-tool list is retired). Tools added later that would be Pro need a deliberate decision, not a silent edit of this list. Native-only tools (ids starting native-) are Pro by definition and are not listed here.",
  "count": 95,
  "ids": [
   "7z-to-zip",

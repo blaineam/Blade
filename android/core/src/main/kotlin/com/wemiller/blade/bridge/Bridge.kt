@@ -91,7 +91,9 @@ class BridgeDispatcher(private val provider: EntitlementProvider) {
         val request = try {
             BridgeRequest.decode(text)
         } catch (e: BridgeException) {
-            return -1 to Result.failure(e)
+            // Answer the page's request when its id can be read, so a refused call rejects instead of hanging forever.
+            val id = try { JSONObject(text).optInt("id", -1) } catch (_: JSONException) { -1 }
+            return id to Result.failure(e)
         }
         if (!BladeOrigin.isTrusted(sourceOrigin) || !isMainFrame) return request.id to Result.failure(BridgeException("Untrusted origin"))
         return request.id to runCatching {

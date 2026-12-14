@@ -182,6 +182,39 @@ class BladeAppTest {
         assertTrue(waitText("Blade", 15_000))
     }
 
+    /** Calls a native-only tool through the bridge and returns "OK <text>" or "ERR <message>". */
+    private fun nativeTool(id: String, input: String, opts: String): String {
+        js("window.__nt = null; BladeNative.runNative('$id', '$input', $opts).then(function (v) { window.__nt = 'OK ' + v; }, function (e) { window.__nt = 'ERR ' + e.message; }); 0")
+        assertTrue("native tool never answered", waitFor(30_000, "native answer") { js("window.__nt").let { it != null && it != "null" } })
+        return js("window.__nt")!!.trim('"')
+    }
+
+    /** Native-only tools have a page in the app, and the bridge refuses them without Pro. */
+    @Test fun nativeToolPageExistsAndTheBridgeRefusesWithoutPro() {
+        assumeTrue(webViewReady)
+        launch("/native-wake-on-lan/")
+        assertTrue("locked native tool must show the paywall", waitText("This tool is part of Blade Pro", 20_000))
+        val answer = nativeTool("native-wake-on-lan", "00:11:22:33:44:55", "{broadcast:''}")
+        assertTrue(answer, answer.startsWith("ERR") && answer.contains("Blade Pro is required"))
+    }
+
+    /** With Pro the native shell really sends the packet and the safety rules are enforced by the shell. */
+    @Test fun nativeToolRunsWithProAndTheShellEnforcesItsRules() {
+        assumeTrue(webViewReady)
+        launch("/native-wake-on-lan/", pro = true)
+        assertTrue(waitText("Wake on LAN", 20_000))
+        val ok = nativeTool("native-wake-on-lan", "00:11:22:33:44:55", "{broadcast:''}")
+        assertTrue(ok, ok.startsWith("OK") && ok.contains("Magic packet for 00:11:22:33:44:55"))
+        Thread.sleep(1_200)  // the shell rate limits a tool to one run a second
+        val badMac = nativeTool("native-wake-on-lan", "nonsense", "{broadcast:''}")
+        assertTrue(badMac, badMac.startsWith("ERR") && badMac.contains("MAC address"))
+        Thread.sleep(1_200)
+        val outside = nativeTool("native-wake-on-lan", "00:11:22:33:44:55", "{broadcast:'8.8.8.255'}")
+        assertTrue(outside, outside.startsWith("ERR") && outside.contains("your own network"))
+        val unknown = nativeTool("native-nope", "x", "{}")
+        assertTrue(unknown, unknown.startsWith("ERR"))
+    }
+
     /** A WebAssembly tool runs inside the Android WebView: the Go formatter compiles its module and formats the example. */
     @Test fun webAssemblyToolRuns() {
         assumeTrue(webViewReady)

@@ -7,7 +7,9 @@ const dir = fileURLToPath(new URL('../src/tools/', import.meta.url));
 
 // ONLY_PACKS=text,color loads just those (plus the reference pack), to work on one pack at a time.
 const only = process.env.ONLY_PACKS?.split(',');
+// native.js (native-only tools) is part of the app builds only (BLADE_NATIVE=1); the website never has it.
 export const packFiles = () => readdirSync(dir).filter((f) => /^[a-z0-9-]+\.js$/.test(f))
+  .filter((f) => f !== 'native.js' || process.env.BLADE_NATIVE === '1')
   .filter((f) => !only || f === 'encode-base.js' || only.includes(f.slice(0, -3))).sort();
 
 export async function loadTools() {

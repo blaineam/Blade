@@ -119,7 +119,9 @@ class BridgeTest {
         store.ownedSet += "pro_launch"
         assertEquals(BridgeReply.Text("ran"), call(d, req).second.getOrThrow())
         assertEquals(listOf("native-ping:example.com:443"), store.ran)
-        assertTrue(call(d, """{"id":8,"name":"native","arg":{"tool":"rm-rf","input":""}}""").second.isFailure, "unknown tool refused")
+        val refused = call(d, """{"id":8,"name":"native","arg":{"tool":"rm-rf","input":""}}""")
+        assertTrue(refused.second.isFailure, "unknown tool refused")
+        assertEquals(8, refused.first, "a refused call is answered with its own id, so the page's promise rejects instead of hanging")
         assertTrue(call(d, req, origin = "https://evil.example").second.isFailure, "untrusted page refused")
         assertTrue(call(d, req, main = false).second.isFailure, "subframe refused")
         assertTrue(call(d, """{"id":9,"name":"native","arg":{"tool":"native-ping","input":"${"x".repeat(20_001)}"}}""").second.isFailure, "oversized input refused")

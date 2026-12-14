@@ -267,8 +267,8 @@ object TestKeys {
     private val seed = ByteArray(32) { (it * 7 + 3).toByte() }
     private val enc = Base64.getUrlEncoder().withoutPadding()
 
-    fun key(id: String = "txn_uitest", features: String = "\"pro_launch\""): String {
-        val claims = enc.encodeToString("""{"v":1,"id":"$id","p":"blade","f":[$features],"iat":1800000000,"h":"t***@e***.com"}""".toByteArray())
+    fun key(id: String = "lic_uitest", features: String = "\"pro_launch\""): String {
+        val claims = enc.encodeToString("""{"v":1,"id":"$id","p":"blade-direct","f":[$features],"a":"acct_uitest","iat":1800000000,"exp":0,"h":"t***@e***.com"}""".toByteArray())
         val signer = Ed25519Signer().also { it.init(true, Ed25519PrivateKeyParameters(seed, 0)) }
         val message = "BLD1.$claims".toByteArray(Charsets.US_ASCII)
         signer.update(message, 0, message.size)

@@ -26,11 +26,11 @@ object Fixtures {
     }
 
     fun key(
-        id: String = "txn_test1", product: String = "blade", features: List<String> = listOf("pro_launch"),
-        iat: Long = 1_800_000_000, holder: String = "j***@e***.com", prefix: String = "BLD1", signer: Ed25519PrivateKeyParameters = priv,
+        id: String = "lic_test1", product: String = "blade-direct", features: List<String> = listOf("pro_launch"),
+        iat: Long = 1_800_000_000, exp: Long = 0, account: String = "acct_test1", holder: String = "j***@e***.com", prefix: String = "BLD1", signer: Ed25519PrivateKeyParameters = priv,
     ): String {
         val f = features.joinToString(",") { "\"$it\"" }
-        val claims = b64("""{"v":1,"id":"$id","p":"$product","f":[$f],"iat":$iat,"h":"$holder"}""")
+        val claims = b64("""{"v":1,"id":"$id","p":"$product","f":[$f],"a":"$account","iat":$iat,"exp":$exp,"h":"$holder"}""")
         return "$prefix.$claims.${sign("$prefix.$claims", signer)}"
     }
 

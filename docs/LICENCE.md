@@ -1,18 +1,21 @@
 # Blade licence keys (direct builds)
 
 The Android direct build (and later the Windows and other desktop direct builds) unlock Blade Pro with a signed
-licence key. Nothing is checked online and there are no accounts.
+licence key. The key is verified offline against pinned public keys. Issuing and refreshing keys is the licensing service's job (Stripe checkout, claim, `/v1/licence/refresh`); no refresh is wired into the app yet (see docs/NATIVE.md).
 
 ## Format
 
-`BLD1.<claims>.<signature>`
+The shared licensing service's format v1 (its `docs/LICENCE-FORMAT.md`): `BLD1.<claims>.<signature>`. The verifier in
+`android/core/.../licence/Licence.kt` is a copy of that service's Kotlin client and is checked against its shared vectors
+(`core/src/test/resources/vectors.json`); keep them in step.
 
-- `claims`: unpadded base64url of UTF-8 JSON `{"v":1,"id":"<order id>","p":"blade","f":["pro_launch"],"iat":<unix seconds>,"h":"<masked holder>"}`.
-  - `id` is the payment provider's transaction id, so a refund can name it.
-  - `p` must be `blade`. `f` lists product ids: `pro_launch`, later `pack_<name>`, or `all` (a gift or comp key: every
-    product, including ones added later). Unknown features are ignored.
-  - A one-time purchase has no expiry.
-  - `h` is a masked holder shown for support only (for example `j***@e***.com`); it carries no personal data beyond that.
+- `claims`: unpadded base64url JSON `{"v":1,"id":"lic_...","p":"blade-direct","f":["pro_launch"],"a":"<account id>","iat":<unix>,"exp":<unix, 0 = never>,"h":"<masked holder>"}`.
+  - `id` is the unit of revocation. `p` must be `blade-direct` (the client app id). `a` is an account id, never a device.
+  - `f` lists product ids the engine understands: `pro_launch`, later `pack_<name>`, or `all` (a gift or comp key: every product).
+    Unknown features are ignored.
+  - `exp`: the service mints short terms and clients refresh; `0` never expires. After `exp` there is a 7-day grace week
+    (still unlocked), then the licence is expired.
+  - `h` is a masked holder shown for support only.
 - `signature`: unpadded base64url Ed25519 signature over the ASCII text `BLD1.<claims>`.
 - The app embeds public keys only (unpadded base64url, comma separated, passed to the build). The private key is made
   offline by the owner and lives only in the licence worker's secrets. This repo holds no key.
@@ -20,7 +23,7 @@ licence key. Nothing is checked online and there are no accounts.
 
 ## Revocations
 
-Refunds are listed in a signed list `BLDR1.<{"iat":<unix>,"ids":["<order id>",…]}>.<signature>` (same signing). The app keeps
+Refunds are listed in a signed list `BLDR1.<{"iat":<unix>,"ids":["<licence id>",…]}>.<signature>` (same signing). The app keeps
 the newest list it has seen and never accepts an older one. A missing or unreachable list never locks anyone out:
 revocation only adds ids.
 

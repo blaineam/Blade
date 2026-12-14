@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Android direct: licence keys now use the shared licensing service's format (`BLD1`, app id `blade-direct`, account, expiry with a 7-day grace week, `BLDR1` revocations) with its shared test vectors, replacing the earlier private key shape. Nothing had shipped.
+
 - Native apps (not on the website): the engine can run inside a native shell that provides `BladeNative`.
   Tools in the Pro set (418 of 948: images, media, file conversion, files, audits, art, tables, design,
   marketing, data and password hashing) show a paywall with the optional-support note in all 9 languages,

@@ -7,10 +7,9 @@ import com.wemiller.blade.bridge.Entitlements
 import com.wemiller.blade.bridge.EntitlementProvider
 import com.wemiller.blade.bridge.ProductId
 import com.wemiller.blade.licence.LicenceStatus
-import com.wemiller.blade.licence.LicenceVerifier
 import com.wemiller.blade.licence.Reason
 import com.wemiller.blade.licence.RevocationStore
-import com.wemiller.blade.licence.parsePublicKeys
+import com.wemiller.blade.licence.LicenceFormat
 
 /** Keeps the person's licence key on the device (it is signed, so it is not a secret) and the newest revocation list. */
 class LicenceStore(context: Context) {
@@ -45,9 +44,11 @@ class DirectEntitlements(
     /** QA switches that exist only in debug builds (intent extras); all false in release. */
     data class DebugFlags(val proUnlocked: Boolean = false, val freshInstall: Boolean = false)
 
-    private val keys = parsePublicKeys(publicKeyCsv)
-    private val verifier = LicenceVerifier(keys)
-    private val revocations = RevocationStore(keys).also { r -> store.revocations?.let { r.accept(it) } }
+    private fun now() = System.currentTimeMillis() / 1000
+
+    private val keys = LicenceFormat.parsePublicKeys(publicKeyCsv)
+    private val verifier = LicenceFormat.verifier(keys)
+    private val revocations = RevocationStore(keys, LicenceFormat.PREFIX).also { r -> store.revocations?.let { r.accept(it) } }
     /** A key accepted during this run; fresh-install QA runs ignore a key stored by an earlier run. */
     @Volatile private var sessionKey: String? = null
 
@@ -55,15 +56,15 @@ class DirectEntitlements(
     /** A QA launch starts from a clean slate: a key accepted earlier in this process no longer counts. */
     fun forgetSessionKey() { sessionKey = null }
 
-    fun accept(key: String): String? = when (val s = verifier.verify(key, revocations.list.ids)) {
-        is LicenceStatus.Active -> { store.key = key.trim(); sessionKey = key.trim(); null }
+    fun accept(key: String): String? = when (val s = verifier.verify(key, now(), null, revocations.list.ids)) {
+        is LicenceStatus.Active, is LicenceStatus.Grace -> { store.key = key.trim(); sessionKey = key.trim(); null }
         is LicenceStatus.Invalid -> if (s.reason == Reason.REVOKED) strings.revoked else strings.invalid
     }
 
     override suspend fun owned(): Set<String> {
         if (debug.proUnlocked) return setOf(ProductId.PRO)
         val key = (if (debug.freshInstall) sessionKey else store.key) ?: return emptySet()
-        return Entitlements.productsFor(verifier.verify(key, revocations.list.ids))
+        return Entitlements.productsFor(verifier.verify(key, now(), null, revocations.list.ids))
     }
 
     override suspend fun purchase(product: String) {

@@ -32,7 +32,7 @@ export function paywallView(tool) {
       h('h1', t(tool.name)),
       h('p', t(tool.desc)),
       h('h2', t('This tool is part of Blade Pro')),
-      h('p', t('Blade Pro unlocks the heavy tools: images, audio and video, file conversion, PDFs and archives, spreadsheets, site audits, design graphics and password hashing. One purchase unlocks everything in Blade Pro today. Features added later may be sold separately.')),
+      h('p', t('Blade Pro unlocks the native performance tools: site and SEO audits, document, image, PDF, archive and media conversion, and the network tools only a native app can run. The same tools stay free on the website. One purchase unlocks everything in Blade Pro today. Features added later may be sold separately.')),
       h('p.fine', t('Purchases belong to this store account and do not carry over to other stores.')),
       h('p.fine.support', t('Blade Pro is completely optional. Blade is one of more than 24 apps maintained by one person in their spare time, who does not earn enough to live on. Your support funds new features and the fixes each new device and software update requires. If you find Blade useful, it is appreciated, and the free tools stay free either way.')),
       h('div.actions', isLocked(tool) ? [buy, restoreButton] : [], button(t('Browse free tools'), () => navigate(url()), 'small')),

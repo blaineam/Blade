@@ -6,7 +6,13 @@ They serve the bundled `dist/` and inject one object, `globalThis.BladeNative`, 
 
 ## What the page does with it
 
-**Direction (owner decision 2026-12-13, not yet applied to `pro.js`):** Blade Pro sells only native-only capabilities (network tools and heavy performance tools a browser cannot do). Every tool that runs in the browser stays free, in the apps too, so the frozen launch list below is superseded and the Pro set will be the new native tools. Pro is a subscription (monthly, and yearly with a free trial) with a per-app lifetime option, and is included in the Miller Suite and Ultimate subscriptions. Prices come only from the stores.
+**Pro rule (owner, 2026-12-13):** Blade Pro sells native performant utilities: SEO and site audits and scanners, heavy file
+conversion and archives, media transcoding, and every native-only tool (network, batch, hardware, on-device ML; ids start with
+`native-`). In the native apps 95 of today's 948 tools are Pro (audit 8, media 7, document/ebook/archive/image-format/3D/data conversion 56,
+PDF toolbox and archives 15, heavy image tools 5, SEO site checks 3 and security headers 1); the other 853 stay free. The same tools stay
+free on the website, which never has a bridge. Pro is a subscription (monthly, and yearly with a free trial) with a per-app lifetime
+option, included in the Miller Suite and Ultimate subscriptions; prices come only from the stores. The Pro set is frozen in
+`src/core/pro-launch.json` (regenerated on purpose on 2026-12-13, before anything shipped).
 
 `src/core/pro.js` decides which tools are Pro (a list of packs and ids, easy to change) and, only when
 `BladeNative` exists, asks it which products the person owns.
@@ -102,7 +108,7 @@ Several separate causes, each found with the watchdog's evidence (`wedge-N/`, `m
    Play services first-boot work is stopped (never the WebView provider) and the run waits for the emulator to go idle before testing.
 4. **`swiftshader_indirect` crashed the Android 13 emulator** (exit 139, a segfault about 50 s into the run, twice in a row after eight clean runs). `-gpu guest` (default now,
    `EMU_GPU` overrides) did not.
-5. The heaviest Pro tool page (Image Optimizer) stalls the software renderer past the ANR limit on its own, so unlocked-tool cases use a light Pro tool (Bcrypt Hash).
+5. The heaviest Pro tool page (Image Optimizer) stalls the software renderer past the ANR limit on its own, so unlocked-tool cases use a light Pro tool (robots.txt Tester).
 
 Test flakes fixed along the way: UiAutomator reads WebView's accessibility tree lazily (stale paywall text after unlocking, a status line never exposed), so page content
 is read and clicked with JavaScript and UiAutomator is used only for native widgets; `executeShellCommand` has no shell (no quotes, globs or redirects); scoped storage hides file

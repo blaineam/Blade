@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Native Pro split revised (owner rule of 2026-12-13): 95 tools are Pro in the native apps (SEO/site audits, heavy conversion, archives, PDF toolbox, media, and every `native-` tool); 853 stay free; the website is unchanged. The paywall copy and its eight translations describe the new set.
+
 - Android direct: INTERNET permission (native tools use the network) and background licence refresh against the licensing service (refresh within 7 days of expiry, signed revocation list, every 6 hours at most; failures never change access). Docs list exactly what the app contacts; Blade collects no analytics or personal data.
 
 - Docs: Blade Pro direction recorded (native-only tools are Pro; everything the browser runs stays free). Code unchanged until the native tools exist.

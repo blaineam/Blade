@@ -131,7 +131,7 @@ class BladeAppTest {
         return false
     }
 
-    // Unlocked cases use a light Pro tool (Bcrypt Hash): the Image Optimizer's own page is heavy enough that the emulator's software renderer
+    // Unlocked cases use a light Pro tool (robots.txt Tester): the Image Optimizer's own page is heavy enough that the emulator's software renderer
     // stalls the main thread past the ANR limit, which says nothing about Blade. The paywall page (any Pro tool, locked) is light.
     @Test fun oldWebViewFailsClosed() {
         assumeFalse(webViewReady)
@@ -164,8 +164,8 @@ class BladeAppTest {
 
     @Test fun proToolOpensWhenUnlocked() {
         assumeTrue(webViewReady)
-        launch("/bcrypt-hash/", pro = true)
-        assertTrue(waitText("Bcrypt Hash", 15_000))
+        launch("/robots-txt-tester/", pro = true)
+        assertTrue(waitText("robots.txt Tester", 15_000))
         assertTrue("paywall must not show", waitGone(paywall, 8_000))
     }
 
@@ -238,7 +238,7 @@ class BladeAppTest {
 
     @Test fun pastingAValidKeyUnlocksPro() {
         assumeTrue(webViewReady)
-        launch("/bcrypt-hash/")
+        launch("/robots-txt-tester/")
         restoreWith(TestKeys.key())
         assertTrue("still locked after a valid key", waitGone(paywall, 30_000))
     }
@@ -256,8 +256,8 @@ class BladeAppTest {
         launch(data = Uri.parse("blade://license?key=${TestKeys.key()}"), fresh = false)
         assertTrue("the app never showed after the link", waitText("Search tools", 30_000))
         // The key is stored: a later launch (not a fresh install) opens the Pro tool with no paywall.
-        launch("/bcrypt-hash/", fresh = false)
-        assertTrue(waitText("Bcrypt Hash", 15_000))
+        launch("/robots-txt-tester/", fresh = false)
+        assertTrue(waitText("robots.txt Tester", 15_000))
         assertTrue("paywall must not show", waitGone(paywall, 8_000))
     }
 }

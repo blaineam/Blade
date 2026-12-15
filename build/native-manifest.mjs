@@ -6,7 +6,7 @@ import { join } from 'node:path';
 process.env.BLADE_NATIVE = '1';
 const { loadTools } = await import('./load.mjs');
 const { productFor } = await import('../src/core/pro.js');
-const tools = (await loadTools()).filter((t) => typeof t.run === 'function' && (t.in === 'text' || t.in === 'none') && !(t.opts || []).some((o) => o.type === 'file'));
+const tools = (await loadTools()).filter((t) => typeof t.run === 'function' && (t.in === 'text' || t.in === 'none') && !t.folder && (!t.platforms || t.platforms.includes('apple')) && !(t.opts || []).some((o) => o.type === 'file'));
 const clean = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
 const manifest = tools.map((t) => ({
   id: t.id, name: clean(t.name), desc: clean(t.desc), tags: (t.tags || []).slice(0, 8).map(clean), category: t.cat,

@@ -2,7 +2,7 @@ import Foundation
 
 /// Entry point for the page's native-only tools: an id, the input text and the options in, text out.
 public struct NativeTools: Sendable {
-    public static let ids: Set<String> = ["native-dns-lookup", "native-http-request", "native-tls-inspector", "native-port-check", "native-ping", "native-wake-on-lan", "native-whois", "native-mail-test", "native-lan-scan", "native-mdns", "native-duplicates", "native-bulk-rename"]
+    public static let ids: Set<String> = ["native-dns-lookup", "native-http-request", "native-tls-inspector", "native-port-check", "native-ping", "native-wake-on-lan", "native-whois", "native-mail-test", "native-lan-scan", "native-mdns", "native-duplicates", "native-bulk-rename", "native-ocr"]
     private let network: NetworkTools
     private let discovery: DiscoveryTools
     private let mdns: MdnsTools
@@ -26,6 +26,7 @@ public struct NativeTools: Sendable {
         case "native-mdns": return try await mdns.run(type: input, seconds: i("seconds", 3))
         case "native-duplicates": return try await folders.duplicates(minKB: i("min", 1))
         case "native-bulk-rename": return try await folders.rename(.init(find: s("find"), replace: s("replace"), prefix: s("prefix"), suffix: s("suffix"), caseMode: s("case", "none"), number: (o["number"] as? Bool) ?? false, apply: (o["apply"] as? Bool) ?? false))
+        case "native-ocr": return try await folders.ocr(languages: s("languages"))
         default: throw ToolRefusal("Unknown tool.")
         }
     }

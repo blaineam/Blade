@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Native tool: Read Text from Images (OCR), Apple apps. Vision text recognition on the device over a picked folder of images (up to 500), per-file output, automatic language or a list of codes; tests render real text into PNGs and read it back. Tools can now carry `platforms` so a shell lists only what it can do (Android leaves OCR out until it has a recogniser); a parity test per shell checks its id list against the site pack; folder tools are excluded from Siri and Shortcuts.
+
 - Native tool: Bulk Rename Files. Pick a folder; find and replace, prefix, suffix, per-folder numbering, letter case; extensions kept. Preview first, nothing changes until Apply; clashes and bad names skipped and listed; the old -> new list is printed for undo. Apple and Android, nine-language strings, unit tests on both (planning, collisions, per-folder numbering, preview vs apply on real folders, case-only rename on disk).
 
 - Native tool: Duplicate File Finder. Pick a folder with the system picker; size, then first 64 KB, then full SHA-256; reports sets, copies and reclaimable space; read-only; capped at 250,000 files and five minutes. Apple (`FolderTools`, `FolderPicker` for macOS and iOS) and Android (`Folders`, Storage Access Framework source). Unit tests on both over real temporary folders (identical files, look-alikes with the same first 64 KB, hidden files, minimum size, partial answer, cancelled picker). The system pickers themselves are not automated.

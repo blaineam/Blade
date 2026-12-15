@@ -117,3 +117,50 @@ struct FoldersTests {
         await #expect(throws: ToolRefusal.self) { try await tools(root).rename(.init()) }
     }
 }
+
+import CoreGraphics
+import CoreText
+import ImageIO
+import UniformTypeIdentifiers
+
+@Suite("Text recognition")
+struct OcrTests {
+    private func png(_ text: String, to url: URL) throws {
+        let w = 900, h = 220
+        let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        ctx.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 1)); ctx.fill(CGRect(x: 0, y: 0, width: w, height: h))
+        let font = CTFontCreateWithName("Helvetica-Bold" as CFString, 90, nil)
+        let attrs: [NSAttributedString.Key: Any] = [NSAttributedString.Key(kCTFontAttributeName as String): font, NSAttributedString.Key(kCTForegroundColorAttributeName as String): CGColor(red: 0, green: 0, blue: 0, alpha: 1)]
+        let line = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: attrs))
+        ctx.textPosition = CGPoint(x: 30, y: 70); CTLineDraw(line, ctx)
+        let dest = CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil)!
+        CGImageDestinationAddImage(dest, ctx.makeImage()!, nil); #expect(CGImageDestinationFinalize(dest))
+    }
+
+    @Test func readsTextFromImagesAndReportsTheRest() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("blade-ocr-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: root.appendingPathComponent("sub"), withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        try png("BLADE READS THIS", to: root.appendingPathComponent("a.png"))
+        try png("SECOND PAGE", to: root.appendingPathComponent("sub/b.png"))
+        try Data("not an image".utf8).write(to: root.appendingPathComponent("c.png"))
+        try Data("notes".utf8).write(to: root.appendingPathComponent("notes.txt"))
+        let tools = FolderTools(rate: RateLimiter(minGap: 0)) { root }
+        let out = try await tools.ocr(languages: "en-US")
+        #expect(out.contains("Read 3 images"))
+        #expect(out.contains("== a.png =="))
+        #expect(out.uppercased().contains("BLADE READS THIS"))
+        #expect(out.contains("== sub/b.png =="))
+        #expect(out.uppercased().contains("SECOND PAGE"))
+        #expect(out.contains("(could not be read)"))
+        #expect(!out.contains("notes.txt"))
+    }
+
+    @Test func emptyFolderAndCancelAreRefused() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("blade-ocr-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        await #expect(throws: ToolRefusal.self) { try await FolderTools(rate: RateLimiter(minGap: 0)) { root }.ocr(languages: "") }
+        await #expect(throws: ToolRefusal.self) { try await FolderTools(rate: RateLimiter(minGap: 0)).ocr(languages: "") }
+    }
+}

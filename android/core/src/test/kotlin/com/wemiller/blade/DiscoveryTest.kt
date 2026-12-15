@@ -212,6 +212,15 @@ class MdnsTest {
     }
 }
 
+class SitePackParityTest {
+    @Test fun androidIdsMatchTheSitePackMinusAppleOnlyTools() {
+        val js = java.io.File("../../src/tools/native.js").readText()
+        val found = js.split("{\n    ...base").drop(1).filter { !it.contains("platforms: ['apple']") }
+            .mapNotNull { Regex("id: '(native-[a-z0-9-]+)'").find(it)?.groupValues?.get(1) }.toSet()
+        assertEquals(found, NativeTools.IDS)
+    }
+}
+
 class FoldersTest {
     private fun folder(files: Map<String, ByteArray>): java.io.File {
         val root = java.nio.file.Files.createTempDirectory("blade-dup").toFile()

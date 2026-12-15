@@ -7,7 +7,7 @@ public struct FolderTools: Sendable {
     public typealias Pick = @Sendable () async throws -> URL
 
     public let rate: RateLimiter
-    private let pick: Pick
+    let pick: Pick
     /// Caps so a huge or hostile folder tree cannot run away: files looked at and wall time.
     let maxFiles: Int
     let maxSeconds: Double

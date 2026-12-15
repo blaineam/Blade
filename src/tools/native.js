@@ -100,14 +100,14 @@ export default [
     run: (input, o) => call('native-mdns', input, o),
   },
   {
-    ...base, cat: 'files', in: 'none', id: 'native-duplicates', name: msg('Duplicate File Finder'),
+    ...base, cat: 'files', in: 'none', folder: true, id: 'native-duplicates', name: msg('Duplicate File Finder'),
     desc: msg('Pick a folder and find files that are exactly the same, with the space you would free. Reads only: nothing is changed or deleted.'),
     tags: ['duplicates', 'duplicate files', 'disk space', 'cleanup', 'folder', 'hash'],
     opts: [{ id: 'min', type: 'int', label: msg('Smallest file (KB)'), help: msg('Files smaller than this are ignored. 1 skips empty and tiny files.'), default: 1, min: 0, max: 1048576 }],
     run: (input, o) => call('native-duplicates', input, o),
   },
   {
-    ...base, cat: 'files', in: 'none', id: 'native-bulk-rename', name: msg('Bulk Rename Files'),
+    ...base, cat: 'files', in: 'none', folder: true, id: 'native-bulk-rename', name: msg('Bulk Rename Files'),
     desc: msg('Pick a folder and rename its files by find and replace, prefix, suffix, numbering or case. It shows a preview first; nothing changes until you turn on Apply.'),
     tags: ['rename', 'batch rename', 'files', 'folder', 'numbering', 'prefix', 'suffix'],
     opts: [
@@ -120,5 +120,12 @@ export default [
       { id: 'apply', type: 'bool', label: msg('Apply: really rename the files'), default: false },
     ],
     run: (input, o) => call('native-bulk-rename', input, o),
+  },
+  {
+    ...base, cat: 'files', in: 'none', folder: true, platforms: ['apple'], id: 'native-ocr', name: msg('Read Text from Images (OCR)'),
+    desc: msg('Pick a folder and read the text in every image in it, on this device. Nothing is uploaded. Shows the text for each picture.'),
+    tags: ['ocr', 'text recognition', 'scan', 'screenshot text', 'images to text', 'photos'],
+    opts: [{ id: 'languages', type: 'text', label: msg('Languages'), help: msg('Leave empty to detect the language. Or list codes like en-US, de-DE, fr-FR.'), default: '' }],
+    run: (input, o) => call('native-ocr', input, o),
   },
 ];

@@ -52,5 +52,9 @@
  "Add at the end": "Ajouter à la fin",
  "Number the files (001-, 002-, ...)": "Numéroter les fichiers (001-, 002-, ...)",
  "Letter case": "Casse",
- "Apply: really rename the files": "Appliquer : renommer vraiment les fichiers"
+ "Apply: really rename the files": "Appliquer : renommer vraiment les fichiers",
+ "Read Text from Images (OCR)": "Lire le texte des images (OCR)",
+ "Pick a folder and read the text in every image in it, on this device. Nothing is uploaded. Shows the text for each picture.": "Choisissez un dossier et lisez le texte de chaque image, sur cet appareil. Rien n’est envoyé. Affiche le texte de chaque image.",
+ "Languages": "Langues",
+ "Leave empty to detect the language. Or list codes like en-US, de-DE, fr-FR.": "Laissez vide pour détecter la langue. Ou indiquez des codes comme en-US, de-DE, fr-FR."
 }

@@ -11,7 +11,7 @@ const ready = new Promise((resolve) => { markReady = resolve; });
 export async function runHeadless(id, input, opts) {
   const tool = getTool(String(id));
   if (!tool) throw new ToolError(msg('This tool does not exist.'));
-  if (tool.in !== 'text' && tool.in !== 'none') throw new ToolError(msg('This tool needs a file, so it cannot run from Siri or Shortcuts.'));
+  if ((tool.in !== 'text' && tool.in !== 'none') || tool.folder) throw new ToolError(msg('This tool needs a file, so it cannot run from Siri or Shortcuts.'));
   const out = await runTool(tool, String(input ?? ''), opts && typeof opts === 'object' ? opts : {});
   if (typeof out === 'string') return out;
   if (isFile(out) && /^text\/|json|xml/.test(out.type || '')) return toText(out);

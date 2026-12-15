@@ -187,7 +187,8 @@ private final class FakeStore: EntitlementProvider, @unchecked Sendable {
         // The page's tool ids live in src/tools/native.js; the two lists must not drift.
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("src/tools/native.js")
         let js = try String(contentsOf: url, encoding: .utf8)
-        let found = Set(js.components(separatedBy: "id: '").dropFirst().compactMap { $0.components(separatedBy: "'").first }.filter { $0.hasPrefix("native-") })
+        // Tools marked platforms: ['android'] only are not Apple's; everything else must be in the shell's list.
+        let found = Set(js.components(separatedBy: "{\n    ...base").dropFirst().filter { !$0.contains("platforms: ['android']") }.compactMap { $0.components(separatedBy: "id: '").dropFirst().first?.components(separatedBy: "'").first }.filter { $0.hasPrefix("native-") })
         #expect(found == NativeTools.ids)
     }
 }

@@ -52,5 +52,9 @@
  "Add at the end": "뒤에 추가",
  "Number the files (001-, 002-, ...)": "파일에 번호 매기기(001-, 002-, ...)",
  "Letter case": "대소문자",
- "Apply: really rename the files": "적용: 실제로 파일 이름 바꾸기"
+ "Apply: really rename the files": "적용: 실제로 파일 이름 바꾸기",
+ "Read Text from Images (OCR)": "이미지에서 글자 읽기(OCR)",
+ "Pick a folder and read the text in every image in it, on this device. Nothing is uploaded. Shows the text for each picture.": "폴더를 고르면 안에 있는 모든 이미지의 글자를 이 기기에서 읽습니다. 아무것도 업로드하지 않습니다. 사진마다 글자를 보여 줍니다.",
+ "Languages": "언어",
+ "Leave empty to detect the language. Or list codes like en-US, de-DE, fr-FR.": "비워 두면 언어를 자동으로 감지합니다. en-US, de-DE, fr-FR처럼 코드를 나열할 수도 있습니다."
 }

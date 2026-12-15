@@ -52,5 +52,9 @@
  "Add at the end": "末尾に追加",
  "Number the files (001-, 002-, ...)": "ファイルに連番を付ける（001-、002-、…）",
  "Letter case": "大文字・小文字",
- "Apply: really rename the files": "適用：実際にファイル名を変更する"
+ "Apply: really rename the files": "適用：実際にファイル名を変更する",
+ "Read Text from Images (OCR)": "画像の文字を読み取る（OCR）",
+ "Pick a folder and read the text in every image in it, on this device. Nothing is uploaded. Shows the text for each picture.": "フォルダを選び、中のすべての画像の文字をこのデバイス上で読み取ります。何もアップロードしません。画像ごとに文字を表示します。",
+ "Languages": "言語",
+ "Leave empty to detect the language. Or list codes like en-US, de-DE, fr-FR.": "空のままなら言語を自動で判定します。en-US、de-DE、fr-FR のようにコードを並べることもできます。"
 }

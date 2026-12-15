@@ -52,5 +52,9 @@
  "Add at the end": "在结尾添加",
  "Number the files (001-, 002-, ...)": "给文件编号（001-、002-……）",
  "Letter case": "字母大小写",
- "Apply: really rename the files": "应用：真正重命名文件"
+ "Apply: really rename the files": "应用：真正重命名文件",
+ "Read Text from Images (OCR)": "识别图片中的文字（OCR）",
+ "Pick a folder and read the text in every image in it, on this device. Nothing is uploaded. Shows the text for each picture.": "选择一个文件夹，在本设备上识别其中每张图片里的文字。不会上传任何内容。逐张显示识别出的文字。",
+ "Languages": "语言",
+ "Leave empty to detect the language. Or list codes like en-US, de-DE, fr-FR.": "留空则自动检测语言。也可以列出 en-US、de-DE、fr-FR 这样的代码。"
 }

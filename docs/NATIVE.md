@@ -86,6 +86,10 @@ copies and the space that keeping one of each would free. It only reads: nothing
 **Bulk Rename Files** works on the files of the picked folder tree (hidden files skipped): find and replace, prefix, suffix, per-folder numbering (001-, 002-, ...) and letter case,
 extensions kept. It always shows the preview first and changes nothing until Apply is on; names that would clash with an existing file or each other, or are not allowed (slash,
 colon, over 255 bytes), are skipped and listed. Apply prints the old -> new list so it can be undone by hand. Cap 5,000 files.
+**Read Text from Images (OCR)** (Apple apps only for now) reads the text of every image in the picked folder with the Vision framework, on the device: nothing is uploaded.
+It handles PNG, JPEG, HEIC, TIFF, BMP, GIF and WebP, up to 500 images, and prints the text under each file name. Android does not list it: a tool can carry
+`platforms: ['apple']` and the page then leaves it out of any other shell (the site test checks each shell's id list against the pack). Folder tools are also left out of Siri
+and Shortcuts, which have no way to show a picker.
 Native tools never run by themselves in the page: only the Run button starts one (typing or opening the tool does not fire a lookup or a picker).
 Not possible in an app: **traceroute** (needs raw ICMP or TTL replies, which neither Android nor iOS gives apps).
 

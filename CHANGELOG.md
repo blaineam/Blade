@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Native tool: Batch Convert Video and Audio. Apple: AVFoundation hardware presets (H.264 1080p/720p, HEVC 1080p/4K, audio-only M4A). Android: Media3 Transformer on MediaCodec (new dependency, Apache 2.0, no Play services), SAF folder writes. Output goes to a "Blade converted" folder, originals untouched, already-converted files skipped, never re-reads its own output. Tests: real clips encoded in BladeKit tests (two files in sub-folders, repeat run, audio preset, refusals); Kotlin tests with a fake converter; on-device instrumented tests run the real codecs on the emulators (convert, never scale up, duration, duplicates and rename through `NativeTools.run`).
+
 - Native tool: Read Text from Images (OCR), Apple apps. Vision text recognition on the device over a picked folder of images (up to 500), per-file output, automatic language or a list of codes; tests render real text into PNGs and read it back. Tools can now carry `platforms` so a shell lists only what it can do (Android leaves OCR out until it has a recogniser); a parity test per shell checks its id list against the site pack; folder tools are excluded from Siri and Shortcuts.
 
 - Native tool: Bulk Rename Files. Pick a folder; find and replace, prefix, suffix, per-folder numbering, letter case; extensions kept. Preview first, nothing changes until Apply; clashes and bad names skipped and listed; the old -> new list is printed for undo. Apple and Android, nine-language strings, unit tests on both (planning, collisions, per-folder numbering, preview vs apply on real folders, case-only rename on disk).

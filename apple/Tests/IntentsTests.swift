@@ -29,7 +29,9 @@ final class IntentsTests: XCTestCase {
 
     func testEveryNativeToolInTheCatalogIsKnownToTheShell() {
         let natives = ToolCatalog.all.filter { $0.id.hasPrefix("native-") }.map(\.id)
-        XCTAssertEqual(Set(natives), NativeTools.ids)
+        // Folder tools need a picker, so they are not offered to Siri and Shortcuts; every other native tool is.
+        let folderTools: Set<String> = ["native-duplicates", "native-bulk-rename", "native-ocr", "native-transcode"]
+        XCTAssertEqual(Set(natives), NativeTools.ids.subtracting(folderTools))
     }
 
     func testOptionsAreParsedAndChecked() throws {

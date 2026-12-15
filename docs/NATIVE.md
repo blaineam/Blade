@@ -90,6 +90,11 @@ colon, over 255 bytes), are skipped and listed. Apply prints the old -> new list
 It handles PNG, JPEG, HEIC, TIFF, BMP, GIF and WebP, up to 500 images, and prints the text under each file name. Android does not list it: a tool can carry
 `platforms: ['apple']` and the page then leaves it out of any other shell (the site test checks each shell's id list against the pack). Folder tools are also left out of Siri
 and Shortcuts, which have no way to show a picker.
+**Batch Convert Video and Audio** converts every video (or, for Audio only, every audio and video file) in the picked folder tree with the device's hardware encoders: AVFoundation
+export presets on Apple (H.264 1080p/720p, HEVC 1080p/4K, M4A), MediaCodec through Media3 Transformer on Android (same presets; sources smaller than the target are never scaled up).
+Results go into a "Blade converted" folder inside the picked one, mirroring the sub-folders; originals are never touched, files already converted are skipped unless "Replace files
+converted before" is on, and the tool's own output folder is never read as input. Caps: 200 files, three hours; one file at a time. Android copies the result through the app cache before
+writing it into the folder, so it needs free space for one converted file. Media3 is Apache 2.0, has no Play services dependency and contacts nothing.
 Native tools never run by themselves in the page: only the Run button starts one (typing or opening the tool does not fire a lookup or a picker).
 Not possible in an app: **traceroute** (needs raw ICMP or TTL replies, which neither Android nor iOS gives apps).
 

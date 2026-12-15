@@ -75,6 +75,10 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.1")
     implementation("androidx.webkit:webkit:1.18.0")
+    // Hardware-accelerated media conversion (MediaCodec) for Batch Convert. Apache 2.0, no Play services, nothing leaves the device.
+    implementation("androidx.media3:media3-transformer:1.11.1")
+    implementation("androidx.media3:media3-effect:1.11.1")
+    implementation("androidx.media3:media3-common:1.11.1")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.material3:material3")
     androidTestImplementation("androidx.test.ext:junit:1.3.0")

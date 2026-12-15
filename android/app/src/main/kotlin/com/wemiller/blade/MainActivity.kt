@@ -118,6 +118,7 @@ class MainActivity : ComponentActivity() {
             proUnlocked = intent.getBooleanExtra("pro_unlocked", false), freshInstall = intent.getBooleanExtra("fresh_install", false),
         ) else DirectEntitlements.DebugFlags()
         com.wemiller.blade.nativetools.Mdns.browser = NsdBrowser(applicationContext)
+        com.wemiller.blade.nativetools.Folders.converter = Media3Converter(applicationContext)
         com.wemiller.blade.nativetools.Folders.picker = com.wemiller.blade.nativetools.FolderPicker { pickFolder() }
         entitlements = DirectEntitlements(
             store = store, publicKeyCsv = keys, buyUrl = BuildConfig.BUY_URL,

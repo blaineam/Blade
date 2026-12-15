@@ -14,6 +14,16 @@ interface FolderSource {
     fun open(file: FolderFile): InputStream
     /** Gives a file a new name inside its own folder. Returns false if it could not. Sources that cannot rename leave this as is. */
     fun rename(file: FolderFile, newName: String): Boolean = false
+    /** Whether a file exists at this path (folders separated by "/"). */
+    fun exists(path: String): Boolean = false
+    /** Writes `from` to `path` inside the folder, creating folders as needed. Returns false if it could not. */
+    fun write(path: String, from: File): Boolean = false
+}
+
+/** Converts one media file with the device's hardware encoders. The app supplies one built on Media3; tests supply a fake. */
+fun interface MediaConverter {
+    /** Blocks until `output` is written. Throws on failure. `preset` is one of `Folders.PRESETS`. */
+    fun convert(source: FolderSource, file: FolderFile, output: File, preset: String)
 }
 
 /** Shows the system folder picker. Returns null when the person cancels. */
@@ -27,6 +37,12 @@ class DirSource(private val root: File) : FolderSource {
         .filter { it.isFile && !it.name.startsWith(".") && !java.nio.file.Files.isSymbolicLink(it.toPath()) }
         .map { FolderFile(it.relativeTo(root).path.replace(File.separatorChar, '/'), it.length(), it) }
     override fun open(file: FolderFile): InputStream = (file.handle as File).inputStream()
+    override fun exists(path: String): Boolean = File(root, path).exists()
+    override fun write(path: String, from: File): Boolean {
+        val to = File(root, path)
+        if (to.canonicalPath != root.canonicalPath && !to.canonicalPath.startsWith(root.canonicalPath + File.separator)) return false
+        return try { to.parentFile.mkdirs(); from.copyTo(to, overwrite = true); true } catch (_: java.io.IOException) { false }
+    }
     override fun rename(file: FolderFile, newName: String): Boolean {
         val from = file.handle as File; val to = File(from.parentFile, newName)
         if (from.name.equals(newName, ignoreCase = true) && from.name != newName) {   // a case-only change goes through a temporary name
@@ -152,6 +168,56 @@ object Folders {
         if (failed.isNotEmpty()) { out += ""; out += "Could not rename ${failed.size}:"; failed.take(100).forEach { out += "${it.first}: ${it.second}" } }
         if (rules.apply && done > 0) { out += ""; out += "To undo, rename each file in the list above from its new name back to its old name." }
         return out.joinToString("\n")
+    }
+
+    // Batch convert
+
+    class Preset(val id: String, val ext: String, val audioOnly: Boolean)
+    val PRESETS = listOf(Preset("h264-1080", "mp4", false), Preset("h264-720", "mp4", false), Preset("hevc-1080", "mp4", false), Preset("hevc-4k", "mp4", false), Preset("audio-m4a", "m4a", true))
+    internal const val OUTPUT_FOLDER = "Blade converted"
+    internal const val MAX_MEDIA = 200
+    private val VIDEO_EXT = setOf("mp4", "mov", "m4v", "mkv", "webm", "3gp")
+    private val AUDIO_EXT = setOf("m4a", "mp3", "wav", "aac", "ogg", "opus", "flac", "amr")
+    /** Set by the app (Media3). Without one the tool says it is not available. */
+    @Volatile var converter: MediaConverter? = null
+
+    fun transcode(presetId: String, overwrite: Boolean): String = rate.run("folder") {
+        val preset = PRESETS.firstOrNull { it.id == presetId } ?: throw ToolRefusal("Choose one of the conversion presets.")
+        val conv = converter ?: throw ToolRefusal("Converting media is not available on this device.")
+        val p = picker ?: throw ToolRefusal("Choosing a folder is not available on this device.")
+        val source = p.pick() ?: throw ToolRefusal("No folder was chosen.")
+        transcodeFiles(source, preset, overwrite, conv, 3 * 3600 * 1000L)
+    }
+
+    internal fun transcodeFiles(source: FolderSource, preset: Preset, overwrite: Boolean, conv: MediaConverter, maxMillis: Long, now: () -> Long = System::currentTimeMillis): String {
+        val start = now()
+        val accepted = if (preset.audioOnly) VIDEO_EXT + AUDIO_EXT else VIDEO_EXT
+        val files = source.files().filter { it.path.substringAfterLast('.', "").lowercase() in accepted && !it.path.startsWith("$OUTPUT_FOLDER/") }.take(MAX_MEDIA + 1).toList().sortedBy { it.path }
+        if (files.size > MAX_MEDIA) throw ToolRefusal("That folder has more than $MAX_MEDIA media files. Choose a smaller folder.")
+        if (files.isEmpty()) throw ToolRefusal(if (preset.audioOnly) "No audio or video files were found in that folder." else "No video files were found in that folder.")
+        val lines = mutableListOf<String>(); var converted = 0; var skipped = 0; var failed = 0; var before = 0L; var after = 0L; var stopped = false
+        val temp = java.nio.file.Files.createTempFile("blade-convert", ".${preset.ext}").toFile()
+        try {
+            for (f in files) {
+                if (now() - start > maxMillis) { stopped = true; break }
+                val target = "$OUTPUT_FOLDER/" + f.path.substringBeforeLast('.', f.path) + "." + preset.ext
+                if (source.exists(target) && !overwrite) { skipped++; lines += "${f.path}: already converted, skipped"; continue }
+                val t0 = now()
+                try {
+                    temp.delete()
+                    conv.convert(source, f, temp, preset.id)
+                    if (!temp.exists() || temp.length() == 0L) throw java.io.IOException("the converter made no file")
+                    if (!source.write(target, temp)) throw java.io.IOException("the result could not be saved in the folder")
+                    before += f.size; after += temp.length(); converted++
+                    lines += "${f.path}: ${bytes(f.size)} -> ${bytes(temp.length())} in ${(now() - t0 + 500) / 1000} s"
+                } catch (e: Exception) { failed++; lines += "${f.path}: failed (${e.message ?: e.javaClass.simpleName})" }
+            }
+        } finally { temp.delete() }
+        var head = "Converted $converted of ${files.size} files with the hardware encoder into \"$OUTPUT_FOLDER\" inside ${source.name}: ${bytes(before)} -> ${bytes(after)}."
+        if (skipped > 0) head += " Skipped $skipped."
+        if (failed > 0) head += " Failed $failed."
+        if (stopped) head += " It ran out of time, so the rest were left for the next run."
+        return head + "\nYour original files were not changed.\n\n" + lines.joinToString("\n")
     }
 
     /** SHA-256 of a file or of its first `limit` bytes. Null if it cannot be read. */

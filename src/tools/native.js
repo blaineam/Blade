@@ -129,7 +129,7 @@ export default [
     run: (input, o) => call('native-ocr', input, o),
   },
   {
-    ...base, cat: 'media', in: 'none', folder: true, platforms: ['apple'], id: 'native-transcode', name: msg('Batch Convert Video and Audio'),
+    ...base, cat: 'media', in: 'none', folder: true, id: 'native-transcode', name: msg('Batch Convert Video and Audio'),
     desc: msg('Pick a folder and convert every video in it with your device’s hardware encoder. Results go in a new folder; your originals are never touched.'),
     tags: ['transcode', 'batch convert', 'video compress', 'hevc', 'h264', 'mp4', 'extract audio', 'folder', 'hardware'],
     opts: [

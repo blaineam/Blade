@@ -37,4 +37,34 @@ class SafFolder(private val context: Context, private val tree: Uri, override va
     override fun rename(file: FolderFile, newName: String): Boolean = try {
         DocumentsContract.renameDocument(context.contentResolver, file.handle as Uri, newName) != null
     } catch (_: Exception) { false }
+
+    override fun exists(path: String): Boolean = walk(path.split('/')) != null
+
+    override fun write(path: String, from: java.io.File): Boolean = try {
+        val parts = path.split('/')
+        var parent = DocumentsContract.getTreeDocumentId(tree)
+        for (dir in parts.dropLast(1)) parent = childId(parent, dir) ?: createId(parent, DocumentsContract.Document.MIME_TYPE_DIR, dir) ?: return false
+        childId(parent, parts.last())?.let { DocumentsContract.deleteDocument(context.contentResolver, DocumentsContract.buildDocumentUriUsingTree(tree, it)) }
+        val mime = if (parts.last().endsWith(".m4a")) "audio/mp4" else "video/mp4"
+        val id = createId(parent, mime, parts.last()) ?: return false
+        context.contentResolver.openOutputStream(DocumentsContract.buildDocumentUriUsingTree(tree, id), "w")?.use { out -> from.inputStream().use { it.copyTo(out) } } != null
+    } catch (_: Exception) { false }
+
+    private fun walk(parts: List<String>): String? {
+        var id = DocumentsContract.getTreeDocumentId(tree)
+        for (p in parts) id = childId(id, p) ?: return null
+        return id
+    }
+
+    private fun childId(parent: String, name: String): String? {
+        val uri = DocumentsContract.buildChildDocumentsUriUsingTree(tree, parent)
+        context.contentResolver.query(uri, arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME), null, null, null)?.use { c ->
+            while (c.moveToNext()) if (c.getString(1) == name) return c.getString(0)
+        }
+        return null
+    }
+
+    private fun createId(parent: String, mime: String, name: String): String? =
+        DocumentsContract.createDocument(context.contentResolver, DocumentsContract.buildDocumentUriUsingTree(tree, parent), mime, name)
+            ?.let { DocumentsContract.getDocumentId(it) }
 }

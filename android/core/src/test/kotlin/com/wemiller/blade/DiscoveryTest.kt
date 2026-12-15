@@ -4,6 +4,7 @@ import com.sun.net.httpserver.HttpServer
 import com.wemiller.blade.nativetools.DirSource
 import com.wemiller.blade.nativetools.Discovery
 import com.wemiller.blade.nativetools.FolderPicker
+import com.wemiller.blade.nativetools.MediaConverter
 import com.wemiller.blade.nativetools.Folders
 import com.wemiller.blade.nativetools.FoundService
 import com.wemiller.blade.nativetools.Mdns
@@ -304,5 +305,50 @@ class FoldersTest {
     @Test fun noChangesChosenIsRefused() {
         Folders.rate = RateLimiter(minGapMillis = 0)
         try { Folders.picker = FolderPicker { null }; assertFailsWith<ToolRefusal> { Folders.rename(Folders.RenameRules()) } } finally { Folders.picker = null; Folders.rate = RateLimiter() }
+    }
+
+    @Test fun batchConvertWritesIntoAFolderAndLeavesOriginals() {
+        val root = folder(mapOf("a.mp4" to ByteArray(5000) { 1 }, "trip/b.mov" to ByteArray(3000) { 2 }, "song.mp3" to ByteArray(100), "notes.txt" to ByteArray(10)))
+        val calls = mutableListOf<String>()
+        val conv = MediaConverter { src, f, out, preset -> calls += "${f.path}:$preset"; out.writeBytes(src.open(f).use { it.readBytes() }.copyOf(1000)) }
+        val preset = Folders.PRESETS.first { it.id == "h264-720" }
+        try {
+            val out = Folders.transcodeFiles(DirSource(root), preset, false, conv, 60_000)
+            assertTrue(out.contains("Converted 2 of 2 files") && out.contains("Your original files were not changed."), out)
+            assertEquals(listOf("a.mp4:h264-720", "trip/b.mov:h264-720"), calls)
+            assertTrue(java.io.File(root, "Blade converted/a.mp4").exists() && java.io.File(root, "Blade converted/trip/b.mp4").exists())
+            assertEquals(5000, java.io.File(root, "a.mp4").length())
+            // A second run skips what is done and never reads its own output folder.
+            val again = Folders.transcodeFiles(DirSource(root), preset, false, conv, 60_000)
+            assertTrue(again.contains("Converted 0 of 2 files") && again.contains("already converted"), again)
+            assertEquals(2, calls.size)
+        } finally { root.deleteRecursively() }
+    }
+
+    @Test fun batchConvertReportsFailuresAndAudioTakesAudioFiles() {
+        val root = folder(mapOf("a.mp4" to ByteArray(50), "song.mp3" to ByteArray(50)))
+        try {
+            val bad = MediaConverter { _, f, o, _ -> if (f.path == "a.mp4") throw java.io.IOException("no encoder") else o.writeBytes(ByteArray(7)) }
+            val out = Folders.transcodeFiles(DirSource(root), Folders.PRESETS.first { it.id == "audio-m4a" }, false, bad, 60_000)
+            assertTrue(out.contains("Failed 1") && out.contains("a.mp4: failed (no encoder)") && out.contains("Converted 1 of 2"), out)
+            assertTrue(!java.io.File(root, "Blade converted/a.m4a").exists())
+            val videoOnly = Folders.transcodeFiles(DirSource(root), Folders.PRESETS.first { it.id == "h264-720" }, false, MediaConverter { _, _, o, _ -> o.writeBytes(ByteArray(9)) }, 60_000)
+            assertTrue(videoOnly.contains("Converted 1 of 1") && !videoOnly.contains("song.mp3"))
+        } finally { root.deleteRecursively() }
+    }
+
+    @Test fun batchConvertRefusals() {
+        Folders.rate = RateLimiter(minGapMillis = 0)
+        try {
+            assertFailsWith<ToolRefusal> { Folders.transcode("nope", false) }
+            Folders.converter = null; Folders.picker = FolderPicker { null }
+            assertFailsWith<ToolRefusal> { Folders.transcode("h264-720", false) }
+            Folders.converter = MediaConverter { _, _, _, _ -> }
+            assertFailsWith<ToolRefusal> { Folders.transcode("h264-720", false) }   // picker cancelled
+            val empty = java.nio.file.Files.createTempDirectory("blade-empty").toFile()
+            Folders.picker = FolderPicker { DirSource(empty) }
+            assertFailsWith<ToolRefusal> { Folders.transcode("h264-720", false) }   // no video files
+            empty.deleteRecursively()
+        } finally { Folders.picker = null; Folders.converter = null; Folders.rate = RateLimiter() }
     }
 }

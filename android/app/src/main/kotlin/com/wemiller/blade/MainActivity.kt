@@ -99,6 +99,7 @@ class MainActivity : ComponentActivity() {
         val flags = if (debug) DirectEntitlements.DebugFlags(
             proUnlocked = intent.getBooleanExtra("pro_unlocked", false), freshInstall = intent.getBooleanExtra("fresh_install", false),
         ) else DirectEntitlements.DebugFlags()
+        com.wemiller.blade.nativetools.Mdns.browser = NsdBrowser(applicationContext)
         entitlements = DirectEntitlements(
             store = store, publicKeyCsv = keys, buyUrl = BuildConfig.BUY_URL,
             askForKey = ::askForKey, openBuyPage = ::openExternal, saveFile = ::saveFile,

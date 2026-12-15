@@ -63,6 +63,24 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         # Port Check, Connection Ping and Wake on LAN can reach devices on the person's own network, only when they run those tools.
         NSLocalNetworkUsageDescription: Blade Pro's network tools, such as Port Check and Wake on LAN, can reach devices on your own network when you run them.
+        # Find Devices and Services lists what announces itself on the local network; iOS only lets an app browse the types it declares.
+        NSBonjourServices:
+          - _http._tcp
+          - _https._tcp
+          - _ssh._tcp
+          - _sftp-ssh._tcp
+          - _smb._tcp
+          - _afpovertcp._tcp
+          - _airplay._tcp
+          - _raop._tcp
+          - _ipp._tcp
+          - _printer._tcp
+          - _googlecast._tcp
+          - _hap._tcp
+          - _matter._tcp
+          - _companion-link._tcp
+          - _workstation._tcp
+          - _device-info._tcp
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait

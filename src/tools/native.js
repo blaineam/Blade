@@ -92,4 +92,11 @@ export default [
     opts: [{ id: 'ports', type: 'text', label: msg('Ports'), help: msg('Up to 16, like 22,80,443,445. Empty uses 22, 80, 443 and 445.'), default: '' }],
     run: (input, o) => call('native-lan-scan', input, o),
   },
+  {
+    ...base, id: 'native-mdns', name: msg('Find Devices and Services (Bonjour)'),
+    desc: msg('List devices announcing themselves on your own network: printers, AirPlay, Chromecast, file shares, smart-home hubs. Leave the type empty for common ones.'),
+    tags: ['bonjour', 'mdns', 'zeroconf', 'service discovery', 'airplay', 'chromecast', 'printers', 'local network'],
+    opts: [{ id: 'seconds', type: 'int', label: msg('Seconds to listen'), help: msg('Devices announce at their own pace; 3 is usually enough.'), default: 3, min: 1, max: 8 }],
+    run: (input, o) => call('native-mdns', input, o),
+  },
 ];

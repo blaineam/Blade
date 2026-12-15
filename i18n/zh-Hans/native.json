@@ -35,5 +35,9 @@
  "Up to 16, like 22,80,443,445. Empty uses 22, 80, 443 and 445.": "最多 16 个，如 22,80,443,445。留空则使用 22、80、443 和 445。",
  "This tool does not exist.": "此工具不存在。",
  "This tool needs a file, so it cannot run from Siri or Shortcuts.": "此工具需要文件，因此无法通过 Siri 或快捷指令运行。",
- "This tool makes a file, so it cannot run from Siri or Shortcuts.": "此工具会生成文件，因此无法通过 Siri 或快捷指令运行。"
+ "This tool makes a file, so it cannot run from Siri or Shortcuts.": "此工具会生成文件，因此无法通过 Siri 或快捷指令运行。",
+ "Find Devices and Services (Bonjour)": "查找设备和服务（Bonjour）",
+ "Seconds to listen": "监听秒数",
+ "Devices announce at their own pace; 3 is usually enough.": "设备按各自的节奏广播，通常 3 秒就够了。",
+ "List devices announcing themselves on your own network: printers, AirPlay, Chromecast, file shares, smart-home hubs. Leave the type empty for common ones.": "列出在你自己的网络上自报家门的设备：打印机、AirPlay、Chromecast、文件共享、智能家居网关。类型留空则查找常见服务。"
 }

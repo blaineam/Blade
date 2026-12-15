@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Native tool: Find Devices and Services (Bonjour). Lists printers, AirPlay, Chromecast, file shares and smart-home hubs on your own network. Apple: `NWBrowser` plus `NSBonjourServices`; Android: `NsdManager` with a multicast lock held only while listening (two normal permissions). Nine-language strings, unit tests on both platforms (type validation, formatting, injected browser). The system browsers themselves run in the guest and emulator waves.
+
 - Apple: App Intents. Siri, Shortcuts and Spotlight can run 763 tools (Run a Blade Tool with a searchable tool entity and options) and the network checks as typed intents (DNS lookup, certificate check, port check, domain registration, connection timing), with five Siri phrases. A hidden web view runs the same engine as the page, so Pro tools stay locked. Tool manifest written by the web build; headless runner in `src/core/headless.js`; guest tests green on iOS (12 unit, 10 UI) and macOS.
 
 - Apple: native tools group 2 (registration lookup via RDAP, mail server test with STARTTLS through a stream task, local network scan) in BladeKit with unit tests (43 in all). The STARTTLS upgrade is not unit tested on Apple yet.

@@ -35,5 +35,9 @@
  "Up to 16, like 22,80,443,445. Empty uses 22, 80, 443 and 445.": "22,80,443,445 のように最大16個。空の場合は 22、80、443、445 を使用します。",
  "This tool does not exist.": "このツールは存在しません。",
  "This tool needs a file, so it cannot run from Siri or Shortcuts.": "このツールはファイルが必要なため、Siri やショートカットからは実行できません。",
- "This tool makes a file, so it cannot run from Siri or Shortcuts.": "このツールはファイルを出力するため、Siri やショートカットからは実行できません。"
+ "This tool makes a file, so it cannot run from Siri or Shortcuts.": "このツールはファイルを出力するため、Siri やショートカットからは実行できません。",
+ "Find Devices and Services (Bonjour)": "デバイスとサービスを探す（Bonjour）",
+ "Seconds to listen": "待ち受ける秒数",
+ "Devices announce at their own pace; 3 is usually enough.": "デバイスはそれぞれのペースで名乗ります。通常は3秒で十分です。",
+ "List devices announcing themselves on your own network: printers, AirPlay, Chromecast, file shares, smart-home hubs. Leave the type empty for common ones.": "自分のネットワークで名乗りを上げているデバイスを一覧にします。プリンター、AirPlay、Chromecast、ファイル共有、スマートホームのハブなど。種類を空にするとよくあるものを探します。"
 }

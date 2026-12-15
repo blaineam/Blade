@@ -3,6 +3,9 @@
     <!-- INTERNET: the native tools that use the network, and licence refresh against the licensing service. The site itself is
          bundled and the app collects no analytics or personal data. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Find Devices and Services (Bonjour): listening for announcements on the local network needs the multicast lock. -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <application
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"

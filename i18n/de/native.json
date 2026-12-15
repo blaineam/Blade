@@ -35,5 +35,9 @@
  "Up to 16, like 22,80,443,445. Empty uses 22, 80, 443 and 445.": "Bis zu 16, etwa 22,80,443,445. Leer verwendet 22, 80, 443 und 445.",
  "This tool does not exist.": "Dieses Werkzeug gibt es nicht.",
  "This tool needs a file, so it cannot run from Siri or Shortcuts.": "Dieses Werkzeug braucht eine Datei und lässt sich deshalb nicht über Siri oder Kurzbefehle ausführen.",
- "This tool makes a file, so it cannot run from Siri or Shortcuts.": "Dieses Werkzeug erzeugt eine Datei und lässt sich deshalb nicht über Siri oder Kurzbefehle ausführen."
+ "This tool makes a file, so it cannot run from Siri or Shortcuts.": "Dieses Werkzeug erzeugt eine Datei und lässt sich deshalb nicht über Siri oder Kurzbefehle ausführen.",
+ "Find Devices and Services (Bonjour)": "Geräte und Dienste finden (Bonjour)",
+ "Seconds to listen": "Sekunden zuhören",
+ "Devices announce at their own pace; 3 is usually enough.": "Geräte melden sich in ihrem eigenen Tempo; meist reichen 3.",
+ "List devices announcing themselves on your own network: printers, AirPlay, Chromecast, file shares, smart-home hubs. Leave the type empty for common ones.": "Zeigt Geräte, die sich in deinem eigenen Netzwerk melden: Drucker, AirPlay, Chromecast, Dateifreigaben, Smart-Home-Zentralen. Typ leer lassen für gängige."
 }

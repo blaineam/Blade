@@ -76,8 +76,11 @@ apps have no ICMP) and **Wake on LAN**. Android and Apple have them.
 Group 2, discovery: **Domain and IP Registration Lookup** (RDAP, the modern WHOIS, through the public rdap.org bootstrap), **Mail Server Test** (SMTP,
 IMAP and POP3 greeting, capabilities, STARTTLS upgrade and certificate; it never logs in and never sends mail) and **Local Network Scan**
 (TCP connects on up to 16 ports across your own network, never wider than a /24, private ranges only). Android and Apple have them (on Apple the STARTTLS upgrade is not unit tested yet: the plain-connection paths are).
-Not possible in an app: **traceroute** (needs raw ICMP or TTL replies, which neither Android nor iOS gives apps) and **mDNS/Bonjour browsing**
-needs a platform service (NsdManager on Android, NWBrowser on Apple) and is planned separately.
+Also **Find Devices and Services (Bonjour)**: lists what announces itself on your own network (printers, AirPlay, Chromecast, file shares, smart-home hubs)
+for 1 to 8 seconds, with address, port and service details. mDNS never leaves the local link. Apple uses `NWBrowser` (iOS only browses service types declared in
+`NSBonjourServices`, so the app declares the same 16 common types the tool searches); Android uses `NsdManager` behind a `ServiceBrowser` interface and holds a
+multicast lock only while listening (permissions `CHANGE_WIFI_MULTICAST_STATE` and `ACCESS_WIFI_STATE`, both normal permissions with no prompt).
+Not possible in an app: **traceroute** (needs raw ICMP or TTL replies, which neither Android nor iOS gives apps).
 
 Safety rules (enforced in the shell, tested in `NativeToolsTest`): a tool acts only on the one host the person typed; hosts are validated
 (no URLs, credentials or odd characters); a Port Check covers at most 5 ports on a host outside the local network and 64 on it (private,

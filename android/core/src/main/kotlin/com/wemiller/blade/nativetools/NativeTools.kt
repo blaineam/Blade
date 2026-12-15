@@ -4,7 +4,7 @@ import org.json.JSONObject
 
 /** Entry point for the page's native-only tools: an id, the input text and the options object in, text out. */
 object NativeTools {
-    val IDS = setOf("native-dns-lookup", "native-http-request", "native-tls-inspector", "native-port-check", "native-ping", "native-wake-on-lan", "native-whois", "native-mail-test", "native-lan-scan")
+    val IDS = setOf("native-dns-lookup", "native-http-request", "native-tls-inspector", "native-port-check", "native-ping", "native-wake-on-lan", "native-whois", "native-mail-test", "native-lan-scan", "native-mdns")
 
     fun run(tool: String, input: String, opts: JSONObject): String {
         fun s(k: String, d: String = "") = opts.optString(k, d)
@@ -19,6 +19,7 @@ object NativeTools {
             "native-whois" -> Discovery.whois(input)
             "native-mail-test" -> Discovery.mail(input, s("protocol", "smtp"), i("port", 0), s("security", "auto"))
             "native-lan-scan" -> Discovery.lanScan(input, s("ports"))
+            "native-mdns" -> Mdns.browse(input, i("seconds", 3))
             else -> throw ToolRefusal("Unknown tool.")
         }
     }

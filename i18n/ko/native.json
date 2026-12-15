@@ -35,5 +35,9 @@
  "Up to 16, like 22,80,443,445. Empty uses 22, 80, 443 and 445.": "22,80,443,445처럼 최대 16개. 비워 두면 22, 80, 443, 445를 사용합니다.",
  "This tool does not exist.": "이 도구는 존재하지 않습니다.",
  "This tool needs a file, so it cannot run from Siri or Shortcuts.": "이 도구는 파일이 필요하므로 Siri나 단축어에서 실행할 수 없습니다.",
- "This tool makes a file, so it cannot run from Siri or Shortcuts.": "이 도구는 파일을 만들므로 Siri나 단축어에서 실행할 수 없습니다."
+ "This tool makes a file, so it cannot run from Siri or Shortcuts.": "이 도구는 파일을 만들므로 Siri나 단축어에서 실행할 수 없습니다.",
+ "Find Devices and Services (Bonjour)": "기기 및 서비스 찾기(Bonjour)",
+ "Seconds to listen": "수신 시간(초)",
+ "Devices announce at their own pace; 3 is usually enough.": "기기마다 알리는 속도가 달라서 보통 3초면 충분합니다.",
+ "List devices announcing themselves on your own network: printers, AirPlay, Chromecast, file shares, smart-home hubs. Leave the type empty for common ones.": "내 네트워크에서 스스로 알리는 기기를 보여 줍니다. 프린터, AirPlay, Chromecast, 파일 공유, 스마트홈 허브 등. 유형을 비워 두면 흔한 것을 찾습니다."
 }

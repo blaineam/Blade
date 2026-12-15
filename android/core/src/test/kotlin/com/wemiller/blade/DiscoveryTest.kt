@@ -2,6 +2,9 @@ package com.wemiller.blade
 
 import com.sun.net.httpserver.HttpServer
 import com.wemiller.blade.nativetools.Discovery
+import com.wemiller.blade.nativetools.FoundService
+import com.wemiller.blade.nativetools.Mdns
+import com.wemiller.blade.nativetools.ServiceBrowser
 import com.wemiller.blade.nativetools.NativeTools
 import com.wemiller.blade.nativetools.Policy
 import com.wemiller.blade.nativetools.RateLimiter
@@ -168,5 +171,40 @@ class LanScanTest {
     @Test fun theDispatcherKnowsTheNewTools() {
         for (id in listOf("native-whois", "native-mail-test", "native-lan-scan")) assertTrue(id in NativeTools.IDS)
         assertFailsWith<ToolRefusal> { NativeTools.run("native-lan-scan", "1.1.1.0/24", JSONObject()) }
+    }
+}
+
+class MdnsTest {
+    @Test fun typesAreValidated() {
+        assertEquals(Mdns.COMMON, Mdns.types(""))
+        assertEquals(listOf("_http._tcp"), Mdns.types(" _HTTP._tcp.local. "))
+        for (bad in listOf("http", "_x", "_x._ftp", "_a b._tcp", "example.com", "_http._tcp; rm")) assertFailsWith<ToolRefusal>(bad) { Mdns.types(bad) }
+    }
+
+    @Test fun formatsFindingsAndNothing() {
+        assertTrue(Mdns.format(emptyList(), listOf("_http._tcp"), 3).contains("nothing answered"))
+        val text = Mdns.format(
+            listOf(FoundService("Printer", "_ipp._tcp", "192.168.1.5", 631, mapOf("rp" to "ipp/print", "ty" to "Acme")), FoundService("Web", "_http._tcp", null, 80)),
+            Mdns.COMMON, 3,
+        )
+        assertTrue(text.startsWith("Looked for 16 common service types for 3 s: 2 found"))
+        assertTrue(text.contains("Printer  _ipp._tcp  192.168.1.5:631"))
+        assertTrue(text.contains("rp=ipp/print  ty=Acme"))
+        assertTrue(text.contains("Web  _http._tcp  port 80"))
+    }
+
+    @Test fun runsTheInstalledBrowserAndClampsTime() {
+        var seen = 0
+        Mdns.rate = RateLimiter(minGapMillis = 0)
+        Mdns.browser = ServiceBrowser { _, secs -> seen = secs; listOf(FoundService("Mac", "_ssh._tcp", "10.0.0.2", 22)) }
+        try {
+            assertTrue(Mdns.browse("_ssh._tcp", 99).contains("Mac  _ssh._tcp  10.0.0.2:22"))
+            assertEquals(8, seen)
+        } finally { Mdns.browser = null; Mdns.rate = RateLimiter() }
+    }
+
+    @Test fun saysSoWhenThereIsNoBrowser() {
+        Mdns.rate = RateLimiter(minGapMillis = 0); Mdns.browser = null
+        try { assertFailsWith<ToolRefusal> { Mdns.browse("", 3) } } finally { Mdns.rate = RateLimiter() }
     }
 }

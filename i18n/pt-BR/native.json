@@ -35,5 +35,9 @@
  "Up to 16, like 22,80,443,445. Empty uses 22, 80, 443 and 445.": "Até 16, como 22,80,443,445. Vazio usa 22, 80, 443 e 445.",
  "This tool does not exist.": "Esta ferramenta não existe.",
  "This tool needs a file, so it cannot run from Siri or Shortcuts.": "Esta ferramenta precisa de um arquivo, então não pode ser executada pela Siri ou pelos Atalhos.",
- "This tool makes a file, so it cannot run from Siri or Shortcuts.": "Esta ferramenta gera um arquivo, então não pode ser executada pela Siri ou pelos Atalhos."
+ "This tool makes a file, so it cannot run from Siri or Shortcuts.": "Esta ferramenta gera um arquivo, então não pode ser executada pela Siri ou pelos Atalhos.",
+ "Find Devices and Services (Bonjour)": "Encontrar dispositivos e serviços (Bonjour)",
+ "Seconds to listen": "Segundos de escuta",
+ "Devices announce at their own pace; 3 is usually enough.": "Os dispositivos se anunciam no próprio ritmo; 3 costuma bastar.",
+ "List devices announcing themselves on your own network: printers, AirPlay, Chromecast, file shares, smart-home hubs. Leave the type empty for common ones.": "Lista os dispositivos que se anunciam na sua rede: impressoras, AirPlay, Chromecast, compartilhamentos, hubs de casa inteligente. Deixe o tipo vazio para os comuns."
 }

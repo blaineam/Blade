@@ -65,6 +65,19 @@ final class BladeUITests: XCTestCase {
         XCTAssertTrue(page(app, containing: "completely optional").exists, "the optional-support note must be on the paywall")
     }
 
+    /// Native-only tools exist as pages in the app and are locked without Pro.
+    func testNativeToolShowsThePaywallWhenLocked() {
+        let app = launch(path: "/native-wake-on-lan/")
+        waitLoaded(app, title: "· Blade", pageText: "This tool is part of Blade Pro")
+        XCTAssertTrue(app.webViews.staticTexts["This tool is part of Blade Pro"].waitForExistence(timeout: 20), "paywall missing on a native tool. Page tree:\n\(app.webViews.firstMatch.debugDescription)")
+    }
+
+    func testNativeToolOpensWhenUnlocked() {
+        let app = launch(path: "/native-wake-on-lan/", pro: true)
+        waitLoaded(app, title: "Wake on LAN", pageText: "Wake on LAN")
+        XCTAssertFalse(app.webViews.staticTexts["This tool is part of Blade Pro"].waitForExistence(timeout: 10))
+    }
+
     func testProToolOpensWhenUnlocked() {
         let app = launch(path: "/image-optimize/", pro: true)
         waitLoaded(app, title: "· Blade", pageText: "Optimize")

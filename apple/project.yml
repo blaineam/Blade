@@ -61,6 +61,8 @@ targets:
         CFBundleDisplayName: Blade
         LSApplicationCategoryType: public.app-category.developer-tools
         ITSAppUsesNonExemptEncryption: false
+        # Port Check, Connection Ping and Wake on LAN can reach devices on the person's own network, only when they run those tools.
+        NSLocalNetworkUsageDescription: Blade Pro's network tools, such as Port Check and Wake on LAN, can reach devices on your own network when you run them.
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait

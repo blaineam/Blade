@@ -78,4 +78,14 @@ actor StoreEntitlements: EntitlementProvider {
     func displayPrice(_ id: String) async -> String? {
         try? await Product.products(for: [id]).first?.displayPrice
     }
+
+    private let tools = NativeTools()
+
+    /// Native-only tools are part of Blade Pro: nothing runs without it, whatever the page claims.
+    func runNative(tool: String, input: String, options: [String: JSONValue]) async throws -> String {
+        guard await ownedProductIDs().contains(ProductID.pro) else {
+            throw BridgeError.failed(String(localized: "These tools are part of Blade Pro."))
+        }
+        return try await tools.run(tool: tool, input: input, options: JSONValue.plain(options))
+    }
 }

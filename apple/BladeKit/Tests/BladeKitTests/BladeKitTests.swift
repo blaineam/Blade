@@ -112,6 +112,10 @@ private final class FakeStore: EntitlementProvider, @unchecked Sendable {
     }
     func restore() async throws { if failing { throw BridgeError.failed("offline") } }
     func displayPrice(_ id: String) async -> String? { prices[id] }
+    func runNative(tool: String, input: String, options: [String: JSONValue]) async throws -> String {
+        guard owned.contains("pro_launch") else { throw BridgeError.failed("Blade Pro required") }
+        return "\(tool)|\(input)|\(options["type"].map { "\($0)" } ?? "")"
+    }
 }
 
 @Suite("Bridge") struct BridgeTests {
@@ -153,5 +157,37 @@ private final class FakeStore: EntitlementProvider, @unchecked Sendable {
         let store = FakeStore(); store.failing = true
         let d = BridgeDispatcher(provider: store)
         await #expect(throws: BridgeError.failed("declined")) { _ = try await call(d, ["name": "purchase", "arg": "pro_launch"]) }
+    }
+}
+
+@Suite("Bridge native tools") struct BridgeNativeTests {
+    private func call(_ d: BridgeDispatcher, _ body: Any, main: Bool = true, host: String? = "app") async throws -> BridgeReply {
+        try await d.handle(body: body, scheme: "blade", host: host, isMainFrame: main)
+    }
+    private let body: [String: Any] = ["name": "native", "arg": ["tool": "native-dns-lookup", "input": "example.com", "opts": ["type": "MX"]]]
+
+    @Test func refusedWithoutProRunsWithPro() async throws {
+        let store = FakeStore()
+        let d = BridgeDispatcher(provider: store)
+        await #expect(throws: BridgeError.failed("Blade Pro required")) { _ = try await call(d, body) }
+        store.owned = ["pro_launch"]
+        #expect(try await call(d, body) == .text("native-dns-lookup|example.com|string(\"MX\")"))
+    }
+
+    @Test func refusesUnknownToolsBigInputAndUntrustedFrames() async {
+        let d = BridgeDispatcher(provider: FakeStore())
+        await #expect(throws: BridgeError.unknownTool) { _ = try await call(d, ["name": "native", "arg": ["tool": "rm-rf", "input": ""]]) }
+        await #expect(throws: BridgeError.unknownTool) { _ = try await call(d, ["name": "native"]) }
+        await #expect(throws: BridgeError.failed("Input too large")) { _ = try await call(d, ["name": "native", "arg": ["tool": "native-ping", "input": String(repeating: "a", count: 20_001)]]) }
+        await #expect(throws: BridgeError.untrustedOrigin) { _ = try await call(d, body, main: false) }
+        await #expect(throws: BridgeError.untrustedOrigin) { _ = try await call(d, body, host: "evil") }
+    }
+
+    @Test func idsMatchTheSitePack() throws {
+        // The page's tool ids live in src/tools/native.js; the two lists must not drift.
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("src/tools/native.js")
+        let js = try String(contentsOf: url, encoding: .utf8)
+        let found = Set(js.components(separatedBy: "id: '").dropFirst().compactMap { $0.components(separatedBy: "'").first }.filter { $0.hasPrefix("native-") })
+        #expect(found == NativeTools.ids)
     }
 }

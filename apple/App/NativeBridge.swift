@@ -19,6 +19,7 @@ final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
           purchase: (id) => call('purchase', id),
           restore: () => call('restore'),
           price: (id) => call('price', id),
+          runNative: (tool, input, opts) => call('native', { tool, input, opts: opts || {} }),
         }),
         enumerable: false,
       });

@@ -259,4 +259,41 @@ class FoldersTest {
             assertFailsWith<ToolRefusal> { Folders.duplicates(1) }
         } finally { Folders.picker = null; Folders.rate = RateLimiter() }
     }
+
+    @Test fun renamePlanning() {
+        val r = Folders.planRename(listOf("IMG_001.jpg", "sub/IMG_002.JPG", "readme"), Folders.RenameRules(find = "IMG", replace = "Holiday", prefix = "2026-", suffix = "-final"))
+        assertEquals(listOf("2026-Holiday_001-final.jpg", "2026-readme-final", "sub/2026-Holiday_002-final.JPG").sorted(), r.moves.map { it.second })
+        assertEquals(listOf("a/001-x.txt", "a/002-y.txt", "b/001-z.txt"), Folders.planRename(listOf("a/x.txt", "a/y.txt", "b/z.txt"), Folders.RenameRules(number = true)).moves.map { it.second })
+        val clash = Folders.planRename(listOf("a.txt", "b.txt", "c.txt", "bb.txt"), Folders.RenameRules(find = "a", replace = "b"))
+        assertTrue(clash.skipped.any { it.first == "a.txt" && it.second.contains("already exists") })
+        val slash = Folders.planRename(listOf("a.txt"), Folders.RenameRules(find = "a", replace = "x/y"))
+        assertTrue(slash.moves.isEmpty() && slash.skipped.size == 1)
+        assertEquals(listOf("PHOTO.JPG"), Folders.planRename(listOf("Photo.JPG", "ALREADY.txt"), Folders.RenameRules(caseMode = "upper")).moves.map { it.second })
+    }
+
+    @Test fun previewChangesNothingApplyRenames() {
+        val root = folder(mapOf("one.txt" to "1".toByteArray(), "two.txt" to "2".toByteArray(), "sub/three.txt" to "3".toByteArray()))
+        try {
+            val preview = Folders.renameFiles(DirSource(root), Folders.RenameRules(prefix = "new-"))
+            assertTrue(preview.contains("3 of 3 files would be renamed") && preview.contains("Nothing has been changed"))
+            assertTrue(java.io.File(root, "one.txt").exists())
+            val done = Folders.renameFiles(DirSource(root), Folders.RenameRules(prefix = "new-", apply = true))
+            assertTrue(done.contains("Renamed 3 of 3") && done.contains("To undo"))
+            assertTrue(java.io.File(root, "new-one.txt").exists() && java.io.File(root, "sub/new-three.txt").exists() && !java.io.File(root, "one.txt").exists())
+            assertEquals("2", java.io.File(root, "new-two.txt").readText())
+        } finally { root.deleteRecursively() }
+    }
+
+    @Test fun caseOnlyRenameAppliesOnDisk() {
+        val root = folder(mapOf("photo.txt" to "p".toByteArray()))
+        try {
+            Folders.renameFiles(DirSource(root), Folders.RenameRules(caseMode = "upper", apply = true))
+            assertEquals(listOf("PHOTO.txt"), root.list()!!.toList())
+        } finally { root.deleteRecursively() }
+    }
+
+    @Test fun noChangesChosenIsRefused() {
+        Folders.rate = RateLimiter(minGapMillis = 0)
+        try { Folders.picker = FolderPicker { null }; assertFailsWith<ToolRefusal> { Folders.rename(Folders.RenameRules()) } } finally { Folders.picker = null; Folders.rate = RateLimiter() }
+    }
 }

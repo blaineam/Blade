@@ -33,4 +33,8 @@ class SafFolder(private val context: Context, private val tree: Uri, override va
 
     override fun open(file: FolderFile): InputStream =
         context.contentResolver.openInputStream(file.handle as Uri) ?: throw java.io.IOException("Cannot open ${file.path}")
+
+    override fun rename(file: FolderFile, newName: String): Boolean = try {
+        DocumentsContract.renameDocument(context.contentResolver, file.handle as Uri, newName) != null
+    } catch (_: Exception) { false }
 }

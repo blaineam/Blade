@@ -58,4 +58,62 @@ struct FoldersTests {
         let none = FolderTools(rate: RateLimiter(minGap: 0))
         await #expect(throws: ToolRefusal.self) { try await none.duplicates(minKB: 1) }
     }
+
+    // MARK: rename
+
+    @Test func planFindReplacePrefixSuffixAndKeepsExtensions() {
+        let r = FolderTools.RenameRules(find: "IMG", replace: "Holiday", prefix: "2026-", suffix: "-final")
+        let plan = FolderTools.planRename(["IMG_001.jpg", "sub/IMG_002.JPG", "readme"], rules: r)
+        #expect(plan.moves.map { $0.to } == ["2026-Holiday_001-final.jpg", "2026-readme-final", "sub/2026-Holiday_002-final.JPG"].sorted())
+        #expect(plan.skipped.isEmpty)
+    }
+
+    @Test func numberingIsPerFolderAndPadded() {
+        let plan = FolderTools.planRename(["a/x.txt", "a/y.txt", "b/z.txt"], rules: .init(number: true))
+        #expect(plan.moves.map { $0.to } == ["a/001-x.txt", "a/002-y.txt", "b/001-z.txt"])
+    }
+
+    @Test func collisionsAndBadNamesAreSkipped() {
+        let plan = FolderTools.planRename(["a.txt", "b.txt", "c.txt", "bb.txt"], rules: .init(find: "a", replace: "b"))
+        #expect(plan.moves.isEmpty || !plan.moves.contains { $0.to == "b.txt" })
+        #expect(plan.skipped.contains { $0.path == "a.txt" && $0.why.contains("already exists") })
+        let slash = FolderTools.planRename(["a.txt"], rules: .init(find: "a", replace: "x/y"))
+        #expect(slash.moves.isEmpty && slash.skipped.count == 1)
+        let twice = FolderTools.planRename(["x1.txt", "x2.txt"], rules: .init(find: "1", replace: "2"))   // x1 -> x2 clashes with an existing file
+        #expect(twice.moves.isEmpty)
+    }
+
+    @Test func caseChange() {
+        let plan = FolderTools.planRename(["Photo.JPG", "ALREADY.txt"], rules: .init(caseMode: "upper"))
+        #expect(plan.moves.map { $0.to } == ["PHOTO.JPG"])
+    }
+
+    @Test func previewChangesNothingApplyRenames() async throws {
+        let root = try makeFolder(["one.txt": Data("1".utf8), "two.txt": Data("2".utf8), "sub/three.txt": Data("3".utf8)])
+        defer { try? FileManager.default.removeItem(at: root) }
+        let preview = try await tools(root).rename(.init(prefix: "new-"))
+        #expect(preview.contains("3 of 3 files would be renamed") && preview.contains("Nothing has been changed"))
+        #expect(FileManager.default.fileExists(atPath: root.appendingPathComponent("one.txt").path))
+        let done = try await tools(root).rename(.init(prefix: "new-", apply: true))
+        #expect(done.contains("Renamed 3 of 3"))
+        #expect(FileManager.default.fileExists(atPath: root.appendingPathComponent("new-one.txt").path))
+        #expect(FileManager.default.fileExists(atPath: root.appendingPathComponent("sub/new-three.txt").path))
+        #expect(!FileManager.default.fileExists(atPath: root.appendingPathComponent("one.txt").path))
+        #expect(try String(contentsOf: root.appendingPathComponent("new-two.txt"), encoding: .utf8) == "2")
+        #expect(done.contains("To undo"))
+    }
+
+    @Test func caseOnlyRenameAppliesOnDisk() async throws {
+        let root = try makeFolder(["photo.txt": Data("p".utf8)])
+        defer { try? FileManager.default.removeItem(at: root) }
+        _ = try await tools(root).rename(.init(caseMode: "upper", apply: true))
+        let names = try FileManager.default.contentsOfDirectory(atPath: root.path)
+        #expect(names == ["PHOTO.txt"])
+    }
+
+    @Test func noChangesChosenIsRefused() async throws {
+        let root = try makeFolder(["a.txt": Data()])
+        defer { try? FileManager.default.removeItem(at: root) }
+        await #expect(throws: ToolRefusal.self) { try await tools(root).rename(.init()) }
+    }
 }

@@ -106,4 +106,19 @@ export default [
     opts: [{ id: 'min', type: 'int', label: msg('Smallest file (KB)'), help: msg('Files smaller than this are ignored. 1 skips empty and tiny files.'), default: 1, min: 0, max: 1048576 }],
     run: (input, o) => call('native-duplicates', input, o),
   },
+  {
+    ...base, cat: 'files', in: 'none', id: 'native-bulk-rename', name: msg('Bulk Rename Files'),
+    desc: msg('Pick a folder and rename its files by find and replace, prefix, suffix, numbering or case. It shows a preview first; nothing changes until you turn on Apply.'),
+    tags: ['rename', 'batch rename', 'files', 'folder', 'numbering', 'prefix', 'suffix'],
+    opts: [
+      { id: 'find', type: 'text', label: msg('Find'), default: '' },
+      { id: 'replace', type: 'text', label: msg('Replace with'), default: '' },
+      { id: 'prefix', type: 'text', label: msg('Add at the start'), default: '' },
+      { id: 'suffix', type: 'text', label: msg('Add at the end'), default: '' },
+      { id: 'number', type: 'bool', label: msg('Number the files (001-, 002-, ...)'), default: false },
+      { id: 'case', type: 'select', label: msg('Letter case'), default: 'none', choices: ['none', 'lower', 'upper'] },
+      { id: 'apply', type: 'bool', label: msg('Apply: really rename the files'), default: false },
+    ],
+    run: (input, o) => call('native-bulk-rename', input, o),
+  },
 ];

@@ -43,5 +43,14 @@
  "Duplicate File Finder": "重複ファイルの検出",
  "Pick a folder and find files that are exactly the same, with the space you would free. Reads only: nothing is changed or deleted.": "フォルダを選ぶと、まったく同じファイルと、解放できる容量を調べます。読み取り専用で、何も変更も削除もしません。",
  "Smallest file (KB)": "最小ファイルサイズ（KB）",
- "Files smaller than this are ignored. 1 skips empty and tiny files.": "これより小さいファイルは無視します。1 なら空や極小のファイルを除きます。"
+ "Files smaller than this are ignored. 1 skips empty and tiny files.": "これより小さいファイルは無視します。1 なら空や極小のファイルを除きます。",
+ "Bulk Rename Files": "ファイル名の一括変更",
+ "Pick a folder and rename its files by find and replace, prefix, suffix, numbering or case. It shows a preview first; nothing changes until you turn on Apply.": "フォルダを選び、検索と置換、先頭や末尾の追加、連番、大文字小文字でファイル名を変更します。まずプレビューを表示し、「適用」をオンにするまで何も変わりません。",
+ "Find": "検索",
+ "Replace with": "置換後",
+ "Add at the start": "先頭に追加",
+ "Add at the end": "末尾に追加",
+ "Number the files (001-, 002-, ...)": "ファイルに連番を付ける（001-、002-、…）",
+ "Letter case": "大文字・小文字",
+ "Apply: really rename the files": "適用：実際にファイル名を変更する"
 }

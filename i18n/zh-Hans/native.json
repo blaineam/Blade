@@ -43,5 +43,14 @@
  "Duplicate File Finder": "重复文件查找",
  "Pick a folder and find files that are exactly the same, with the space you would free. Reads only: nothing is changed or deleted.": "选择一个文件夹，找出完全相同的文件以及可释放的空间。只读取：不会更改或删除任何内容。",
  "Smallest file (KB)": "最小文件（KB）",
- "Files smaller than this are ignored. 1 skips empty and tiny files.": "小于此大小的文件会被忽略。填 1 会跳过空文件和极小的文件。"
+ "Files smaller than this are ignored. 1 skips empty and tiny files.": "小于此大小的文件会被忽略。填 1 会跳过空文件和极小的文件。",
+ "Bulk Rename Files": "批量重命名文件",
+ "Pick a folder and rename its files by find and replace, prefix, suffix, numbering or case. It shows a preview first; nothing changes until you turn on Apply.": "选择一个文件夹，用查找替换、前缀、后缀、编号或大小写来重命名其中的文件。先显示预览；打开“应用”之前不会有任何更改。",
+ "Find": "查找",
+ "Replace with": "替换为",
+ "Add at the start": "在开头添加",
+ "Add at the end": "在结尾添加",
+ "Number the files (001-, 002-, ...)": "给文件编号（001-、002-……）",
+ "Letter case": "字母大小写",
+ "Apply: really rename the files": "应用：真正重命名文件"
 }

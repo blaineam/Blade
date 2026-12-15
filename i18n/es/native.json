@@ -43,5 +43,14 @@
  "Duplicate File Finder": "Buscador de archivos duplicados",
  "Pick a folder and find files that are exactly the same, with the space you would free. Reads only: nothing is changed or deleted.": "Elige una carpeta y encuentra archivos exactamente iguales, con el espacio que liberarías. Solo lectura: no se cambia ni se borra nada.",
  "Smallest file (KB)": "Archivo más pequeño (KB)",
- "Files smaller than this are ignored. 1 skips empty and tiny files.": "Los archivos más pequeños se ignoran. 1 omite los vacíos y diminutos."
+ "Files smaller than this are ignored. 1 skips empty and tiny files.": "Los archivos más pequeños se ignoran. 1 omite los vacíos y diminutos.",
+ "Bulk Rename Files": "Renombrar archivos en lote",
+ "Pick a folder and rename its files by find and replace, prefix, suffix, numbering or case. It shows a preview first; nothing changes until you turn on Apply.": "Elige una carpeta y renombra sus archivos con buscar y reemplazar, prefijo, sufijo, numeración o mayúsculas. Primero muestra una vista previa; no cambia nada hasta que actives Aplicar.",
+ "Find": "Buscar",
+ "Replace with": "Reemplazar por",
+ "Add at the start": "Añadir al principio",
+ "Add at the end": "Añadir al final",
+ "Number the files (001-, 002-, ...)": "Numerar los archivos (001-, 002-, ...)",
+ "Letter case": "Mayúsculas y minúsculas",
+ "Apply: really rename the files": "Aplicar: renombrar de verdad los archivos"
 }

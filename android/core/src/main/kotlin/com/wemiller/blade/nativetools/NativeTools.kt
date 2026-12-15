@@ -4,7 +4,7 @@ import org.json.JSONObject
 
 /** Entry point for the page's native-only tools: an id, the input text and the options object in, text out. */
 object NativeTools {
-    val IDS = setOf("native-dns-lookup", "native-http-request", "native-tls-inspector", "native-port-check", "native-ping", "native-wake-on-lan", "native-whois", "native-mail-test", "native-lan-scan", "native-mdns", "native-duplicates")
+    val IDS = setOf("native-dns-lookup", "native-http-request", "native-tls-inspector", "native-port-check", "native-ping", "native-wake-on-lan", "native-whois", "native-mail-test", "native-lan-scan", "native-mdns", "native-duplicates", "native-bulk-rename")
 
     fun run(tool: String, input: String, opts: JSONObject): String {
         fun s(k: String, d: String = "") = opts.optString(k, d)
@@ -21,6 +21,7 @@ object NativeTools {
             "native-lan-scan" -> Discovery.lanScan(input, s("ports"))
             "native-mdns" -> Mdns.browse(input, i("seconds", 3))
             "native-duplicates" -> Folders.duplicates(i("min", 1))
+            "native-bulk-rename" -> Folders.rename(Folders.RenameRules(s("find"), s("replace"), s("prefix"), s("suffix"), s("case", "none"), opts.optBoolean("number", false), opts.optBoolean("apply", false)))
             else -> throw ToolRefusal("Unknown tool.")
         }
     }

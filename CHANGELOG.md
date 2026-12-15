@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Native tool: Bulk Rename Files. Pick a folder; find and replace, prefix, suffix, per-folder numbering, letter case; extensions kept. Preview first, nothing changes until Apply; clashes and bad names skipped and listed; the old -> new list is printed for undo. Apple and Android, nine-language strings, unit tests on both (planning, collisions, per-folder numbering, preview vs apply on real folders, case-only rename on disk).
+
 - Native tool: Duplicate File Finder. Pick a folder with the system picker; size, then first 64 KB, then full SHA-256; reports sets, copies and reclaimable space; read-only; capped at 250,000 files and five minutes. Apple (`FolderTools`, `FolderPicker` for macOS and iOS) and Android (`Folders`, Storage Access Framework source). Unit tests on both over real temporary folders (identical files, look-alikes with the same first 64 KB, hidden files, minimum size, partial answer, cancelled picker). The system pickers themselves are not automated.
 - Fix: native tools in the page no longer run while you type or when the tool opens; only the Run button starts them (a lookup per keystroke or a folder picker on open would have been wrong). Test added.
 

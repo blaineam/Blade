@@ -83,6 +83,9 @@ multicast lock only while listening (permissions `CHANGE_WIFI_MULTICAST_STATE` a
 **Folder tools** start with the system folder picker (macOS open panel, iOS document picker, Android Storage Access Framework); the app never browses on its own and keeps no
 folder access after the run. **Duplicate File Finder** groups files by size, compares the first 64 KB, then hashes only the survivors in full (SHA-256), and reports sets,
 copies and the space that keeping one of each would free. It only reads: nothing is changed or deleted. Caps: 250,000 files and five minutes, then it says the answer is partial.
+**Bulk Rename Files** works on the files of the picked folder tree (hidden files skipped): find and replace, prefix, suffix, per-folder numbering (001-, 002-, ...) and letter case,
+extensions kept. It always shows the preview first and changes nothing until Apply is on; names that would clash with an existing file or each other, or are not allowed (slash,
+colon, over 255 bytes), are skipped and listed. Apply prints the old -> new list so it can be undone by hand. Cap 5,000 files.
 Native tools never run by themselves in the page: only the Run button starts one (typing or opening the tool does not fire a lookup or a picker).
 Not possible in an app: **traceroute** (needs raw ICMP or TTL replies, which neither Android nor iOS gives apps).
 

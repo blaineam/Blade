@@ -1,7 +1,10 @@
 package com.wemiller.blade
 
 import com.sun.net.httpserver.HttpServer
+import com.wemiller.blade.nativetools.DirSource
 import com.wemiller.blade.nativetools.Discovery
+import com.wemiller.blade.nativetools.FolderPicker
+import com.wemiller.blade.nativetools.Folders
 import com.wemiller.blade.nativetools.FoundService
 import com.wemiller.blade.nativetools.Mdns
 import com.wemiller.blade.nativetools.ServiceBrowser
@@ -206,5 +209,54 @@ class MdnsTest {
     @Test fun saysSoWhenThereIsNoBrowser() {
         Mdns.rate = RateLimiter(minGapMillis = 0); Mdns.browser = null
         try { assertFailsWith<ToolRefusal> { Mdns.browse("", 3) } } finally { Mdns.rate = RateLimiter() }
+    }
+}
+
+class FoldersTest {
+    private fun folder(files: Map<String, ByteArray>): java.io.File {
+        val root = java.nio.file.Files.createTempDirectory("blade-dup").toFile()
+        for ((p, d) in files) { val f = java.io.File(root, p); f.parentFile.mkdirs(); f.writeBytes(d) }
+        return root
+    }
+    private fun run(root: java.io.File, minKb: Int = 0, maxFiles: Int = 1000): String =
+        Folders.findDuplicates(DirSource(root), minKb * 1024L, maxFiles, 60_000)
+
+    @Test fun findsIdenticalFilesAndIgnoresLookAlikes() {
+        val big = ByteArray(300_000) { 7 }
+        val tail = big.copyOf().also { it[299_999] = 8 }   // same size and first 64 KB, different content
+        val root = folder(mapOf(
+            "a/photo.jpg" to big, "b/copy of photo.jpg" to big, "c/deep/photo again.jpg" to big, "d/lookalike.bin" to tail,
+            "notes.txt" to "hello hello".toByteArray(), "x/notes copy.txt" to "hello hello".toByteArray(),
+            "unique.txt" to "only me".toByteArray(), ".hidden/skip.bin" to big,
+        ))
+        try {
+            val out = run(root)
+            assertTrue(out.contains("2 sets of identical files"), out)
+            assertTrue(out.contains("3 copies") && out.contains("a/photo.jpg") && out.contains("b/copy of photo.jpg") && out.contains("c/deep/photo again.jpg"))
+            assertTrue(out.contains("2 copies") && out.contains("notes.txt") && out.contains("x/notes copy.txt"))
+            assertTrue(!out.contains("lookalike") && !out.contains("unique.txt") && !out.contains("skip.bin"))
+            assertTrue(out.endsWith("Nothing was changed or deleted."))
+            assertTrue(java.io.File(root, "b/copy of photo.jpg").exists())
+        } finally { root.deleteRecursively() }
+    }
+
+    @Test fun minimumSizeSkipsSmallFiles() {
+        val root = folder(mapOf("a.txt" to "same".toByteArray(), "b.txt" to "same".toByteArray()))
+        try { assertTrue(run(root, minKb = 1).contains("0 sets of identical files")) } finally { root.deleteRecursively() }
+    }
+
+    @Test fun partialAnswerWhenTheFolderIsTooBig() {
+        val root = folder((0 until 20).associate { "f$it.txt" to "x$it".toByteArray() })
+        try { assertTrue(run(root, maxFiles = 5).contains("too big to finish")) } finally { root.deleteRecursively() }
+    }
+
+    @Test fun cancelledOrMissingPickerIsAFriendlyRefusal() {
+        Folders.rate = RateLimiter(minGapMillis = 0)
+        try {
+            Folders.picker = null
+            assertFailsWith<ToolRefusal> { Folders.duplicates(1) }
+            Folders.picker = FolderPicker { null }
+            assertFailsWith<ToolRefusal> { Folders.duplicates(1) }
+        } finally { Folders.picker = null; Folders.rate = RateLimiter() }
     }
 }

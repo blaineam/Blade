@@ -82,6 +82,24 @@ class MainActivity : ComponentActivity() {
         done.complete(ok)
     }
 
+    private var pendingFolder: CompletableDeferred<Uri?>? = null
+    private val openTree = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        pendingFolder?.complete(uri); pendingFolder = null
+    }
+
+    /** The folder tools ask for a folder here: the system picker, read access only, nothing kept after the run. Called off the main thread. */
+    private fun pickFolder(): com.wemiller.blade.nativetools.FolderSource? {
+        val tree = kotlinx.coroutines.runBlocking {
+            val done = CompletableDeferred<Uri?>()
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { pendingFolder = done; openTree.launch(null) }
+            done.await()
+        } ?: return null
+        val doc = android.provider.DocumentsContract.buildDocumentUriUsingTree(tree, android.provider.DocumentsContract.getTreeDocumentId(tree))
+        val name = contentResolver.query(doc, arrayOf(android.provider.DocumentsContract.Document.COLUMN_DISPLAY_NAME), null, null, null)
+            ?.use { if (it.moveToFirst()) it.getString(0) else null } ?: "the folder"
+        return SafFolder(applicationContext, tree, name)
+    }
+
     /** Off the main thread, at most every few hours, and never changes access when it fails. */
     private fun syncLicence(keyCsv: String) {
         val sync = com.wemiller.blade.licence.LicenceSync(BuildConfig.LICENSING_URL, com.wemiller.blade.licence.LicenceFormat.parsePublicKeys(keyCsv))
@@ -100,6 +118,7 @@ class MainActivity : ComponentActivity() {
             proUnlocked = intent.getBooleanExtra("pro_unlocked", false), freshInstall = intent.getBooleanExtra("fresh_install", false),
         ) else DirectEntitlements.DebugFlags()
         com.wemiller.blade.nativetools.Mdns.browser = NsdBrowser(applicationContext)
+        com.wemiller.blade.nativetools.Folders.picker = com.wemiller.blade.nativetools.FolderPicker { pickFolder() }
         entitlements = DirectEntitlements(
             store = store, publicKeyCsv = keys, buyUrl = BuildConfig.BUY_URL,
             askForKey = ::askForKey, openBuyPage = ::openExternal, saveFile = ::saveFile,

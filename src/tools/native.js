@@ -99,4 +99,11 @@ export default [
     opts: [{ id: 'seconds', type: 'int', label: msg('Seconds to listen'), help: msg('Devices announce at their own pace; 3 is usually enough.'), default: 3, min: 1, max: 8 }],
     run: (input, o) => call('native-mdns', input, o),
   },
+  {
+    ...base, cat: 'files', in: 'none', id: 'native-duplicates', name: msg('Duplicate File Finder'),
+    desc: msg('Pick a folder and find files that are exactly the same, with the space you would free. Reads only: nothing is changed or deleted.'),
+    tags: ['duplicates', 'duplicate files', 'disk space', 'cleanup', 'folder', 'hash'],
+    opts: [{ id: 'min', type: 'int', label: msg('Smallest file (KB)'), help: msg('Files smaller than this are ignored. 1 skips empty and tiny files.'), default: 1, min: 0, max: 1048576 }],
+    run: (input, o) => call('native-duplicates', input, o),
+  },
 ];

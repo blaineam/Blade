@@ -39,3 +39,10 @@ test('a native tool sends its id, input and options to the shell and shows the s
   delete globalThis.BladeNative;
   await assert.rejects(() => runTool(dns, 'x.com', { type: 'A', resolver: '' }), (e) => e.name === 'ToolError');
 });
+
+test('native tools never run by themselves: only the Run button starts them', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const src = await readFile(new URL('../src/ui/views/tool.js', import.meta.url), 'utf8');
+  assert.match(src, /if \(tool\.native\) return;/, 'typing or changing an option must not fire a lookup or open a folder picker');
+  assert.match(src, /!tool\.native && \(tool\.in === 'none'/, 'opening the tool must not run it');
+});

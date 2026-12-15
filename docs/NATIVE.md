@@ -80,6 +80,10 @@ Also **Find Devices and Services (Bonjour)**: lists what announces itself on you
 for 1 to 8 seconds, with address, port and service details. mDNS never leaves the local link. Apple uses `NWBrowser` (iOS only browses service types declared in
 `NSBonjourServices`, so the app declares the same 16 common types the tool searches); Android uses `NsdManager` behind a `ServiceBrowser` interface and holds a
 multicast lock only while listening (permissions `CHANGE_WIFI_MULTICAST_STATE` and `ACCESS_WIFI_STATE`, both normal permissions with no prompt).
+**Folder tools** start with the system folder picker (macOS open panel, iOS document picker, Android Storage Access Framework); the app never browses on its own and keeps no
+folder access after the run. **Duplicate File Finder** groups files by size, compares the first 64 KB, then hashes only the survivors in full (SHA-256), and reports sets,
+copies and the space that keeping one of each would free. It only reads: nothing is changed or deleted. Caps: 250,000 files and five minutes, then it says the answer is partial.
+Native tools never run by themselves in the page: only the Run button starts one (typing or opening the tool does not fire a lookup or a picker).
 Not possible in an app: **traceroute** (needs raw ICMP or TTL replies, which neither Android nor iOS gives apps).
 
 Safety rules (enforced in the shell, tested in `NativeToolsTest`): a tool acts only on the one host the person typed; hosts are validated

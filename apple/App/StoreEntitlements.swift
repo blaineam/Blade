@@ -79,7 +79,7 @@ actor StoreEntitlements: EntitlementProvider {
         try? await Product.products(for: [id]).first?.displayPrice
     }
 
-    private let tools = NativeTools()
+    private let tools = NativeTools(folders: FolderTools(pick: { try await FolderPicker.pick() }))
 
     /// Native-only tools are part of Blade Pro: nothing runs without it, whatever the page claims.
     func runNative(tool: String, input: String, options: [String: JSONValue]) async throws -> String {

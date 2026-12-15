@@ -39,5 +39,9 @@
  "Find Devices and Services (Bonjour)": "Trova dispositivi e servizi (Bonjour)",
  "Seconds to listen": "Secondi di ascolto",
  "Devices announce at their own pace; 3 is usually enough.": "I dispositivi si annunciano coi propri tempi; di solito bastano 3.",
- "List devices announcing themselves on your own network: printers, AirPlay, Chromecast, file shares, smart-home hubs. Leave the type empty for common ones.": "Elenca i dispositivi che si annunciano sulla tua rete: stampanti, AirPlay, Chromecast, condivisioni di file, hub smart home. Lascia vuoto il tipo per i più comuni."
+ "List devices announcing themselves on your own network: printers, AirPlay, Chromecast, file shares, smart-home hubs. Leave the type empty for common ones.": "Elenca i dispositivi che si annunciano sulla tua rete: stampanti, AirPlay, Chromecast, condivisioni di file, hub smart home. Lascia vuoto il tipo per i più comuni.",
+ "Duplicate File Finder": "Trova file duplicati",
+ "Pick a folder and find files that are exactly the same, with the space you would free. Reads only: nothing is changed or deleted.": "Scegli una cartella e trova i file esattamente uguali, con lo spazio che libereresti. Solo lettura: non viene modificato né eliminato nulla.",
+ "Smallest file (KB)": "File più piccolo (KB)",
+ "Files smaller than this are ignored. 1 skips empty and tiny files.": "I file più piccoli vengono ignorati. 1 salta quelli vuoti e minuscoli."
 }

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Native tool: Duplicate File Finder. Pick a folder with the system picker; size, then first 64 KB, then full SHA-256; reports sets, copies and reclaimable space; read-only; capped at 250,000 files and five minutes. Apple (`FolderTools`, `FolderPicker` for macOS and iOS) and Android (`Folders`, Storage Access Framework source). Unit tests on both over real temporary folders (identical files, look-alikes with the same first 64 KB, hidden files, minimum size, partial answer, cancelled picker). The system pickers themselves are not automated.
+- Fix: native tools in the page no longer run while you type or when the tool opens; only the Run button starts them (a lookup per keystroke or a folder picker on open would have been wrong). Test added.
+
 - Native tool: Find Devices and Services (Bonjour). Lists printers, AirPlay, Chromecast, file shares and smart-home hubs on your own network. Apple: `NWBrowser` plus `NSBonjourServices`; Android: `NsdManager` with a multicast lock held only while listening (two normal permissions). Nine-language strings, unit tests on both platforms (type validation, formatting, injected browser). The system browsers themselves run in the guest and emulator waves.
 
 - Apple: App Intents. Siri, Shortcuts and Spotlight can run 763 tools (Run a Blade Tool with a searchable tool entity and options) and the network checks as typed intents (DNS lookup, certificate check, port check, domain registration, connection timing), with five Siri phrases. A hidden web view runs the same engine as the page, so Pro tools stay locked. Tool manifest written by the web build; headless runner in `src/core/headless.js`; guest tests green on iOS (12 unit, 10 UI) and macOS.

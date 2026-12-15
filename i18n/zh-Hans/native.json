@@ -39,5 +39,9 @@
  "Find Devices and Services (Bonjour)": "查找设备和服务（Bonjour）",
  "Seconds to listen": "监听秒数",
  "Devices announce at their own pace; 3 is usually enough.": "设备按各自的节奏广播，通常 3 秒就够了。",
- "List devices announcing themselves on your own network: printers, AirPlay, Chromecast, file shares, smart-home hubs. Leave the type empty for common ones.": "列出在你自己的网络上自报家门的设备：打印机、AirPlay、Chromecast、文件共享、智能家居网关。类型留空则查找常见服务。"
+ "List devices announcing themselves on your own network: printers, AirPlay, Chromecast, file shares, smart-home hubs. Leave the type empty for common ones.": "列出在你自己的网络上自报家门的设备：打印机、AirPlay、Chromecast、文件共享、智能家居网关。类型留空则查找常见服务。",
+ "Duplicate File Finder": "重复文件查找",
+ "Pick a folder and find files that are exactly the same, with the space you would free. Reads only: nothing is changed or deleted.": "选择一个文件夹，找出完全相同的文件以及可释放的空间。只读取：不会更改或删除任何内容。",
+ "Smallest file (KB)": "最小文件（KB）",
+ "Files smaller than this are ignored. 1 skips empty and tiny files.": "小于此大小的文件会被忽略。填 1 会跳过空文件和极小的文件。"
 }

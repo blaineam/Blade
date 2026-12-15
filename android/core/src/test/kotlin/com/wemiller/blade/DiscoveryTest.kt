@@ -1,0 +1,172 @@
+package com.wemiller.blade
+
+import com.sun.net.httpserver.HttpServer
+import com.wemiller.blade.nativetools.Discovery
+import com.wemiller.blade.nativetools.NativeTools
+import com.wemiller.blade.nativetools.Policy
+import com.wemiller.blade.nativetools.RateLimiter
+import com.wemiller.blade.nativetools.ToolRefusal
+import org.json.JSONObject
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.net.InetAddress
+import java.net.InetSocketAddress
+import java.net.ServerSocket
+import java.net.Socket
+import java.security.KeyStore
+import javax.net.ssl.KeyManagerFactory
+import javax.net.ssl.SSLContext
+import javax.net.ssl.SSLSocket
+import kotlin.concurrent.thread
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
+
+private const val RDAP_DOMAIN = """{"objectClassName":"domain","ldhName":"EXAMPLE.COM","handle":"2336799_DOMAIN_COM-VRSN","status":["client delete prohibited","client transfer prohibited"],
+"events":[{"eventAction":"registration","eventDate":"1995-08-14T04:00:00Z"},{"eventAction":"expiration","eventDate":"2027-08-13T04:00:00Z"},{"eventAction":"last changed","eventDate":"2026-01-16T18:26:39Z"}],
+"nameservers":[{"ldhName":"A.IANA-SERVERS.NET"},{"ldhName":"B.IANA-SERVERS.NET"}],
+"entities":[{"roles":["registrar"],"vcardArray":["vcard",[["version",{},"text","4.0"],["fn",{},"text","Example Registrar, Inc."]]]}],
+"secureDNS":{"delegationSigned":true},"port43":"whois.example.test"}"""
+
+class WhoisTest {
+    init { Discovery.rate = RateLimiter(0) }
+
+    @Test fun formatsADomainRecord() {
+        val t = Discovery.formatRdap(RDAP_DOMAIN)
+        assertTrue(t.contains("name: EXAMPLE.COM"), t); assertTrue(t.contains("registered: 1995-08-14T04:00:00Z")); assertTrue(t.contains("expires: 2027-08-13"))
+        assertTrue(t.contains("nameservers: a.iana-servers.net, b.iana-servers.net")); assertTrue(t.contains("registrar: Example Registrar, Inc.")); assertTrue(t.contains("dnssec: signed"))
+        assertTrue(t.contains("status: client delete prohibited, client transfer prohibited"))
+    }
+
+    @Test fun formatsAnAddressRecordAndRefusesGarbage() {
+        val t = Discovery.formatRdap("""{"handle":"NET-1","startAddress":"192.0.2.0","endAddress":"192.0.2.255","name":"TEST-NET","country":"US","type":"ALLOCATION"}""")
+        assertTrue(t.contains("range: 192.0.2.0 - 192.0.2.255") && t.contains("country: US"), t)
+        assertFailsWith<ToolRefusal> { Discovery.formatRdap("not json") }
+        assertFailsWith<ToolRefusal> { Discovery.formatRdap("{}") }
+    }
+
+    @Test fun asksTheRegistrationServiceAndMapsStatusCodes() {
+        val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        server.createContext("/domain/example.com") { ex -> ex.sendResponseHeaders(200, 0); ex.responseBody.use { it.write(RDAP_DOMAIN.toByteArray()) } }
+        server.createContext("/domain/gone.test") { ex -> ex.sendResponseHeaders(404, -1); ex.close() }
+        server.start()
+        val old = Discovery.rdapBase
+        try {
+            Discovery.rdapBase = "http://127.0.0.1:${server.address.port}"
+            assertTrue(Discovery.whois("Example.com").contains("registrar: Example Registrar"))
+            val e = assertFailsWith<ToolRefusal> { Discovery.whois("gone.test") }
+            assertTrue(e.message!!.contains("No registration record"))
+            assertFailsWith<ToolRefusal> { Discovery.whois("http://example.com") }
+        } finally { Discovery.rdapBase = old; server.stop(0) }
+    }
+}
+
+/** A scripted one-connection mail server on loopback. [script] gets the line reader and a writer and may upgrade to TLS through [upgrade]. */
+private class FakeMail(val script: (read: () -> Unit, write: (String) -> Unit, upgrade: () -> Pair<() -> Unit, (String) -> Unit>) -> Unit, implicitTls: Boolean = false) : AutoCloseable {
+    val server: ServerSocket = if (implicitTls) tlsContext().serverSocketFactory.createServerSocket(0, 5, InetAddress.getByName("127.0.0.1")) else ServerSocket(0, 5, InetAddress.getByName("127.0.0.1"))
+    val port get() = server.localPort
+    private val t = thread {
+        try {
+            val s = server.accept(); s.soTimeout = 5000
+            if (s is SSLSocket) s.startHandshake()
+            fun io(sock: Socket): Pair<() -> Unit, (String) -> Unit> {
+                val r = BufferedReader(InputStreamReader(sock.getInputStream())); val w = sock.getOutputStream()
+                return Pair({ r.readLine().let { } }, { l: String -> w.write("$l\r\n".toByteArray()); w.flush() })
+            }
+            var (read, write) = io(s)
+            script(read, write) {
+                val tls = tlsContext().socketFactory.createSocket(s, null, s.port, true) as SSLSocket
+                tls.useClientMode = false; tls.startHandshake(); io(tls).also { read = it.first; write = it.second }
+            }
+        } catch (_: Exception) {}
+    }
+    override fun close() { server.close(); t.join(2000) }
+    companion object {
+        fun tlsContext(): SSLContext {
+            val ks = KeyStore.getInstance("PKCS12").apply { FakeMail::class.java.getResourceAsStream("/tls-test.p12")!!.let { load(it, "changeit".toCharArray()) } }
+            val kmf = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm()).apply { init(ks, "changeit".toCharArray()) }
+            return SSLContext.getInstance("TLS").apply { init(kmf.keyManagers, null, null) }
+        }
+    }
+}
+
+class MailTest {
+    init { Discovery.rate = RateLimiter(0) }
+
+    @Test fun smtpWithStarttlsIsUpgradedAndTheCertificateIsRead() {
+        FakeMail({ read, write, upgrade ->
+            write("220 mail.test ESMTP ready"); read()                    // EHLO
+            write("250-mail.test"); write("250-STARTTLS"); write("250 AUTH PLAIN LOGIN")
+            read()                                                        // STARTTLS
+            write("220 go ahead"); val (r2, w2) = upgrade()
+            r2(); w2("250-mail.test"); w2("250 AUTH PLAIN")                // EHLO again
+            r2()
+        }).use { m ->
+            val out = Discovery.mail("127.0.0.1", "smtp", m.port, "starttls")
+            assertTrue(out.contains("greeting: 220 mail.test ESMTP ready"), out); assertTrue(out.contains("capabilities: STARTTLS, AUTH PLAIN LOGIN"), out)
+            assertTrue(out.contains("upgraded to TLS with STARTTLS") && out.contains("capabilities after TLS: AUTH PLAIN"), out)
+            assertTrue(out.contains("CN=blade.test") && out.contains("trust: NOT trusted"), out)
+            assertTrue(out.contains("login methods: AUTH PLAIN"), out)
+        }
+    }
+
+    @Test fun smtpWithoutStarttlsIsReportedAsUnencrypted() {
+        FakeMail({ read, write, _ -> write("220 plain.test"); read(); write("250-plain.test"); write("250 SIZE 1000"); read() }).use { m ->
+            val out = Discovery.mail("127.0.0.1", "smtp", m.port, "auto")
+            assertTrue(out.contains("STARTTLS is not offered: this connection stays unencrypted"), out)
+            val strict = FakeMail({ read, write, _ -> write("220 plain.test"); read(); write("250 plain.test"); read() }).use { s -> Discovery.mail("127.0.0.1", "smtp", s.port, "starttls") }
+            assertTrue(strict.contains("STARTTLS is NOT offered"), strict)
+        }
+    }
+
+    @Test fun imapAndPop3GreetingsAndCapabilities() {
+        FakeMail({ read, write, _ -> write("* OK IMAP ready"); read(); write("* CAPABILITY IMAP4rev1 STARTTLS AUTH=PLAIN"); write("a1 OK done"); read() }).use { m ->
+            val out = Discovery.mail("127.0.0.1", "imap", m.port, "none")
+            assertTrue(out.contains("greeting: * OK IMAP ready") && out.contains("capabilities: IMAP4rev1, STARTTLS, AUTH=PLAIN"), out)
+        }
+        FakeMail({ read, write, _ -> write("+OK POP3 ready"); read(); write("+OK Capability list follows"); write("USER"); write("STLS"); write("."); read() }).use { m ->
+            val out = Discovery.mail("127.0.0.1", "pop3", m.port, "none")
+            assertTrue(out.contains("greeting: +OK POP3 ready") && out.contains("capabilities: USER, STLS"), out)
+        }
+    }
+
+    @Test fun implicitTlsPortsStartEncrypted() {
+        FakeMail({ read, write, _ -> write("220 tls.test"); read(); write("250 tls.test"); read() }, implicitTls = true).use { m ->
+            val out = Discovery.mail("127.0.0.1", "smtp", m.port, "tls")
+            assertTrue(out.contains("TLS from the first byte") && out.contains("CN=blade.test"), out)
+        }
+    }
+
+    @Test fun refusesBadInput() {
+        assertFailsWith<ToolRefusal> { Discovery.mail("127.0.0.1", "ftp", 0, "auto") }
+        assertFailsWith<ToolRefusal> { Discovery.mail("127.0.0.1", "smtp", 0, "weird") }
+        assertFailsWith<ToolRefusal> { Discovery.mail("smtp://example.com", "smtp", 0, "auto") }
+        assertFailsWith<ToolRefusal> { Discovery.mail("127.0.0.1", "smtp", 70000, "auto") }
+    }
+}
+
+class LanScanTest {
+    init { Discovery.rate = RateLimiter(0) }
+
+    @Test fun rangesAreLocalAndAtMost256Addresses() {
+        assertEquals(254, Policy.localRange("192.168.1.0/24").size)
+        assertEquals("192.168.1.1", Policy.localRange("192.168.1.77/24").first().hostAddress)
+        assertEquals(listOf("10.0.0.5"), Policy.localRange("10.0.0.5").map { it.hostAddress })
+        assertEquals(2, Policy.localRange("10.0.0.0/30").size)
+        for (bad in listOf("8.8.8.0/24", "192.168.0.0/16", "10.0.0.0/8", "127.0.0.1", "192.168.1.0/x", "1.2.3.4/5/6", "garbage", "::1")) assertFailsWith<ToolRefusal>(bad) { Policy.localRange(bad) }
+    }
+
+    @Test fun scanListsOnlyAddressesThatAnswer() {
+        val out = Discovery.lanScan("169.254.77.0/30", "80", { emptyList() })
+        assertTrue(out.startsWith("scanned 2 addresses (169.254.77.0/30) on ports 80: 0 answered"), out)
+        assertFailsWith<ToolRefusal> { Discovery.lanScan("8.8.8.0/24", "80") }
+        assertFailsWith<ToolRefusal> { Discovery.lanScan("", "80", { emptyList() }) }
+        assertEquals("scanned 2 addresses (10.255.255.0/30) on ports 22,80,443,445: 0 answered", Discovery.lanScan("", "", { listOf("10.255.255.0/30") }))
+    }
+
+    @Test fun theDispatcherKnowsTheNewTools() {
+        for (id in listOf("native-whois", "native-mail-test", "native-lan-scan")) assertTrue(id in NativeTools.IDS)
+        assertFailsWith<ToolRefusal> { NativeTools.run("native-lan-scan", "1.1.1.0/24", JSONObject()) }
+    }
+}

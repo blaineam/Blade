@@ -46,6 +46,21 @@ object Policy {
         (a is Inet4Address && (a.address[0].toInt() and 0xFF) == 100 && (a.address[1].toInt() and 0xC0) == 64)
 
     /** 1-65535, as a list like `22,80,443` or ranges like `8000-8010`; capped by where the host is. */
+    /** `192.168.1.0/24` or a single local address: every host in a local range of at most 256 addresses. */
+    fun localRange(text: String): List<InetAddress> {
+        val bad = ToolRefusal("Enter a range on your own network, like 192.168.1.0/24.")
+        val parts = text.trim().split('/')
+        if (parts.size > 2) throw bad
+        val bits = if (parts.size == 1) 32 else parts[1].toIntOrNull() ?: throw bad
+        val base = parseOrNull(parts[0])?.takeIf { it.address.size == 4 } ?: throw bad
+        if (bits !in 24..32 || !isLocal(base) || base.isLoopbackAddress) throw bad
+        val n = base.address.fold(0L) { acc, x -> acc shl 8 or (x.toLong() and 255) } and (0xFFFFFFFFL shl (32 - bits)) and 0xFFFFFFFFL
+        val count = 1 shl (32 - bits)
+        return (0 until count).filter { count <= 2 || (it != 0 && it != count - 1) }.map { i ->
+            val v = n + i; InetAddress.getByAddress(byteArrayOf((v shr 24).toByte(), (v shr 16).toByte(), (v shr 8).toByte(), v.toByte()))
+        }
+    }
+
     fun ports(text: String, local: Boolean): List<Int> {
         val out = linkedSetOf<Int>()
         for (part in text.split(',', ' ', '\n').map { it.trim() }.filter { it.isNotEmpty() }) {

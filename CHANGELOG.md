@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Native tools group 2 on Android: Domain and IP Registration Lookup (RDAP), Mail Server Test (SMTP/IMAP/POP3, STARTTLS, certificate; no login, no mail sent) and Local Network Scan (own network only, /24 at most, 16 ports at most), with nine-language strings, safety rules and unit tests (local RDAP, SMTP/IMAP/POP3 and TLS servers). Emulator runs on the NAS with the newest code: three images 13/13; Android 8 skips the bridge cases because its stock WebView is too old for the bridge (as before).
+
 - Apple: native tools group 1 (DNS Lookup, HTTP Request, TLS Certificate Inspector, Port Check, Connection Ping, Wake on LAN) in BladeKit with the same safety rules as Android, the `runNative` bridge call, Pro-only enforcement in the StoreKit provider, a Local Network usage text for iOS, 37 unit tests (local DNS/TCP/HTTP fakes, certificate reader) and two UI cases. Guest runs pending.
 
 - Native-only network tools, group 1 (Android): DNS Lookup, HTTP Request, TLS Certificate Inspector, Port Check, Connection Ping, Wake on LAN. New bridge call `runNative`, safety rules and rate limits in the shell, nine-language strings, unit tests (local servers) and emulator UI cases. The website build never contains them. A refused bridge call now rejects in the page instead of hanging.

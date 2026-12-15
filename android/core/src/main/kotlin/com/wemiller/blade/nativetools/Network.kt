@@ -87,7 +87,7 @@ object Network {
     }
 
     /** Records the chain the server presents and whether the system's trust store accepts it. It never rejects: this tool only inspects. */
-    private class Recording : X509TrustManager {
+    internal class Recording : X509TrustManager {
         private val system = javax.net.ssl.TrustManagerFactory.getInstance(javax.net.ssl.TrustManagerFactory.getDefaultAlgorithm())
             .apply { init(null as KeyStore?) }.trustManagers.filterIsInstance<X509TrustManager>().first()
         @Volatile var chain: List<X509Certificate> = emptyList()

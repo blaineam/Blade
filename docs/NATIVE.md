@@ -71,7 +71,13 @@ Tools a browser cannot do. Their ids start with `native-`, they are always Pro, 
 returns text. Group 1, network: **DNS Lookup** (raw DNS over UDP, any record type, chosen resolver), **HTTP Request** (any method,
 headers, body, no CORS, redirects shown hop by hop, body capped at 1 MB), **TLS Certificate Inspector** (chain, names, expiry,
 fingerprints, and whether the system trusts it; it never sends application data), **Port Check**, **Connection Ping** (TCP connect timing:
-apps have no ICMP) and **Wake on LAN**. Android has them now; the Apple shell does not yet.
+apps have no ICMP) and **Wake on LAN**. Android and Apple have them.
+
+Group 2, discovery: **Domain and IP Registration Lookup** (RDAP, the modern WHOIS, through the public rdap.org bootstrap), **Mail Server Test** (SMTP,
+IMAP and POP3 greeting, capabilities, STARTTLS upgrade and certificate; it never logs in and never sends mail) and **Local Network Scan**
+(TCP connects on up to 16 ports across your own network, never wider than a /24, private ranges only). Android has them now; Apple is next.
+Not possible in an app: **traceroute** (needs raw ICMP or TTL replies, which neither Android nor iOS gives apps) and **mDNS/Bonjour browsing**
+needs a platform service (NsdManager on Android, NWBrowser on Apple) and is planned separately.
 
 Safety rules (enforced in the shell, tested in `NativeToolsTest`): a tool acts only on the one host the person typed; hosts are validated
 (no URLs, credentials or odd characters); a Port Check covers at most 5 ports on a host outside the local network and 64 on it (private,

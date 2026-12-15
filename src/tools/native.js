@@ -67,4 +67,29 @@ export default [
     opts: [{ id: 'broadcast', type: 'text', label: msg('Broadcast address'), help: msg('Empty uses 255.255.255.255. Your own network only.'), default: '' }],
     run: (input, o) => call('native-wake-on-lan', input, o),
   },
+  {
+    ...base, id: 'native-whois', name: msg('Domain and IP Registration Lookup'),
+    desc: msg('Find who a domain or IP address is registered to, when it expires, its name servers and registrar. Uses RDAP, the modern WHOIS.'),
+    tags: ['whois', 'rdap', 'domain owner', 'expiry', 'registrar', 'nameservers'],
+    opts: [],
+    run: (input, o) => call('native-whois', input, o),
+  },
+  {
+    ...base, id: 'native-mail-test', name: msg('Mail Server Test'),
+    desc: msg('Check an SMTP, IMAP or POP3 server: greeting, features, STARTTLS and certificate. It never logs in and never sends mail.'),
+    tags: ['smtp', 'imap', 'pop3', 'starttls', 'email server', 'deliverability'],
+    opts: [
+      { id: 'protocol', type: 'select', label: msg('Protocol'), default: 'smtp', choices: ['smtp', 'imap', 'pop3'] },
+      { id: 'port', type: 'int', label: msg('Port'), help: msg('0 uses the usual port for the protocol and security.'), default: 0, min: 0, max: 65535 },
+      { id: 'security', type: 'select', label: msg('Security'), default: 'auto', choices: ['auto', 'tls', 'starttls', 'none'] },
+    ],
+    run: (input, o) => call('native-mail-test', input, o),
+  },
+  {
+    ...base, id: 'native-lan-scan', name: msg('Local Network Scan'),
+    desc: msg('List the devices on your own network that answer on a few common ports. Leave the range empty to scan this network. Only your own network.'),
+    tags: ['lan', 'network scanner', 'devices', 'ip scanner', 'home network'],
+    opts: [{ id: 'ports', type: 'text', label: msg('Ports'), help: msg('Up to 16, like 22,80,443,445. Empty uses 22, 80, 443 and 445.'), default: '' }],
+    run: (input, o) => call('native-lan-scan', input, o),
+  },
 ];

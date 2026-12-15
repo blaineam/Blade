@@ -23,5 +23,14 @@
  "Wake on LAN": "Wake on LAN",
  "Switch on a computer on your own network by sending it a magic packet. Enter its MAC address.": "发送魔术包来开启你本地网络中的电脑。请输入其 MAC 地址。",
  "Broadcast address": "广播地址",
- "Empty uses 255.255.255.255. Your own network only.": "留空则使用 255.255.255.255。仅限本地网络。"
+ "Empty uses 255.255.255.255. Your own network only.": "留空则使用 255.255.255.255。仅限本地网络。",
+ "Domain and IP Registration Lookup": "域名与 IP 注册信息查询",
+ "Find who a domain or IP address is registered to, when it expires, its name servers and registrar. Uses RDAP, the modern WHOIS.": "查询域名或 IP 地址的注册人、到期时间、域名服务器和注册商。使用新一代 WHOIS 协议 RDAP。",
+ "Mail Server Test": "邮件服务器测试",
+ "Check an SMTP, IMAP or POP3 server: greeting, features, STARTTLS and certificate. It never logs in and never sends mail.": "检查 SMTP、IMAP 或 POP3 服务器：问候语、功能、STARTTLS 和证书。从不登录，也从不发送邮件。",
+ "Protocol": "协议",
+ "0 uses the usual port for the protocol and security.": "0 表示使用该协议和安全方式的常用端口。",
+ "Local Network Scan": "本地网络扫描",
+ "List the devices on your own network that answer on a few common ports. Leave the range empty to scan this network. Only your own network.": "列出您自己的网络中在几个常用端口上有响应的设备。范围留空则扫描当前网络。仅限您自己的网络。",
+ "Up to 16, like 22,80,443,445. Empty uses 22, 80, 443 and 445.": "最多 16 个，如 22,80,443,445。留空则使用 22、80、443 和 445。"
 }

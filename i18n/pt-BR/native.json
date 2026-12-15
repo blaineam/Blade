@@ -23,5 +23,14 @@
  "Wake on LAN": "Wake on LAN",
  "Switch on a computer on your own network by sending it a magic packet. Enter its MAC address.": "Ligue um computador da sua rede enviando um pacote mágico. Informe o endereço MAC.",
  "Broadcast address": "Endereço de broadcast",
- "Empty uses 255.255.255.255. Your own network only.": "Vazio usa 255.255.255.255. Somente na sua rede."
+ "Empty uses 255.255.255.255. Your own network only.": "Vazio usa 255.255.255.255. Somente na sua rede.",
+ "Domain and IP Registration Lookup": "Consulta de registro de domínio e IP",
+ "Find who a domain or IP address is registered to, when it expires, its name servers and registrar. Uses RDAP, the modern WHOIS.": "Descubra em nome de quem um domínio ou endereço IP está registrado, quando expira, seus servidores de nomes e o registrador. Usa RDAP, o WHOIS moderno.",
+ "Mail Server Test": "Teste de servidor de e-mail",
+ "Check an SMTP, IMAP or POP3 server: greeting, features, STARTTLS and certificate. It never logs in and never sends mail.": "Verifique um servidor SMTP, IMAP ou POP3: saudação, recursos, STARTTLS e certificado. Nunca faz login nem envia e-mail.",
+ "Protocol": "Protocolo",
+ "0 uses the usual port for the protocol and security.": "0 usa a porta habitual para o protocolo e a segurança.",
+ "Local Network Scan": "Varredura da rede local",
+ "List the devices on your own network that answer on a few common ports. Leave the range empty to scan this network. Only your own network.": "Liste os dispositivos da sua própria rede que respondem em algumas portas comuns. Deixe o intervalo vazio para varrer esta rede. Somente a sua própria rede.",
+ "Up to 16, like 22,80,443,445. Empty uses 22, 80, 443 and 445.": "Até 16, como 22,80,443,445. Vazio usa 22, 80, 443 e 445."
 }

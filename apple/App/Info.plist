@@ -24,6 +24,8 @@
 	<false/>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.developer-tools</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Blade Pro's network tools, such as Port Check and Wake on LAN, can reach devices on your own network when you run them.</string>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UISupportedInterfaceOrientations</key>

@@ -75,7 +75,7 @@ apps have no ICMP) and **Wake on LAN**. Android and Apple have them.
 
 Group 2, discovery: **Domain and IP Registration Lookup** (RDAP, the modern WHOIS, through the public rdap.org bootstrap), **Mail Server Test** (SMTP,
 IMAP and POP3 greeting, capabilities, STARTTLS upgrade and certificate; it never logs in and never sends mail) and **Local Network Scan**
-(TCP connects on up to 16 ports across your own network, never wider than a /24, private ranges only). Android has them now; Apple is next.
+(TCP connects on up to 16 ports across your own network, never wider than a /24, private ranges only). Android and Apple have them (on Apple the STARTTLS upgrade is not unit tested yet: the plain-connection paths are).
 Not possible in an app: **traceroute** (needs raw ICMP or TTL replies, which neither Android nor iOS gives apps) and **mDNS/Bonjour browsing**
 needs a platform service (NsdManager on Android, NWBrowser on Apple) and is planned separately.
 

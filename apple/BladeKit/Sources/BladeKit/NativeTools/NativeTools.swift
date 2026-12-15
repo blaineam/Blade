@@ -2,10 +2,11 @@ import Foundation
 
 /// Entry point for the page's native-only tools: an id, the input text and the options in, text out.
 public struct NativeTools: Sendable {
-    public static let ids: Set<String> = ["native-dns-lookup", "native-http-request", "native-tls-inspector", "native-port-check", "native-ping", "native-wake-on-lan"]
+    public static let ids: Set<String> = ["native-dns-lookup", "native-http-request", "native-tls-inspector", "native-port-check", "native-ping", "native-wake-on-lan", "native-whois", "native-mail-test", "native-lan-scan"]
     private let network: NetworkTools
+    private let discovery: DiscoveryTools
 
-    public init(network: NetworkTools = NetworkTools()) { self.network = network }
+    public init(network: NetworkTools = NetworkTools(), discovery: DiscoveryTools = DiscoveryTools()) { self.network = network; self.discovery = discovery }
 
     public func run(tool: String, input: String, options o: [String: Any]) async throws -> String {
         func s(_ k: String, _ d: String = "") -> String { (o[k] as? String) ?? d }
@@ -17,6 +18,9 @@ public struct NativeTools: Sendable {
         case "native-port-check": return try await network.ports(host: input, ports: s("ports", "80,443"))
         case "native-ping": return try await network.ping(host: input, port: i("port", 443), count: i("count", 4))
         case "native-wake-on-lan": return try await network.wake(mac: input, broadcast: s("broadcast"))
+        case "native-whois": return try await discovery.whois(input)
+        case "native-mail-test": return try await discovery.mail(host: input, protocol: s("protocol", "smtp"), port: i("port", 0), security: s("security", "auto"))
+        case "native-lan-scan": return try await discovery.lanScan(range: input, ports: s("ports"))
         default: throw ToolRefusal("Unknown tool.")
         }
     }

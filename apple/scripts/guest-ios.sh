@@ -20,4 +20,4 @@ set +e
   [ -n \"\$UDID\" ] || { echo 'no guest simulator named $SIM_NAME'; exit 2; }; \
   cd $DD && rm -rf result.xcresult && xcodebuild test-without-building -xctestrun \$(ls $DD/Build/Products/*.xctestrun | head -1) \
   -destination \"platform=iOS Simulator,id=\$UDID\" -resultBundlePath $DD/result.xcresult -parallel-testing-enabled NO 2>&1; \
-  code=\$?; xcrun simctl shutdown all; exit \$code"
+  code=\$?; xcrun simctl shutdown \$UDID; exit \$code"

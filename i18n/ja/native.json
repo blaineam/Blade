@@ -32,5 +32,8 @@
  "0 uses the usual port for the protocol and security.": "0 を指定すると、プロトコルとセキュリティに応じた通常のポートを使用します。",
  "Local Network Scan": "ローカルネットワークスキャン",
  "List the devices on your own network that answer on a few common ports. Leave the range empty to scan this network. Only your own network.": "自分のネットワーク上で、よく使われるポートに応答する機器を一覧表示します。範囲を空にすると、このネットワークをスキャンします。自分のネットワークのみ。",
- "Up to 16, like 22,80,443,445. Empty uses 22, 80, 443 and 445.": "22,80,443,445 のように最大16個。空の場合は 22、80、443、445 を使用します。"
+ "Up to 16, like 22,80,443,445. Empty uses 22, 80, 443 and 445.": "22,80,443,445 のように最大16個。空の場合は 22、80、443、445 を使用します。",
+ "This tool does not exist.": "このツールは存在しません。",
+ "This tool needs a file, so it cannot run from Siri or Shortcuts.": "このツールはファイルが必要なため、Siri やショートカットからは実行できません。",
+ "This tool makes a file, so it cannot run from Siri or Shortcuts.": "このツールはファイルを出力するため、Siri やショートカットからは実行できません。"
 }

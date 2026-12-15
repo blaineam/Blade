@@ -32,5 +32,8 @@
  "0 uses the usual port for the protocol and security.": "0은 프로토콜과 보안에 맞는 일반 포트를 사용합니다.",
  "Local Network Scan": "로컬 네트워크 스캔",
  "List the devices on your own network that answer on a few common ports. Leave the range empty to scan this network. Only your own network.": "내 네트워크에서 몇몇 일반 포트에 응답하는 기기를 나열합니다. 범위를 비워 두면 이 네트워크를 스캔합니다. 내 네트워크만 가능합니다.",
- "Up to 16, like 22,80,443,445. Empty uses 22, 80, 443 and 445.": "22,80,443,445처럼 최대 16개. 비워 두면 22, 80, 443, 445를 사용합니다."
+ "Up to 16, like 22,80,443,445. Empty uses 22, 80, 443 and 445.": "22,80,443,445처럼 최대 16개. 비워 두면 22, 80, 443, 445를 사용합니다.",
+ "This tool does not exist.": "이 도구는 존재하지 않습니다.",
+ "This tool needs a file, so it cannot run from Siri or Shortcuts.": "이 도구는 파일이 필요하므로 Siri나 단축어에서 실행할 수 없습니다.",
+ "This tool makes a file, so it cannot run from Siri or Shortcuts.": "이 도구는 파일을 만들므로 Siri나 단축어에서 실행할 수 없습니다."
 }

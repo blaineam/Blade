@@ -86,6 +86,22 @@ targets; one run per tool at a time with a one-second gap; ping is limited to 10
 the bridge refuses unknown tool ids, untrusted origins and sub-frames, oversized input and anything without Pro. The tool pages carry the
 consent line "use it only on hosts you own or may test". Refusal messages come from the shell in English for now (translating them is open).
 
+## Siri, Shortcuts and Apple Intelligence (App Intents, Apple apps)
+
+The Apple app exposes the tools through App Intents (`apple/App/Intents/`), so Siri, Shortcuts and Spotlight can run them.
+
+- `build/native-manifest.mjs` (part of `npm run build:web`) writes `tools-manifest.json` into the bundled site: every tool that takes
+  text or nothing and gives text, plus the native-only tools (763 today). Names and descriptions are English for now.
+- `ToolEntity` / `ToolQuery` make each tool an `AppEntity` the system can search (id = the tool's catalog id, never renamed).
+- **Run a Blade Tool** (`RunToolIntent`): tool, input and optional `name=value` options; returns the text and a short spoken line.
+  It runs the same engine as the page in a hidden web view (`HeadlessEngine`, `BladeHeadless.run` in `src/core/headless.js`), with the same
+  bridge, so a Pro tool stays locked unless Pro is owned. Tools that need or make files are not offered (Siri has no file picker here).
+- Typed intents with their own parameters for the network checks: DNS lookup, certificate check, port check, domain registration and
+  connection timing. All Pro; five Siri phrases in `BladeShortcuts` (every intent also shows up in Shortcuts).
+- Tests (`apple/Tests/IntentsTests.swift`, run in the guest on iOS and macOS): catalog, search, option parsing, a free tool, a generator, a
+  locked Pro tool, and a native tool refused without Pro.
+- Not done yet: Spotlight indexing of the tool entities, localised tool names for Siri, an Android equivalent (App Functions).
+
 ## Android app (`android/`)
 
 Kotlin and Jetpack Compose around a WebView. Minimum Android 8. One codebase, one `direct` flavour (sideloaded APK via the android-sideload repo flow); `direct` is

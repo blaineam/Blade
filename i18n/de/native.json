@@ -32,5 +32,8 @@
  "0 uses the usual port for the protocol and security.": "0 verwendet den üblichen Port für Protokoll und Sicherheit.",
  "Local Network Scan": "Scan des lokalen Netzwerks",
  "List the devices on your own network that answer on a few common ports. Leave the range empty to scan this network. Only your own network.": "Liste die Geräte in deinem eigenen Netzwerk auf, die an einigen gängigen Ports antworten. Lass den Bereich leer, um dieses Netzwerk zu scannen. Nur dein eigenes Netzwerk.",
- "Up to 16, like 22,80,443,445. Empty uses 22, 80, 443 and 445.": "Bis zu 16, etwa 22,80,443,445. Leer verwendet 22, 80, 443 und 445."
+ "Up to 16, like 22,80,443,445. Empty uses 22, 80, 443 and 445.": "Bis zu 16, etwa 22,80,443,445. Leer verwendet 22, 80, 443 und 445.",
+ "This tool does not exist.": "Dieses Werkzeug gibt es nicht.",
+ "This tool needs a file, so it cannot run from Siri or Shortcuts.": "Dieses Werkzeug braucht eine Datei und lässt sich deshalb nicht über Siri oder Kurzbefehle ausführen.",
+ "This tool makes a file, so it cannot run from Siri or Shortcuts.": "Dieses Werkzeug erzeugt eine Datei und lässt sich deshalb nicht über Siri oder Kurzbefehle ausführen."
 }

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Apple: App Intents. Siri, Shortcuts and Spotlight can run 763 tools (Run a Blade Tool with a searchable tool entity and options) and the network checks as typed intents (DNS lookup, certificate check, port check, domain registration, connection timing), with five Siri phrases. A hidden web view runs the same engine as the page, so Pro tools stay locked. Tool manifest written by the web build; headless runner in `src/core/headless.js`; guest tests green on iOS (12 unit, 10 UI) and macOS.
+
 - Apple: native tools group 2 (registration lookup via RDAP, mail server test with STARTTLS through a stream task, local network scan) in BladeKit with unit tests (43 in all). The STARTTLS upgrade is not unit tested on Apple yet.
 
 - Native tools group 2 on Android: Domain and IP Registration Lookup (RDAP), Mail Server Test (SMTP/IMAP/POP3, STARTTLS, certificate; no login, no mail sent) and Local Network Scan (own network only, /24 at most, 16 ports at most), with nine-language strings, safety rules and unit tests (local RDAP, SMTP/IMAP/POP3 and TLS servers). Emulator runs on the NAS with the newest code: three images 13/13; Android 8 skips the bridge cases because its stock WebView is too old for the bridge (as before).

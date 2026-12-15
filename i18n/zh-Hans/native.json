@@ -32,5 +32,8 @@
  "0 uses the usual port for the protocol and security.": "0 表示使用该协议和安全方式的常用端口。",
  "Local Network Scan": "本地网络扫描",
  "List the devices on your own network that answer on a few common ports. Leave the range empty to scan this network. Only your own network.": "列出您自己的网络中在几个常用端口上有响应的设备。范围留空则扫描当前网络。仅限您自己的网络。",
- "Up to 16, like 22,80,443,445. Empty uses 22, 80, 443 and 445.": "最多 16 个，如 22,80,443,445。留空则使用 22、80、443 和 445。"
+ "Up to 16, like 22,80,443,445. Empty uses 22, 80, 443 and 445.": "最多 16 个，如 22,80,443,445。留空则使用 22、80、443 和 445。",
+ "This tool does not exist.": "此工具不存在。",
+ "This tool needs a file, so it cannot run from Siri or Shortcuts.": "此工具需要文件，因此无法通过 Siri 或快捷指令运行。",
+ "This tool makes a file, so it cannot run from Siri or Shortcuts.": "此工具会生成文件，因此无法通过 Siri 或快捷指令运行。"
 }

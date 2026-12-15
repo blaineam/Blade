@@ -128,4 +128,14 @@ export default [
     opts: [{ id: 'languages', type: 'text', label: msg('Languages'), help: msg('Leave empty to detect the language. Or list codes like en-US, de-DE, fr-FR.'), default: '' }],
     run: (input, o) => call('native-ocr', input, o),
   },
+  {
+    ...base, cat: 'media', in: 'none', folder: true, platforms: ['apple'], id: 'native-transcode', name: msg('Batch Convert Video and Audio'),
+    desc: msg('Pick a folder and convert every video in it with your device’s hardware encoder. Results go in a new folder; your originals are never touched.'),
+    tags: ['transcode', 'batch convert', 'video compress', 'hevc', 'h264', 'mp4', 'extract audio', 'folder', 'hardware'],
+    opts: [
+      { id: 'preset', type: 'select', label: msg('Convert to'), default: 'h264-1080', choices: [['h264-1080', 'H.264, 1080p'], ['h264-720', 'H.264, 720p'], ['hevc-1080', 'HEVC, 1080p (smaller)'], ['hevc-4k', 'HEVC, 4K'], ['audio-m4a', 'Audio only (M4A)']] },
+      { id: 'overwrite', type: 'bool', label: msg('Replace files converted before'), default: false },
+    ],
+    run: (input, o) => call('native-transcode', input, o),
+  },
 ];

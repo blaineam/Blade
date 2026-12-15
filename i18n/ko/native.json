@@ -56,5 +56,14 @@
  "Read Text from Images (OCR)": "이미지에서 글자 읽기(OCR)",
  "Pick a folder and read the text in every image in it, on this device. Nothing is uploaded. Shows the text for each picture.": "폴더를 고르면 안에 있는 모든 이미지의 글자를 이 기기에서 읽습니다. 아무것도 업로드하지 않습니다. 사진마다 글자를 보여 줍니다.",
  "Languages": "언어",
- "Leave empty to detect the language. Or list codes like en-US, de-DE, fr-FR.": "비워 두면 언어를 자동으로 감지합니다. en-US, de-DE, fr-FR처럼 코드를 나열할 수도 있습니다."
+ "Leave empty to detect the language. Or list codes like en-US, de-DE, fr-FR.": "비워 두면 언어를 자동으로 감지합니다. en-US, de-DE, fr-FR처럼 코드를 나열할 수도 있습니다.",
+ "Batch Convert Video and Audio": "동영상·오디오 일괄 변환",
+ "Pick a folder and convert every video in it with your device’s hardware encoder. Results go in a new folder; your originals are never touched.": "폴더를 고르면 안에 있는 모든 동영상을 기기의 하드웨어 인코더로 변환합니다. 결과는 새 폴더에 저장되며 원본은 건드리지 않습니다.",
+ "Convert to": "변환 형식",
+ "H.264, 1080p": "H.264, 1080p",
+ "H.264, 720p": "H.264, 720p",
+ "HEVC, 1080p (smaller)": "HEVC, 1080p(더 작음)",
+ "HEVC, 4K": "HEVC, 4K",
+ "Audio only (M4A)": "오디오만(M4A)",
+ "Replace files converted before": "이전에 변환한 파일 바꾸기"
 }

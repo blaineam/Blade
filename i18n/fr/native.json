@@ -56,5 +56,14 @@
  "Read Text from Images (OCR)": "Lire le texte des images (OCR)",
  "Pick a folder and read the text in every image in it, on this device. Nothing is uploaded. Shows the text for each picture.": "Choisissez un dossier et lisez le texte de chaque image, sur cet appareil. Rien n’est envoyé. Affiche le texte de chaque image.",
  "Languages": "Langues",
- "Leave empty to detect the language. Or list codes like en-US, de-DE, fr-FR.": "Laissez vide pour détecter la langue. Ou indiquez des codes comme en-US, de-DE, fr-FR."
+ "Leave empty to detect the language. Or list codes like en-US, de-DE, fr-FR.": "Laissez vide pour détecter la langue. Ou indiquez des codes comme en-US, de-DE, fr-FR.",
+ "Batch Convert Video and Audio": "Convertir vidéo et audio par lot",
+ "Pick a folder and convert every video in it with your device’s hardware encoder. Results go in a new folder; your originals are never touched.": "Choisissez un dossier et convertissez chaque vidéo avec l’encodeur matériel de votre appareil. Les résultats vont dans un nouveau dossier ; vos originaux ne sont jamais modifiés.",
+ "Convert to": "Convertir en",
+ "H.264, 1080p": "H.264, 1080p",
+ "H.264, 720p": "H.264, 720p",
+ "HEVC, 1080p (smaller)": "HEVC, 1080p (plus léger)",
+ "HEVC, 4K": "HEVC, 4K",
+ "Audio only (M4A)": "Audio seul (M4A)",
+ "Replace files converted before": "Remplacer les fichiers déjà convertis"
 }

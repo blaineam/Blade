@@ -49,7 +49,7 @@ test('native tools never run by themselves: only the Run button starts them', as
 
 test('folder tools stay out of Siri and Shortcuts, and a tool one app cannot do is not listed there', async () => {
   const folder = native.filter((t) => t.folder).map((t) => t.id).sort();
-  assert.deepEqual(folder, ['native-bulk-rename', 'native-duplicates', 'native-ocr']);
+  assert.deepEqual(folder, ['native-bulk-rename', 'native-duplicates', 'native-ocr', 'native-transcode']);
   const { runHeadless } = await import('../src/core/headless.js');
   for (const id of folder) await assert.rejects(runHeadless(id, '', {}), /cannot run from Siri/);
   const ocr = native.find((t) => t.id === 'native-ocr');

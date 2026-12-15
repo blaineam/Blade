@@ -56,5 +56,14 @@
  "Read Text from Images (OCR)": "画像の文字を読み取る（OCR）",
  "Pick a folder and read the text in every image in it, on this device. Nothing is uploaded. Shows the text for each picture.": "フォルダを選び、中のすべての画像の文字をこのデバイス上で読み取ります。何もアップロードしません。画像ごとに文字を表示します。",
  "Languages": "言語",
- "Leave empty to detect the language. Or list codes like en-US, de-DE, fr-FR.": "空のままなら言語を自動で判定します。en-US、de-DE、fr-FR のようにコードを並べることもできます。"
+ "Leave empty to detect the language. Or list codes like en-US, de-DE, fr-FR.": "空のままなら言語を自動で判定します。en-US、de-DE、fr-FR のようにコードを並べることもできます。",
+ "Batch Convert Video and Audio": "動画と音声の一括変換",
+ "Pick a folder and convert every video in it with your device’s hardware encoder. Results go in a new folder; your originals are never touched.": "フォルダを選び、中のすべての動画をデバイスのハードウェアエンコーダで変換します。結果は新しいフォルダに保存され、元のファイルには手を加えません。",
+ "Convert to": "変換先",
+ "H.264, 1080p": "H.264、1080p",
+ "H.264, 720p": "H.264、720p",
+ "HEVC, 1080p (smaller)": "HEVC、1080p（より小さい）",
+ "HEVC, 4K": "HEVC、4K",
+ "Audio only (M4A)": "音声のみ（M4A）",
+ "Replace files converted before": "以前に変換したファイルを置き換える"
 }

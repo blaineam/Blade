@@ -56,5 +56,14 @@
  "Read Text from Images (OCR)": "识别图片中的文字（OCR）",
  "Pick a folder and read the text in every image in it, on this device. Nothing is uploaded. Shows the text for each picture.": "选择一个文件夹，在本设备上识别其中每张图片里的文字。不会上传任何内容。逐张显示识别出的文字。",
  "Languages": "语言",
- "Leave empty to detect the language. Or list codes like en-US, de-DE, fr-FR.": "留空则自动检测语言。也可以列出 en-US、de-DE、fr-FR 这样的代码。"
+ "Leave empty to detect the language. Or list codes like en-US, de-DE, fr-FR.": "留空则自动检测语言。也可以列出 en-US、de-DE、fr-FR 这样的代码。",
+ "Batch Convert Video and Audio": "批量转换视频和音频",
+ "Pick a folder and convert every video in it with your device’s hardware encoder. Results go in a new folder; your originals are never touched.": "选择一个文件夹，用设备的硬件编码器转换其中的每个视频。结果放在新文件夹中，原文件不会被改动。",
+ "Convert to": "转换为",
+ "H.264, 1080p": "H.264，1080p",
+ "H.264, 720p": "H.264，720p",
+ "HEVC, 1080p (smaller)": "HEVC，1080p（更小）",
+ "HEVC, 4K": "HEVC，4K",
+ "Audio only (M4A)": "仅音频（M4A）",
+ "Replace files converted before": "替换之前已转换的文件"
 }

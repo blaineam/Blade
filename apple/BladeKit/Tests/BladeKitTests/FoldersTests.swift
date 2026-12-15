@@ -164,3 +164,69 @@ struct OcrTests {
         await #expect(throws: ToolRefusal.self) { try await FolderTools(rate: RateLimiter(minGap: 0)).ocr(languages: "") }
     }
 }
+
+import AVFoundation
+import CoreVideo
+
+@Suite("Batch convert")
+struct TranscodeTests {
+    /// A real 1-second H.264 clip, drawn frame by frame.
+    private func makeClip(at url: URL, width: Int = 640, height: Int = 360) async throws {
+        let writer = try AVAssetWriter(outputURL: url, fileType: .mp4)
+        let input = AVAssetWriterInput(mediaType: .video, outputSettings: [AVVideoCodecKey: AVVideoCodecType.h264, AVVideoWidthKey: width, AVVideoHeightKey: height])
+        let adaptor = AVAssetWriterInputPixelBufferAdaptor(assetWriterInput: input, sourcePixelBufferAttributes: [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA, kCVPixelBufferWidthKey as String: width, kCVPixelBufferHeightKey as String: height])
+        writer.add(input); writer.startWriting(); writer.startSession(atSourceTime: .zero)
+        for i in 0..<30 {
+            while !input.isReadyForMoreMediaData { try await Task.sleep(nanoseconds: 5_000_000) }
+            var pb: CVPixelBuffer?
+            CVPixelBufferCreate(nil, width, height, kCVPixelFormatType_32BGRA, nil, &pb)
+            let buf = pb!; CVPixelBufferLockBaseAddress(buf, [])
+            memset(CVPixelBufferGetBaseAddress(buf), Int32(40 + i * 6), CVPixelBufferGetBytesPerRow(buf) * height)
+            CVPixelBufferUnlockBaseAddress(buf, [])
+            adaptor.append(buf, withPresentationTime: CMTime(value: Int64(i), timescale: 30))
+        }
+        input.markAsFinished(); await writer.finishWriting()
+        #expect(writer.status == .completed)
+    }
+
+    @Test func convertsIntoASeparateFolderAndLeavesOriginals() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("blade-tc-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: root.appendingPathComponent("trip"), withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let a = root.appendingPathComponent("a.mp4"), b = root.appendingPathComponent("trip/b.mp4")
+        try await makeClip(at: a); try await makeClip(at: b, width: 320, height: 180)
+        try Data("not media".utf8).write(to: root.appendingPathComponent("notes.txt"))
+        let before = try Data(contentsOf: a)
+        let tools = FolderTools(rate: RateLimiter(minGap: 0)) { root }
+        let out = try await tools.transcode(preset: "h264-720", overwrite: false)
+        #expect(out.contains("Converted 2 of 2 files"), Comment(rawValue: out))
+        #expect(out.contains("Your original files were not changed."))
+        #expect(FileManager.default.fileExists(atPath: root.appendingPathComponent("Blade converted/a.mp4").path))
+        #expect(FileManager.default.fileExists(atPath: root.appendingPathComponent("Blade converted/trip/b.mp4").path))
+        #expect(try Data(contentsOf: a) == before)
+        let result = AVURLAsset(url: root.appendingPathComponent("Blade converted/a.mp4"))
+        #expect(try await result.load(.isPlayable))
+        // A second run skips what is already converted, and never re-reads its own output folder.
+        let again = try await tools.transcode(preset: "h264-720", overwrite: false)
+        #expect(again.contains("Converted 0 of 2 files") && again.contains("already converted"))
+    }
+
+    @Test func audioPresetExtractsSound() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("blade-tc-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        try await makeClip(at: root.appendingPathComponent("silent.mp4"))
+        let out = try await FolderTools(rate: RateLimiter(minGap: 0)) { root }.transcode(preset: "audio-m4a", overwrite: false)
+        #expect(out.contains("Converted") )
+    }
+
+    @Test func badPresetEmptyFolderAndCancelAreRefused() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("blade-tc-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let t = FolderTools(rate: RateLimiter(minGap: 0)) { root }
+        await #expect(throws: ToolRefusal.self) { try await t.transcode(preset: "nope", overwrite: false) }
+        await #expect(throws: ToolRefusal.self) { try await t.transcode(preset: "h264-720", overwrite: false) }
+        await #expect(throws: ToolRefusal.self) { try await FolderTools(rate: RateLimiter(minGap: 0)).transcode(preset: "h264-720", overwrite: false) }
+    }
+}

@@ -1,6 +1,7 @@
 import AppIntents
 import BladeKit
 import Foundation
+import UniformTypeIdentifiers
 
 // MARK: The tool as an entity
 
@@ -107,6 +108,51 @@ struct PingHostIntent: AppIntent {
     func perform() async throws -> some ReturnsValue<String> & ProvidesDialog { answer(try await runNative("native-ping", host, ["port": .number(Double(port)), "count": .number(4)])) }
 }
 
+// MARK: Pictures in, pictures out (Siri and Shortcuts hand over files, so these do not need the folder picker)
+
+enum EnlargeFactor: Int, AppEnum {
+    case double = 2, triple = 3, quadruple = 4
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Enlarge by"
+    static let caseDisplayRepresentations: [EnlargeFactor: DisplayRepresentation] = [.double: "2x", .triple: "3x", .quadruple: "4x"]
+}
+
+/// Runs a picture job off the main actor after checking Pro, with the errors Siri can say.
+private func pictureJob(_ work: @escaping @Sendable () throws -> Data) async throws -> Data {
+    do {
+        try await StoreEntitlements(onChange: {}).requirePro()
+        return try await Task.detached(priority: .userInitiated) { try work() }.value
+    } catch { throw IntentFailure.from(error) }
+}
+
+struct RemoveBackgroundIntent: AppIntent {
+    static let title: LocalizedStringResource = "Remove Image Background"
+    static let description = IntentDescription("Cuts the main subject out of a picture on this device and returns it as a PNG with a transparent background. Nothing is uploaded.", categoryName: "Images")
+    @Parameter(title: "Image", supportedContentTypes: [.image]) var image: IntentFile
+    static var parameterSummary: some ParameterSummary { Summary("Remove the background from \(\.$image)") }
+
+    func perform() async throws -> some ReturnsValue<IntentFile> & ProvidesDialog {
+        let data = image.data
+        let name = ((image.filename as NSString).deletingPathExtension as String) + "-cutout.png"
+        let png = try await pictureJob { try SingleImage.removeBackground(data) }
+        return .result(value: IntentFile(data: png, filename: name, type: .png), dialog: "The background is removed.")
+    }
+}
+
+struct EnlargeImageIntent: AppIntent {
+    static let title: LocalizedStringResource = "Enlarge Image"
+    static let description = IntentDescription("Makes a picture 2, 3 or 4 times bigger with high-quality resampling and returns it as a PNG. It does not add detail that is not there.", categoryName: "Images")
+    @Parameter(title: "Image", supportedContentTypes: [.image]) var image: IntentFile
+    @Parameter(title: "Enlarge by", default: .double) var factor: EnlargeFactor
+    static var parameterSummary: some ParameterSummary { Summary("Enlarge \(\.$image) by \(\.$factor)") }
+
+    func perform() async throws -> some ReturnsValue<IntentFile> & ProvidesDialog {
+        let data = image.data, scale = factor.rawValue
+        let name = ((image.filename as NSString).deletingPathExtension as String) + "-\(scale)x.png"
+        let png = try await pictureJob { try SingleImage.enlarge(data, scale: scale) }
+        return .result(value: IntentFile(data: png, filename: name, type: .png), dialog: "The picture is enlarged.")
+    }
+}
+
 // MARK: Siri phrases
 
 struct BladeShortcuts: AppShortcutsProvider {
@@ -115,6 +161,8 @@ struct BladeShortcuts: AppShortcutsProvider {
         AppShortcut(intent: LookUpDNSIntent(), phrases: ["Look up DNS in \(.applicationName)", "DNS lookup with \(.applicationName)"], shortTitle: "DNS Lookup", systemImageName: "network")
         AppShortcut(intent: CheckCertificateIntent(), phrases: ["Check a certificate with \(.applicationName)", "Check a server certificate in \(.applicationName)"], shortTitle: "Check Certificate", systemImageName: "lock.shield")
         AppShortcut(intent: CheckPortsIntent(), phrases: ["Check ports with \(.applicationName)", "Check open ports in \(.applicationName)"], shortTitle: "Check Ports", systemImageName: "point.3.connected.trianglepath.dotted")
+        AppShortcut(intent: RemoveBackgroundIntent(), phrases: ["Remove a background with \(.applicationName)", "Cut out a picture in \(.applicationName)"], shortTitle: "Remove Background", systemImageName: "person.crop.rectangle")
+        AppShortcut(intent: EnlargeImageIntent(), phrases: ["Enlarge a picture with \(.applicationName)", "Make a picture bigger in \(.applicationName)"], shortTitle: "Enlarge Image", systemImageName: "arrow.up.left.and.arrow.down.right")
         AppShortcut(intent: LookUpRegistrationIntent(), phrases: ["Look up a domain in \(.applicationName)", "Who owns a domain in \(.applicationName)"], shortTitle: "Domain Lookup", systemImageName: "globe")
     }
 }

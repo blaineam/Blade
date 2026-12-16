@@ -103,4 +103,15 @@ struct ImagesTests {
         #expect(out.contains("of 1 images on this device"))
         #expect(out.contains("Your original files were not changed."))
     }
+
+    @Test func singlePictureForSiriEnlargesAndRefusesBadInput() throws {
+        let root = try makeRoot(); defer { try? FileManager.default.removeItem(at: root) }
+        let f = root.appendingPathComponent("a.png"); try writePNG(f, width: 30, height: 20)
+        let big = try SingleImage.enlarge(Data(contentsOf: f), scale: 3)
+        let out = root.appendingPathComponent("out.png"); try big.write(to: out)
+        #expect(size(out)! == (90, 60))
+        #expect(throws: ToolRefusal.self) { try SingleImage.enlarge(Data("not a picture".utf8), scale: 2) }
+        #expect(throws: ToolRefusal.self) { try SingleImage.enlarge(Data(contentsOf: f), scale: 9) }
+        #expect(throws: ToolRefusal.self) { try SingleImage.removeBackground(Data("nope".utf8)) }
+    }
 }

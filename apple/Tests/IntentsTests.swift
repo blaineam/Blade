@@ -1,4 +1,6 @@
+import AppIntents
 import BladeKit
+import UniformTypeIdentifiers
 import XCTest
 @testable import Blade
 
@@ -69,5 +71,21 @@ final class IntentsTests: XCTestCase {
         // A bad MAC proves the call reached the shell's own validation, without sending any packet.
         do { _ = try await HeadlessEngine().run(tool: "native-wake-on-lan", input: "nonsense", options: [:]); XCTFail("accepted a bad MAC") }
         catch let error as IntentFailure { if case .failed(let m) = error { XCTAssertTrue(m.contains("MAC address"), m) } else { XCTFail("\(error)") } }
+    }
+
+    func testPictureIntentsNeedProAndHandPicturesThrough() async throws {
+        let intent = RemoveBackgroundIntent()
+        intent.image = IntentFile(data: Data("x".utf8), filename: "a.png", type: .png)
+        do { _ = try await intent.perform(); XCTFail("ran without Pro") }
+        catch let error as IntentFailure { if case .failed(let m) = error { XCTAssertTrue(m.contains("Blade Pro"), m) } else { XCTFail("\(error)") } }
+        UserDefaults.standard.set(true, forKey: "BladeProUnlocked")
+        defer { UserDefaults.standard.set(false, forKey: "BladeProUnlocked") }
+        // With Pro, a file that is not a picture is refused by the engine itself, which proves the call went through.
+        do { _ = try await intent.perform(); XCTFail("accepted a non-picture") }
+        catch let error as IntentFailure { if case .failed(let m) = error { XCTAssertTrue(m.contains("not a picture"), m) } else { XCTFail("\(error)") } }
+        let enlarge = EnlargeImageIntent()
+        enlarge.image = IntentFile(data: Data("x".utf8), filename: "a.png", type: .png)
+        enlarge.factor = .triple
+        do { _ = try await enlarge.perform(); XCTFail("accepted a non-picture") } catch is IntentFailure {}
     }
 }

@@ -111,7 +111,13 @@ Safety rules (enforced in the shell, tested in `NativeToolsTest`): a tool acts o
 loopback, link-local and carrier-grade ranges count as local), so there is no internet-wide scanning; Wake-on-LAN refuses non-local
 targets; one run per tool at a time with a one-second gap; ping is limited to 10 tries; request bodies and responses are size capped;
 the bridge refuses unknown tool ids, untrusted origins and sub-frames, oversized input and anything without Pro. The tool pages carry the
-consent line "use it only on hosts you own or may test". Refusal messages come from the shell in English for now (translating them is open).
+consent line "use it only on hosts you own or may test". The shells send refusal messages in English; the page translates the fixed ones into the person's language (`SHELL_MESSAGES` in `src/tools/native.js`, nine languages, test in `native-tools.test.mjs`). The result reports themselves (for example "Enlarged 3 of 3 images ...") and Siri's own spoken lines are still English only.
+
+## Android: launcher shortcuts and tool links
+
+Android has no App Intents. The nearest equivalent is `blade://tool/<tool id>` links (a plain id only; `DeepLinks.toolPath` rejects anything else and passes nothing else on)
+that open that tool's page, plus four launcher shortcuts that use them: Remove Image Backgrounds, Enlarge Images, Read Text from Images and DNS Lookup. The shortcut names are
+translated in all nine languages (`res/values-*/strings.xml`). Pro tools still show the paywall there unless Pro is unlocked. There is no voice or assistant integration on Android yet.
 
 ## Siri, Shortcuts and Apple Intelligence (App Intents, Apple apps)
 
@@ -125,6 +131,8 @@ The Apple app exposes the tools through App Intents (`apple/App/Intents/`), so S
   bridge, so a Pro tool stays locked unless Pro is owned. Tools that need or make files are not offered (Siri has no file picker here).
 - Typed intents with their own parameters for the network checks: DNS lookup, certificate check, port check, domain registration and
   connection timing. All Pro; five Siri phrases in `BladeShortcuts` (every intent also shows up in Shortcuts).
+- **Remove Image Background** and **Enlarge Image** are typed intents that take a picture file (not a folder) and return a PNG, so Siri and Shortcuts can run them
+  (`SingleImage` in BladeKit, the same code as the folder tools). They need Blade Pro like every native tool, and each has a Siri phrase.
 - Tests (`apple/Tests/IntentsTests.swift`, run in the guest on iOS and macOS): catalog, search, option parsing, a free tool, a generator, a
   locked Pro tool, and a native tool refused without Pro.
 - Not done yet: Spotlight indexing of the tool entities, localised tool names for Siri, an Android equivalent (App Functions).

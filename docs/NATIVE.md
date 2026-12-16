@@ -189,3 +189,7 @@ is read and clicked with JavaScript and UiAutomator is used only for native widg
 content from the shell, so the download case checks the saved file's size; a lost tap on the key dialog is retried.
 
 Result of the last confirmation run: all four images, two passes, 8 of 8 clean (WEDGES=0).
+
+## Android version codes
+
+Every release file has its own `versionCode` so an index that tracks versions by code (F-Droid) never sees two files with the same one: `base * 10 + offset`, with offsets armeabi-v7a 1, x86 2, x86_64 3, arm64-v8a 4 and universal (CI only) 0. `base` is `-PbladeVersionCode`. `VersionCodes` in `android/core` holds the formula, `VersionCodesTest` checks that the codes differ and that a higher base always gives a higher code for every file, and that `app/build.gradle.kts` uses the same offsets. Never change the offsets once a build is published.

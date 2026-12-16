@@ -1,3 +1,5 @@
+import com.android.build.api.variant.FilterConfiguration
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
@@ -109,3 +111,18 @@ val fetchModels = tasks.register<Exec>("fetchModels") {
     commandLine("bash", "${rootDir}/scripts/fetch-models.sh")
 }
 tasks.named("preBuild") { dependsOn(fetchTessdata, fetchModels) }
+
+// Every file gets its own versionCode, so an index that tracks versions by code (F-Droid) never sees two files with the same one:
+//   code = base * 10 + offset, offsets: universal 0, armeabi-v7a 1, x86 2, x86_64 3, arm64-v8a 4.
+// A higher base always gives a higher code for every file, and arm64 wins when several files fit a device. Keep in step with
+// VersionCodes in android/core (a unit test fails if these offsets drift).
+val abiOffsets = mapOf("armeabi-v7a" to 1, "x86" to 2, "x86_64" to 3, "arm64-v8a" to 4)
+androidComponents {
+    onVariants { variant ->
+        val base = (project.findProperty("bladeVersionCode") as String?)?.toInt() ?: 1
+        variant.outputs.forEach { output ->
+            val abi = output.filters.firstOrNull { it.filterType == FilterConfiguration.FilterType.ABI }?.identifier
+            output.versionCode.set(base * 10 + (abiOffsets[abi] ?: 0))
+        }
+    }
+}

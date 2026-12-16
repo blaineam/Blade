@@ -28,6 +28,6 @@ download plus the components it unpacks when it installs). It works fully offlin
 - Release builds are split only when a task name contains "Release". Debug builds stay one universal APK, because CI, the emulator suites and the Soren runs install a single file.
   Pass `-PbladeUniversal=true` to also write a universal release APK; that file is for CI and testing only, it is large (about 100 MB), and it is not the release artifact.
 - The native libraries (ONNX Runtime, Tesseract) are stored compressed (`useLegacyPackaging`), which is what keeps each download near 50 MB; Android unpacks them at install.
-- All split APKs share one `versionCode` (a device only ever installs the one that matches it). If the publishing flow needs a distinct code per file, add an offset there.
+- Each file has its own `versionCode`: `base * 10 + offset`, where `base` is `-PbladeVersionCode` (default 1) and the offset is armeabi-v7a 1, x86 2, x86_64 3, arm64-v8a 4 (the CI-only universal file is 0). A higher base always gives a higher code for every file, and arm64 wins when several files fit a device. Build base 7 gives 71, 72, 73 and 74. Publishers must use these codes as they are and add no offset of their own.
 - Measured on 2026-12-15 (unsigned): arm64-v8a 49.5 MB, armeabi-v7a 47.9 MB, x86 52.1 MB, x86_64 52.5 MB. Installing the x86_64 file on an Android 13 emulator took 9.3 to 10.4 s,
   against 11.6 to 15.5 s for the earlier 212 MB universal file that stored its libraries uncompressed.

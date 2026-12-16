@@ -11,6 +11,7 @@ import com.wemiller.blade.nativetools.Imaging
 import com.wemiller.blade.nativetools.RawImage
 import com.wemiller.blade.nativetools.SubjectModel
 import com.wemiller.blade.nativetools.ToolRefusal
+import com.wemiller.blade.nativetools.VersionCodes
 import java.awt.image.BufferedImage
 import java.io.File
 import javax.imageio.ImageIO
@@ -223,5 +224,35 @@ class DeepLinkTest {
         assertEquals(null, com.wemiller.blade.nativetools.DeepLinks.toolPath("https", "tool", listOf("x")))
         assertEquals(null, com.wemiller.blade.nativetools.DeepLinks.toolPath("blade", "license", listOf("x")))
         assertEquals(null, com.wemiller.blade.nativetools.DeepLinks.toolPath(null, null, emptyList()))
+    }
+}
+
+class VersionCodesTest {
+    private val abis = listOf("armeabi-v7a", "x86", "x86_64", "arm64-v8a")
+
+    @Test fun theFourFilesAndTheUniversalOneAllDiffer() {
+        val codes = abis.map { VersionCodes.code(7, it) } + VersionCodes.code(7, null)
+        assertEquals(5, codes.toSet().size)
+        assertEquals(listOf(71, 72, 73, 74), codes.take(4))
+        assertTrue(VersionCodes.code(7, "arm64-v8a") > VersionCodes.code(7, "x86_64"))   // arm64 wins when several fit
+    }
+
+    @Test fun aHigherBaseAlwaysGivesAHigherCodeForEveryFile() {
+        for (base in 1..300) for (a in abis + listOf(null)) for (b in abis + listOf(null)) {
+            assertTrue(VersionCodes.code(base + 1, a) > VersionCodes.code(base, b), "$base $a -> ${base + 1} $b")
+        }
+    }
+
+    @Test fun rejectsAnUnknownAbiAndAnOutOfRangeBase() {
+        assertFailsWith<IllegalArgumentException> { VersionCodes.code(1, "mips") }
+        assertFailsWith<IllegalArgumentException> { VersionCodes.code(0, "x86") }
+    }
+
+    @Test fun theGradleBuildUsesTheSameOffsets() {
+        val gradle = java.io.File("../app/build.gradle.kts").readText()
+        val line = Regex("""val abiOffsets = mapOf\((.*)\)""").find(gradle)!!.groupValues[1]
+        val parsed = Regex(""""([a-z0-9_-]+)" to (\d)""").findAll(line).associate { it.groupValues[1] to it.groupValues[2].toInt() }
+        assertEquals(VersionCodes.OFFSETS, parsed)
+        assertTrue(gradle.contains("base * 10 +"))
     }
 }

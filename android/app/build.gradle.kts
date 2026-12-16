@@ -81,6 +81,8 @@ dependencies {
     implementation("androidx.media3:media3-common:1.11.1")
     // On-device text recognition (Tesseract, Apache 2.0). Language data is fetched by scripts/fetch-tessdata.sh, pinned and checksummed.
     implementation("cz.adaptech.tesseract4android:tesseract4android:4.9.0")
+    // On-device background removal: ONNX Runtime (MIT) runs the U²-Net model fetched by scripts/fetch-models.sh (Apache 2.0).
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.32.0")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.material3:material3")
     androidTestImplementation("androidx.test.ext:junit:1.3.0")
@@ -92,4 +94,7 @@ dependencies {
 val fetchTessdata = tasks.register<Exec>("fetchTessdata") {
     commandLine("bash", "${rootDir}/scripts/fetch-tessdata.sh")
 }
-tasks.named("preBuild") { dependsOn(fetchTessdata) }
+val fetchModels = tasks.register<Exec>("fetchModels") {
+    commandLine("bash", "${rootDir}/scripts/fetch-models.sh")
+}
+tasks.named("preBuild") { dependsOn(fetchTessdata, fetchModels) }

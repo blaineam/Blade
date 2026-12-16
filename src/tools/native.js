@@ -79,10 +79,85 @@ const shellText = (raw) => {
   return SHELL_MESSAGES.has(raw) ? t(raw) : raw;
 };
 
+// Result reports the shells write in English. The page translates them line by line, so the report reads in the person's language.
+const REPORT_LINES = [
+  msg("Enlarged {done} of {total} images {scale}x with high-quality resampling into \"{folder}\" inside {root}: {before} -> {after}."),
+  msg("Cut out the subject in {done} of {total} images on this device, as PNG files with a transparent background in \"{folder}\" inside {root}."),
+  msg("Converted {done} of {total} files with the hardware encoder into \"{folder}\" inside {root}: {before} -> {after}."),
+  msg("Read {n} images in {root} on this device: text found in {k}."),
+  msg("Renamed {done} of {total} files in {root}."),
+  msg("Preview for {root}: {n} of {total} files would be renamed. Nothing has been changed. Turn on Apply to rename them."),
+  msg("Looked at {seen} files ({size}) in {root}: {sets} sets of identical files, {free} could be freed by keeping one of each."),
+  msg("Looked for {label} for {sec} s: {n} found"),
+  msg("Looked for {label} for {sec} s: nothing answered. Devices can take a few seconds to announce; try a longer wait, or check that you are on the same network."),
+  msg("Magic packet for {mac} sent to {target}. A computer that supports Wake-on-LAN should start within a few seconds."),
+  msg("Your original files were not changed."),
+  msg("The folder was too big to finish, so this is a partial answer."),
+  msg("Nothing was changed or deleted."),
+  msg("To undo, rename each file in the list above from its new name back to its old name."),
+  msg("(no text found)"),
+  msg("(could not be read)"),
+  msg("{i}. {n} copies, {size} each"),
+  msg("and {n} more"),
+  msg("Showing the 200 largest of {n} sets."),
+  msg("Skipped {n}:"),
+  msg("Could not rename {n}:"),
+  msg("{rel}: already done, skipped"),
+  msg("{rel}: already converted, skipped"),
+  msg("{rel}: this preset cannot be used for this file, skipped"),
+  msg("{rel}: could not start the converter, skipped"),
+  msg("{rel}: {a} -> {b} in {sec} s (reduced from {w} x {h} to fit in memory)"),
+  msg("{rel}: not enough memory for a picture this large, skipped"),
+  msg("{rel}: {a} -> {b} in {sec} s"),
+  msg("{rel}: failed ({e})"),
+  msg("{rel}: could not be read, skipped"),
+  msg("{rel}: could not be saved, skipped"),
+  msg("{rel}: no subject was found, skipped"),
+  msg("{rel}: would be larger than {n} megapixels, skipped"),
+];
+const REPORT_ENDINGS = [
+  msg(" Skipped {n}."),
+  msg(" Failed {n}."),
+  msg(" It ran out of time, so the rest were left for the next run."),
+  msg(" No subject found in {n}."),
+  msg(" {n} could not be read."),
+  msg(" It took too long, so the rest were skipped."),
+];
+const reportRegex = (template, digits) => new RegExp('^' + template.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{(\w+)\}/g, (_, v) => `(?<${v}>${digits ? '\\d+' : '.+?'})`) + '$');
+const REPORT_LINE_RES = REPORT_LINES.map((tpl) => [reportRegex(tpl, false), tpl]);
+const REPORT_ENDING_RES = REPORT_ENDINGS.map((tpl) => [new RegExp('^(.+?)' + reportRegex(tpl, true).source.slice(1)), tpl]);
+const REPORT_LABEL_KEY = msg('{n} common service types');
+const REPORT_LABEL = /^(\d+) common service types$/;
+const reportLine = (line) => {
+  const endings = [];
+  let rest = line;
+  for (let again = true; again;) {
+    again = false;
+    for (const [re, tpl] of REPORT_ENDING_RES) {
+      const m = re.exec(rest);
+      if (m) { const { n } = m.groups; endings.unshift(t(tpl, { n })); rest = m[1]; again = true; break; }
+    }
+  }
+  for (const [re, tpl] of REPORT_LINE_RES) {
+    const m = re.exec(rest);
+    if (!m) continue;
+    const vars = { ...m.groups };
+    if (vars.label) { const c = REPORT_LABEL.exec(vars.label); if (c) vars.label = t(REPORT_LABEL_KEY, { n: c[1] }); }
+    return t(tpl, vars) + endings.join('');
+  }
+  return line;
+};
+// Only the tools whose output is a report written by the shell. The text-recognition result is the recognised text itself, so only its first line is a report.
+const REPORT_TOOLS = new Set(['native-bulk-rename', 'native-duplicates', 'native-transcode', 'native-upscale', 'native-remove-bg', 'native-mdns', 'native-wake-on-lan']);
+const reportText = (id, raw) => {
+  if (id === 'native-ocr') { const lines = raw.split('\n'); lines[0] = reportLine(lines[0]); return lines.map((l) => (l === '(no text found)' || l === '(could not be read)' ? reportLine(l) : l)).join('\n'); }
+  return REPORT_TOOLS.has(id) ? raw.split('\n').map((l) => { const lead = /^\s*/.exec(l)[0]; return lead + reportLine(l.slice(lead.length)); }).join('\n') : raw;
+};
+
 const call = async (id, input, o) => {
   const native = globalThis.BladeNative;
   if (!native || typeof native.runNative !== 'function') throw new ToolError(msg('This tool only runs in the Blade app.'));
-  try { return String(await native.runNative(id, String(input ?? ''), o)); } catch (e) { throw new ToolError(shellText(e?.message || String(e))); }
+  try { return reportText(id, String(await native.runNative(id, String(input ?? ''), o))); } catch (e) { throw new ToolError(shellText(e?.message || String(e))); }
 };
 
 const base = { cat: 'web', in: 'text', eachLine: false, native: true };

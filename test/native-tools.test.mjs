@@ -70,3 +70,27 @@ test('refusals from the app shell are shown in the person’s language', async (
     assert.equal(await run('No folder was chosen.'), 'No folder was chosen.');
   } finally { setLanguage('en', {}); delete globalThis.BladeNative; }
 });
+
+test('result reports from the app shell are translated line by line', async () => {
+  const { setLanguage } = await import('../src/core/i18n.js');
+  const fs = await import('node:fs');
+  const de = JSON.parse(fs.readFileSync(new URL('../i18n/de/native.json', import.meta.url), 'utf8'));
+  const run = (id, output) => { globalThis.BladeNative = { runNative: async () => output }; return native.find((x) => x.id === id).run('', {}); };
+  try {
+    setLanguage('de', de);
+    const enlarge = 'Enlarged 2 of 3 images 4x with high-quality resampling into "Blade upscaled" inside Pics: 1.2 MB -> 9.8 MB. Skipped 1.\nYour original files were not changed.\n\na/b.jpg: 600 KB -> 4.9 MB in 1.2 s\nc.png: already done, skipped\nd.heic: failed (Disk full)';
+    assert.equal(await run('native-upscale', enlarge),
+      'Vergrößert: 2 von 3 Bildern auf das 4-Fache mit hochwertiger Neuberechnung, abgelegt in „Blade upscaled“ in Pics: 1.2 MB -> 9.8 MB. 1 übersprungen.\nDeine Originaldateien wurden nicht verändert.\n\na/b.jpg: 600 KB -> 4.9 MB in 1.2 s\nc.png: bereits erledigt, übersprungen\nd.heic: fehlgeschlagen (Disk full)');
+    assert.match(await run('native-remove-bg', 'Cut out the subject in 1 of 2 images on this device, as PNG files with a transparent background in "Blade cutouts" inside Pics. No subject found in 1. Failed 1.\nx.jpg: no subject was found, skipped'),
+      /^Das Motiv wurde in 1 von 2 Bildern .* in Pics\. Bei 1 wurde kein Motiv gefunden\. 1 fehlgeschlagen\.\nx\.jpg: Kein Motiv gefunden, übersprungen$/);
+    assert.equal((await run('native-duplicates', 'Looked at 9 files (1 KB) in D: 2 sets of identical files, 1 KB could be freed by keeping one of each.\n\n1. 2 copies, 1 KB each\n   and 3 more\n\nNothing was changed or deleted.')).split('\n').slice(2).join('|'), '1. 2 Kopien, je 1 KB|   und 3 weitere||Es wurde nichts verändert oder gelöscht.');
+    assert.match(await run('native-mdns', 'Looked for 5 common service types for 3 s: 2 found\nTV  _airplay._tcp'), /^5 gängige Diensttypen 3 s lang gesucht: 2 gefunden\nTV/);
+    // The text found in pictures is never touched, only the report line.
+    assert.equal(await run('native-ocr', 'Read 2 images in P on this device: text found in 1.\n\n== a.png ==\nand 5 more\n(no text found)'),
+      '2 Bilder in P auf diesem Gerät gelesen: In 1 wurde Text gefunden.\n\n== a.png ==\nand 5 more\n(kein Text gefunden)');
+    // A web response is never touched.
+    assert.equal(await run('native-http-request', 'and 5 more\nNothing was changed or deleted.'), 'and 5 more\nNothing was changed or deleted.');
+    setLanguage('en', {});
+    assert.equal(await run('native-upscale', enlarge), enlarge);
+  } finally { setLanguage('en', {}); delete globalThis.BladeNative; }
+});

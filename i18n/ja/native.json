@@ -65,5 +65,19 @@
  "HEVC, 1080p (smaller)": "HEVC、1080p（より小さい）",
  "HEVC, 4K": "HEVC、4K",
  "Audio only (M4A)": "音声のみ（M4A）",
- "Replace files converted before": "以前に変換したファイルを置き換える"
+ "Replace files converted before": "以前に変換したファイルを置き換える",
+ "Enlarge Images (Upscale)": "画像を拡大(アップスケール)",
+ "Pick a folder and enlarge every image 2x, 3x or 4x with high-quality resampling and sharpening. Copies go in a new folder; originals are untouched.": "フォルダを選び、すべての画像を高品質なリサンプリングとシャープ化で 2 倍、3 倍、4 倍に拡大します。コピーは新しいフォルダに保存され、元のファイルは変更されません。",
+ "Enlarge by": "拡大率",
+ "2x": "2 倍",
+ "3x": "3 倍",
+ "4x": "4 倍",
+ "Sharpen the result a little": "結果を少しシャープにする",
+ "Save as": "保存形式",
+ "PNG (lossless)": "PNG(可逆)",
+ "JPEG (smaller)": "JPEG(小さめ)",
+ "Replace images enlarged before": "以前に拡大した画像を置き換える",
+ "Remove Image Backgrounds": "画像の背景を削除",
+ "Pick a folder and cut the main subject out of every picture, on this device. Results are PNG files with a transparent background in a new folder.": "フォルダを選び、このデバイス上ですべての画像から主役を切り抜きます。結果は背景が透明な PNG ファイルとして新しいフォルダに保存されます。",
+ "Replace cutouts made before": "以前に作成した切り抜きを置き換える"
 }

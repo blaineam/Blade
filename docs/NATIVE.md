@@ -94,6 +94,14 @@ export presets on Apple (H.264 1080p/720p, HEVC 1080p/4K, M4A), MediaCodec throu
 Results go into a "Blade converted" folder inside the picked one, mirroring the sub-folders; originals are never touched, files already converted are skipped unless "Replace files
 converted before" is on, and the tool's own output folder is never read as input. Caps: 200 files, three hours; one file at a time. Android copies the result through the app cache before
 writing it into the folder, so it needs free space for one converted file. Media3 is Apache 2.0, has no Play services dependency and contacts nothing.
+**Enlarge Images (Upscale)** enlarges every image in the picked folder tree 2x, 3x or 4x with Lanczos resampling and an optional light sharpen, saved as PNG or JPEG into a "Blade upscaled" folder
+(`name-2x.png`); originals are never touched, finished copies are skipped unless "Replace images enlarged before" is on, and the tool's own folders are never read as input. This is
+high-quality resampling, not an AI model: it makes a picture bigger and clean, it does not invent detail. Apple uses Core Image (Lanczos scale and unsharp mask, results up to 64 megapixels); Android
+uses its own pure-Kotlin Lanczos in `Imaging.kt` (premultiplied alpha, only a few resampled rows in memory at a time, results up to 36 megapixels; larger ones are skipped and listed). Camera rotation is applied.
+**Remove Image Backgrounds** cuts the main subject out of every image and saves a PNG with a transparent background into a "Blade cutouts" folder. Apple uses Vision's foreground
+instance mask (the system's own model, nothing bundled). Android runs U²-Net "u2netp" (Apache 2.0, 4.6 MB) on ONNX Runtime (MIT) inside the app, with the model fetched at build time by
+`android/scripts/fetch-models.sh` at a pinned checksum (not in git); Blade's ONNX Runtime manifest entries for telemetry and network state are removed. Pictures with no clear subject are
+listed and skipped, not saved. Android reduces pictures over 16 megapixels by whole halvings before the cutout and says so in the report. Both cap at 500 images and one hour.
 Native tools never run by themselves in the page: only the Run button starts one (typing or opening the tool does not fire a lookup or a picker).
 Not possible in an app: **traceroute** (needs raw ICMP or TTL replies, which neither Android nor iOS gives apps).
 

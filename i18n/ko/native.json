@@ -65,5 +65,19 @@
  "HEVC, 1080p (smaller)": "HEVC, 1080p(더 작음)",
  "HEVC, 4K": "HEVC, 4K",
  "Audio only (M4A)": "오디오만(M4A)",
- "Replace files converted before": "이전에 변환한 파일 바꾸기"
+ "Replace files converted before": "이전에 변환한 파일 바꾸기",
+ "Enlarge Images (Upscale)": "이미지 확대(업스케일)",
+ "Pick a folder and enlarge every image 2x, 3x or 4x with high-quality resampling and sharpening. Copies go in a new folder; originals are untouched.": "폴더를 선택하면 고품질 리샘플링과 선명화로 모든 이미지를 2배, 3배 또는 4배로 확대합니다. 사본은 새 폴더에 저장되며 원본은 그대로 유지됩니다.",
+ "Enlarge by": "확대 배율",
+ "2x": "2배",
+ "3x": "3배",
+ "4x": "4배",
+ "Sharpen the result a little": "결과를 약간 선명하게",
+ "Save as": "저장 형식",
+ "PNG (lossless)": "PNG(무손실)",
+ "JPEG (smaller)": "JPEG(더 작게)",
+ "Replace images enlarged before": "이전에 확대한 이미지 바꾸기",
+ "Remove Image Backgrounds": "이미지 배경 제거",
+ "Pick a folder and cut the main subject out of every picture, on this device. Results are PNG files with a transparent background in a new folder.": "폴더를 선택하면 이 기기에서 모든 사진의 주요 피사체를 오려냅니다. 결과는 배경이 투명한 PNG 파일로 새 폴더에 저장됩니다.",
+ "Replace cutouts made before": "이전에 만든 누끼 바꾸기"
 }

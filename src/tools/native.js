@@ -138,4 +138,23 @@ export default [
     ],
     run: (input, o) => call('native-transcode', input, o),
   },
+  {
+    ...base, cat: 'image', in: 'none', folder: true, id: 'native-upscale', name: msg('Enlarge Images (Upscale)'),
+    desc: msg('Pick a folder and enlarge every image 2x, 3x or 4x with high-quality resampling and sharpening. Copies go in a new folder; originals are untouched.'),
+    tags: ['upscale', 'enlarge', 'resize', 'bigger', 'resolution', 'lanczos', 'photos', 'batch', 'folder'],
+    opts: [
+      { id: 'scale', type: 'select', label: msg('Enlarge by'), default: '2', choices: [['2', '2x'], ['3', '3x'], ['4', '4x']] },
+      { id: 'sharpen', type: 'bool', label: msg('Sharpen the result a little'), default: true },
+      { id: 'format', type: 'select', label: msg('Save as'), default: 'png', choices: [['png', 'PNG (lossless)'], ['jpeg', 'JPEG (smaller)']] },
+      { id: 'overwrite', type: 'bool', label: msg('Replace images enlarged before'), default: false },
+    ],
+    run: (input, o) => call('native-upscale', input, o),
+  },
+  {
+    ...base, cat: 'image', in: 'none', folder: true, id: 'native-remove-bg', name: msg('Remove Image Backgrounds'),
+    desc: msg('Pick a folder and cut the main subject out of every picture, on this device. Results are PNG files with a transparent background in a new folder.'),
+    tags: ['remove background', 'background removal', 'cutout', 'transparent', 'subject', 'png', 'photos', 'batch', 'folder'],
+    opts: [{ id: 'overwrite', type: 'bool', label: msg('Replace cutouts made before'), default: false }],
+    run: (input, o) => call('native-remove-bg', input, o),
+  },
 ];

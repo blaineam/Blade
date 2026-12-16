@@ -65,5 +65,19 @@
  "HEVC, 1080p (smaller)": "HEVC, 1080p (kleiner)",
  "HEVC, 4K": "HEVC, 4K",
  "Audio only (M4A)": "Nur Audio (M4A)",
- "Replace files converted before": "Bereits umgewandelte Dateien ersetzen"
+ "Replace files converted before": "Bereits umgewandelte Dateien ersetzen",
+ "Enlarge Images (Upscale)": "Bilder vergrößern (Upscale)",
+ "Pick a folder and enlarge every image 2x, 3x or 4x with high-quality resampling and sharpening. Copies go in a new folder; originals are untouched.": "Wähle einen Ordner und vergrößere jedes Bild darin 2-, 3- oder 4-fach mit hochwertiger Neuberechnung und Schärfung. Kopien landen in einem neuen Ordner; die Originale bleiben unberührt.",
+ "Enlarge by": "Vergrößern um",
+ "2x": "2x",
+ "3x": "3x",
+ "4x": "4x",
+ "Sharpen the result a little": "Ergebnis leicht schärfen",
+ "Save as": "Speichern als",
+ "PNG (lossless)": "PNG (verlustfrei)",
+ "JPEG (smaller)": "JPEG (kleiner)",
+ "Replace images enlarged before": "Bereits vergrößerte Bilder ersetzen",
+ "Remove Image Backgrounds": "Bildhintergründe entfernen",
+ "Pick a folder and cut the main subject out of every picture, on this device. Results are PNG files with a transparent background in a new folder.": "Wähle einen Ordner und schneide das Hauptmotiv jedes Bildes auf diesem Gerät frei. Die Ergebnisse sind PNG-Dateien mit transparentem Hintergrund in einem neuen Ordner.",
+ "Replace cutouts made before": "Bereits erstellte Freisteller ersetzen"
 }

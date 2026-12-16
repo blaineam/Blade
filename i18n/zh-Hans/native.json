@@ -65,5 +65,19 @@
  "HEVC, 1080p (smaller)": "HEVC，1080p（更小）",
  "HEVC, 4K": "HEVC，4K",
  "Audio only (M4A)": "仅音频（M4A）",
- "Replace files converted before": "替换之前已转换的文件"
+ "Replace files converted before": "替换之前已转换的文件",
+ "Enlarge Images (Upscale)": "放大图片(升频)",
+ "Pick a folder and enlarge every image 2x, 3x or 4x with high-quality resampling and sharpening. Copies go in a new folder; originals are untouched.": "选择一个文件夹,用高质量重采样和锐化将其中每张图片放大 2 倍、3 倍或 4 倍。副本保存到新文件夹,原文件不会被改动。",
+ "Enlarge by": "放大倍数",
+ "2x": "2 倍",
+ "3x": "3 倍",
+ "4x": "4 倍",
+ "Sharpen the result a little": "适度锐化结果",
+ "Save as": "保存为",
+ "PNG (lossless)": "PNG(无损)",
+ "JPEG (smaller)": "JPEG(更小)",
+ "Replace images enlarged before": "替换之前放大过的图片",
+ "Remove Image Backgrounds": "移除图片背景",
+ "Pick a folder and cut the main subject out of every picture, on this device. Results are PNG files with a transparent background in a new folder.": "选择一个文件夹,在此设备上抠出每张图片的主体。结果是背景透明的 PNG 文件,保存到新文件夹。",
+ "Replace cutouts made before": "替换之前生成的抠图"
 }

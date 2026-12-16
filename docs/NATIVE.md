@@ -102,6 +102,7 @@ uses its own pure-Kotlin Lanczos in `Imaging.kt` (premultiplied alpha, only a fe
 instance mask (the system's own model, nothing bundled). Android runs U²-Net "u2netp" (Apache 2.0, 4.6 MB) on ONNX Runtime (MIT) inside the app, with the model fetched at build time by
 `android/scripts/fetch-models.sh` at a pinned checksum (not in git); Blade's ONNX Runtime manifest entries for telemetry and network state are removed. Pictures with no clear subject are
 listed and skipped, not saved. Android reduces pictures over 16 megapixels by whole halvings before the cutout and says so in the report. Both cap at 500 images and one hour.
+Android release builds are one APK per CPU family with compressed native libraries, about 48 to 53 MB each; debug and CI stay universal. See `docs/ANDROID-DOWNLOAD.md` for the sizes, how to publish them and the text of the page that tells people which one to take.
 Native tools never run by themselves in the page: only the Run button starts one (typing or opening the tool does not fire a lookup or a picker).
 Not possible in an app: **traceroute** (needs raw ICMP or TTL replies, which neither Android nor iOS gives apps).
 

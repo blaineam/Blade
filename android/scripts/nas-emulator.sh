@@ -57,8 +57,21 @@ wedge_diag() { # $1 = dir
   adb logcat -d -t 1500 > "$1/logcat.txt" 2>&1 || true
 }
 
+# TIME_APKS="a.apk b.apk": installs each one on the booted emulator, one after the other, and prints how long the install took (ONLY_TIMING=1 stops after that).
+time_installs() {
+  adb uninstall com.wemiller.blade.direct >/dev/null 2>&1
+  for f in $TIME_APKS; do
+    "${SSH[@]}" "docker exec -i $NAME sh -c 'cat > /tmp/apks/t.apk'" < "$f"
+    local t0 t1; t0=$(date +%s.%N 2>/dev/null || date +%s)
+    adb install -r -g /tmp/apks/t.apk >/dev/null; t1=$(date +%s.%N 2>/dev/null || date +%s)
+    echo "INSTALL $(basename "$f") $(( $(stat -f %z "$f") / 1000000 )) MB: $(python3 -c "print(round($t1-$t0,1))") s" | tee -a "$OUT/install-times.txt"
+    adb uninstall com.wemiller.blade.direct >/dev/null 2>&1
+  done
+}
+
 run_once() { # $1 = attempt; returns 0 done, 10 wedge
   start_emulator "$1" || return $?
+  if [ -n "${TIME_APKS:-}" ]; then time_installs; [ -n "${ONLY_TIMING:-}" ] && return 0; fi
   "${SSH[@]}" "docker exec -d $NAME sh -c 'adb -s $SER shell am instrument -w -r ${TESTS:+-e class $TESTS} com.wemiller.blade.direct.test/androidx.test.runner.AndroidJUnitRunner > /tmp/instr.txt 2>&1'"
   local last=0 lastmove; lastmove=$(date +%s); local bad=0
   while true; do
@@ -82,6 +95,7 @@ for attempt in 1 2; do
   if [ "$rc" = 10 ]; then WEDGES=$((WEDGES+1)); wedge_diag "$OUT/wedge-$attempt"; "${SSH[@]}" "docker rm -f $NAME >/dev/null 2>&1"; NAME=""; rm -f "$OUT/instrument.txt"; continue; fi
   break
 done
+[ -n "${ONLY_TIMING:-}" ] && [ "$rc" = 0 ] && exit 0
 if [ "$rc" = 0 ]; then
   "${SSH[@]}" "docker exec $NAME cat /tmp/instr.txt" > "$OUT/instrument.txt"
   adb logcat -d -s Blade:V BladeQA:V TestRunner:V > "$OUT/app-log.txt" 2>&1; adb logcat -d -t 3000 > "$OUT/logcat.txt" 2>&1; adb logcat -b crash -d > "$OUT/crash.txt" 2>&1

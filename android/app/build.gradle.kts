@@ -46,7 +46,18 @@ android {
     // Typos: its dictionary flags product words (BLD1) in translated strings.
     lint { warningsAsErrors = true; abortOnError = true; disable += "Typos" }
     androidResources { localeFilters += listOf("en", "de", "es", "fr", "it", "ja", "ko", "pt-rBR", "b+zh+Hans") }
-    packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
+    // The native libraries (ONNX Runtime, Tesseract) are stored compressed in the APK and unpacked at install, which keeps each download small.
+    packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"; jniLibs { useLegacyPackaging = true } }
+    // Release builds make one APK per CPU family (the person picks the one for their phone; see docs/ANDROID-DOWNLOAD.md). Debug builds stay
+    // universal because CI, the emulators and the tests install a single file. -PbladeUniversal=true adds a universal release too (CI only, not for people).
+    splits {
+        abi {
+            isEnable = gradle.startParameter.taskNames.any { it.contains("Release", ignoreCase = true) }
+            reset()
+            include("arm64-v8a", "armeabi-v7a", "x86_64", "x86")
+            isUniversalApk = project.findProperty("bladeUniversal") == "true"
+        }
+    }
     buildTypes {
         debug {
             // QA only: lets the Hank-guest emulator tests mint licence keys with the test signing key.

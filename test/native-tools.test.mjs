@@ -54,3 +54,19 @@ test('folder tools stay out of Siri and Shortcuts, and a tool one app cannot do 
   for (const id of folder) await assert.rejects(runHeadless(id, '', {}), /cannot run from Siri/);
   for (const t of native) assert.ok(!t.platforms || t.platforms.every((p) => ['apple', 'android'].includes(p)), `${t.id}: unknown platform`);
 });
+
+test('refusals from the app shell are shown in the person’s language', async () => {
+  const { setLanguage } = await import('../src/core/i18n.js');
+  const fs = await import('node:fs');
+  const de = JSON.parse(fs.readFileSync(new URL('../i18n/de/native.json', import.meta.url), 'utf8'));
+  const run = (message) => { globalThis.BladeNative = { runNative: async () => { throw new Error(message); } }; return native.find((t) => t.id === 'native-ocr').run('', {}).then(() => null, (e) => e.message); };
+  try {
+    setLanguage('de', de);
+    assert.equal(await run('No folder was chosen.'), 'Es wurde kein Ordner ausgewählt.');
+    assert.equal(await run('That folder has more than 500 images. Choose a smaller folder.'), 'Dieser Ordner enthält mehr als 500 Bilder. Wähle einen kleineren Ordner.');
+    assert.equal(await run('No registration record was found for example.org.'), 'Für example.org wurde kein Registrierungseintrag gefunden.');
+    assert.equal(await run('Something nobody wrote a translation for.'), 'Something nobody wrote a translation for.');   // unknown text passes through untouched
+    setLanguage('en', {});
+    assert.equal(await run('No folder was chosen.'), 'No folder was chosen.');
+  } finally { setLanguage('en', {}); delete globalThis.BladeNative; }
+});

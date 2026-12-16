@@ -32,7 +32,7 @@ export function paywallView(tool) {
       h('h1', t(tool.name)),
       h('p', t(tool.desc)),
       h('h2', t('This tool is part of Blade Pro')),
-      h('p', t('Blade Pro unlocks the native performance tools: site and SEO audits, document, image, PDF, archive and media conversion, and the network tools only a native app can run. The same tools stay free on the website. One purchase unlocks everything in Blade Pro today. Features added later may be sold separately.')),
+      h('p', t('Blade Pro unlocks the native performance tools: site and SEO audits, document, image, PDF, archive and media conversion, the network tools only a native app can run, and tools that work on your folders, like finding duplicates, renaming files, reading text from pictures, enlarging images, removing backgrounds and batch video conversion. The tools that also exist on the website stay free there. One purchase unlocks everything in Blade Pro today. Features added later may be sold separately.')),
       h('p.fine', globalThis.BladeNative?.platform === 'android'
         ? t('Your licence key unlocks Blade Pro on every device where you enter it.')
         : t('Purchases belong to this store account and do not carry over to other stores.')),

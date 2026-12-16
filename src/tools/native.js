@@ -2,13 +2,87 @@
 // cannot do these jobs (no CORS rules, raw DNS, TLS handshakes, TCP connects, broadcast packets). Every id starts with `native-`
 // and is Pro. The work happens in the shell: `BladeNative.runNative(id, input, options)` returns the finished text.
 // The shells refuse anything that is not on their own list, enforce the safety rules (see docs/NATIVE.md) and rate limit.
-import { msg } from '../core/i18n.js';
+import { msg, t } from '../core/i18n.js';
 import { ToolError } from '../core/values.js';
+
+// Messages the app shells send, always in English. The page translates them here, so a refusal reads in the person's language.
+const SHELL_MESSAGES = new Set([
+  msg('Choose 2x, 3x or 4x.'),
+  msg('Choose PNG or JPEG.'),
+  msg('Choose SMTP, IMAP or POP3.'),
+  msg('Choose a connection security from the list.'),
+  msg('Choose a record type from the list.'),
+  msg('Choose an HTTP method from the list.'),
+  msg('Choose at least one change: text to find, a prefix or suffix, numbering or a case change.'),
+  msg('Choose one of the conversion presets.'),
+  msg('Choosing a folder is not available here.'),
+  msg('Choosing a folder is not available on this device.'),
+  msg('Converting media is not available on this device.'),
+  msg('Could not complete a TLS handshake.'),
+  msg('Could not open a network socket.'),
+  msg('Enlarging images is not available on this device.'),
+  msg('Enter a host name or an IP address.'),
+  msg('Enter a range on your own network, like 192.168.1.0/24.'),
+  msg('Enter a service type like _http._tcp, or leave it empty to look for common ones.'),
+  msg('Enter an http or https URL without a user name or password.'),
+  msg('Enter at least one port.'),
+  msg('Enter the MAC address like 00:11:22:33:44:55.'),
+  msg('Headers go one per line as Name: value.'),
+  msg('No folder was chosen.'),
+  msg('No images were found in that folder.'),
+  msg('No video files were found in that folder.'),
+  msg('No audio or video files were found in that folder.'),
+  msg('Please wait a moment before running this tool again.'),
+  msg('Ports are numbers from 1 to 65535, like 22,80,443 or 8000-8010.'),
+  msg('Ports are numbers from 1 to 65535.'),
+  msg('Removing backgrounds is not available on this device.'),
+  msg('Service discovery is not available on this device.'),
+  msg('Text recognition is not available on this device.'),
+  msg('That file is not a picture Blade can read.'),
+  msg('That folder could not be read.'),
+  msg('That header cannot be set.'),
+  msg('That host could not be found.'),
+  msg('That is not a valid IP address.'),
+  msg('That is not a valid URL.'),
+  msg('That is not a valid host name.'),
+  msg('That picture is too large to work on here.'),
+  msg('The broadcast address must be an IPv4 address.'),
+  msg('The packet could not be sent. Check that you are connected to your network and that Local Network access is allowed.'),
+  msg('The registration service sent an answer that is not RDAP.'),
+  msg('The registration service sent no usable data.'),
+  msg('The request body is too large.'),
+  msg('The resolver could not be found.'),
+  msg('The resolver did not answer in time.'),
+  msg('The resolver sent a malformed answer.'),
+  msg('The resolver sent an answer to a different question.'),
+  msg('The server closed the connection.'),
+  msg('The server did not answer with HTTP.'),
+  msg('The server sent too much data.'),
+  msg('This device is not on a local network.'),
+  msg('This tool is already running. Wait for it to finish.'),
+  msg('Unknown tool.'),
+  msg('Wake-on-LAN only works on your own network.'),
+  msg('These tools are part of Blade Pro.'),
+  msg('This purchase is not available right now.'),
+  msg('The purchase could not be verified.'),
+]);
+const SHELL_PATTERNS = [
+  [/^That folder has more than (\d+) images\. Choose a smaller folder\.$/, (m) => t('That folder has more than {n} images. Choose a smaller folder.', { n: m[1] })],
+  [/^That folder has more than (\d+) files\. Choose a smaller folder\.$/, (m) => t('That folder has more than {n} files. Choose a smaller folder.', { n: m[1] })],
+  [/^That folder has more than (\d+) media files\. Choose a smaller folder\.$/, (m) => t('That folder has more than {n} media files. Choose a smaller folder.', { n: m[1] })],
+  [/^For a host outside your own network, check at most (\d+) ports at a time\.$/, (m) => t('For a host outside your own network, check at most {n} ports at a time.', { n: m[1] })],
+  [/^At most (\d+) ports per check\.$/, (m) => t('At most {n} ports per check.', { n: m[1] })],
+  [/^No registration record was found for (.+)\.$/, (m) => t('No registration record was found for {q}.', { q: m[1] })],
+];
+const shellText = (raw) => {
+  for (const [re, fill] of SHELL_PATTERNS) { const m = re.exec(raw); if (m) return fill(m); }
+  return SHELL_MESSAGES.has(raw) ? t(raw) : raw;
+};
 
 const call = async (id, input, o) => {
   const native = globalThis.BladeNative;
   if (!native || typeof native.runNative !== 'function') throw new ToolError(msg('This tool only runs in the Blade app.'));
-  try { return String(await native.runNative(id, String(input ?? ''), o)); } catch (e) { throw new ToolError(e?.message || String(e)); }
+  try { return String(await native.runNative(id, String(input ?? ''), o)); } catch (e) { throw new ToolError(shellText(e?.message || String(e))); }
 };
 
 const base = { cat: 'web', in: 'text', eachLine: false, native: true };

@@ -1,5 +1,7 @@
 # Android download page: which file to pick
 
+Translations of the public text (without the build notes below) are in `docs/download-text/<language>.md`, one file for each of the nine languages.
+
 Text for the page that serves the sideloaded Android app (package `com.wemiller.blade.direct`, "Blade: Web Tools"). There is one file for each kind of phone, so each is small
 (about 48 to 53 MB) instead of one large file for all of them. No prices and no store wording belong on this page.
 

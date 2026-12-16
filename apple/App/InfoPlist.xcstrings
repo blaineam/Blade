@@ -1,0 +1,65 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSLocalNetworkUsageDescription": {
+      "comment": "Shown by iOS when a network tool first reaches a device on the local network.",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Netzwerk-Tools von Blade Pro, etwa Port-Prüfung und Wake on LAN, können beim Ausführen Geräte in deinem eigenen Netzwerk erreichen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las herramientas de red de Blade Pro, como Comprobar puertos y Wake on LAN, pueden comunicarse con dispositivos de tu propia red cuando las ejecutas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les outils réseau de Blade Pro, comme la vérification de ports et Wake on LAN, peuvent joindre des appareils de votre propre réseau lorsque vous les lancez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gli strumenti di rete di Blade Pro, come il controllo delle porte e Wake on LAN, possono raggiungere i dispositivi della tua rete quando li esegui."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blade Pro のネットワークツール(ポート確認や Wake on LAN など)は、実行したときにあなたのネットワーク上のデバイスにアクセスすることがあります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blade Pro의 포트 확인, Wake on LAN 같은 네트워크 도구는 실행할 때 내 네트워크의 기기에 접근할 수 있습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As ferramentas de rede do Blade Pro, como Verificação de portas e Wake on LAN, podem acessar dispositivos da sua própria rede quando você as executa."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blade Pro 的网络工具(如端口检查和 Wake on LAN)在运行时可以访问你自己网络中的设备。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blade Pro's network tools, such as Port Check and Wake on LAN, can reach devices on your own network when you run them."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

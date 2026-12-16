@@ -88,4 +88,58 @@ final class IntentsTests: XCTestCase {
         enlarge.factor = .triple
         do { _ = try await enlarge.perform(); XCTFail("accepted a non-picture") } catch is IntentFailure {}
     }
+
+    // MARK: Nine languages
+
+    private static let languages = ["en", "de", "es", "fr", "it", "ja", "ko", "pt-BR", "zh-Hans"]
+
+    private func table(_ name: String, _ language: String) throws -> [String: Any] {
+        let path = try XCTUnwrap(Bundle.main.path(forResource: name, ofType: "strings", inDirectory: nil, forLocalization: language), "\(name) is missing for \(language)")
+        return try XCTUnwrap(NSDictionary(contentsOfFile: path) as? [String: Any])
+    }
+
+    func testEveryLanguageHasTheFullCatalogs() throws {
+        // English has no entry for the fixed refusal messages (the key is the English text), so German is the reference for what every language needs.
+        let reference = try table("Localizable", "de")
+        XCTAssertGreaterThan(reference.count, 100)
+        let english = try table("Localizable", "en")
+        for language in Self.languages where language != "en" {
+            let strings = try table("Localizable", language)
+            XCTAssertEqual(Set(strings.keys), Set(reference.keys), "\(language): same keys as German")
+            XCTAssertTrue(strings.values.allSatisfy { ($0 as? String)?.isEmpty == false }, "\(language): no empty value")
+            XCTAssertNotEqual(strings["Remove Image Background"] as? String, "Remove Image Background", "\(language) is translated")
+            // A translation keeps the placeholders of the English text.
+            for (key, value) in strings { XCTAssertEqual(Self.placeholders(value as? String ?? ""), Self.placeholders(english[key] as? String ?? key), "\(language): \(key)") }
+        }
+    }
+
+    private static func placeholders(_ s: String) -> [String] {
+        (try? NSRegularExpression(pattern: "\\$\\{\\w+\\}|%@")).map { re in re.matches(in: s, range: NSRange(s.startIndex..., in: s)).map { String(s[Range($0.range, in: s)!]) }.sorted() } ?? []
+    }
+
+    /// Siri drops a phrase that does not contain the app's name, so every translation must keep it.
+    func testEverySiriPhraseKeepsTheAppName() throws {
+        // English phrases come straight from the source, so German is the reference for how many each language needs.
+        let referenceCount = try table("AppShortcuts", "de").count
+        XCTAssertGreaterThanOrEqual(referenceCount, 14)
+        for language in Self.languages where language != "en" {
+            let phrases = try table("AppShortcuts", language)
+            XCTAssertEqual(phrases.count, referenceCount, language)
+            for (key, value) in phrases where key.hasPrefix("#!SET#!_") {
+                XCTAssertTrue((value as? String)?.contains("${applicationName}") == true, "\(language): \(key)")
+            }
+        }
+    }
+
+    func testIntentTextAndFailuresSpeakThePersonsLanguage() throws {
+        func say(_ resource: LocalizedStringResource, _ language: String) -> String {
+            var r = resource; r.locale = Locale(identifier: language); return String(localized: r)
+        }
+        XCTAssertEqual(say(RemoveBackgroundIntent.title, "de"), "Bildhintergrund entfernen")
+        XCTAssertEqual(say(EnlargeImageIntent.title, "ja"), "画像を拡大")
+        XCTAssertEqual(say(IntentFailure.failed("No folder was chosen.").localizedStringResource, "fr"), "Aucun dossier n’a été choisi.")
+        XCTAssertEqual(say(IntentFailure.needsPro("DNS").localizedStringResource, "es"), "DNS forma parte de Blade Pro. Abre Blade para desbloquearlo.")
+        // Text the catalog does not know (an operating-system detail, for example) is said as it is.
+        XCTAssertEqual(say(IntentFailure.failed("The disk is full (28).").localizedStringResource, "de"), "The disk is full (28).")
+    }
 }

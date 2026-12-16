@@ -59,6 +59,8 @@ targets:
       path: App/Info.plist
       properties:
         CFBundleDisplayName: Blade
+        # The nine languages of the site; Siri phrases, intent text and the permission prompt are translated in the string catalogs.
+        CFBundleLocalizations: [en, de, es, fr, it, ja, ko, pt-BR, zh-Hans]
         LSApplicationCategoryType: public.app-category.developer-tools
         ITSAppUsesNonExemptEncryption: false
         # Port Check, Connection Ping and Wake on LAN can reach devices on the person's own network, only when they run those tools.

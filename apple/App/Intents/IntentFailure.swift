@@ -16,7 +16,9 @@ enum IntentFailure: Error, CustomLocalizedStringResourceConvertible {
         case .needsFile(let name): "\(name) needs a file, so it cannot run from here."
         case .badOptions(let name): "Options for \(name) go one per line, like name=value."
         case .unknownOption(let key, let valid): "\(name(key)) is not an option of this tool. Options: \(valid.isEmpty ? "none" : valid.joined(separator: ", "))."
-        case .failed(let text): "\(text)"
+        // The text comes from the tool runners, in English. It is looked up at run time: the catalog holds the fixed messages (as manual entries)
+        // and anything it does not know is said as it is, so operating-system details stay untouched.
+        case .failed(let text): LocalizedStringResource(stringLiteral: text)
         }
     }
 

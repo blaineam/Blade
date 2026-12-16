@@ -1,0 +1,617 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Check a certificate with ${applicationName}": {
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "new",
+            "values": [
+              "Check a certificate with ${applicationName}",
+              "Check a server certificate in ${applicationName}"
+            ]
+          }
+        },
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Zertifikat mit ${applicationName} prüfen",
+              "Serverzertifikat in ${applicationName} prüfen"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Comprobar un certificado con ${applicationName}",
+              "Comprobar el certificado de un servidor en ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Vérifier un certificat avec ${applicationName}",
+              "Vérifier le certificat d’un serveur dans ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Controlla un certificato con ${applicationName}",
+              "Controlla il certificato di un server in ${applicationName}"
+            ]
+          }
+        },
+        "ja": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName}で証明書を確認",
+              "${applicationName}でサーバー証明書を確認"
+            ]
+          }
+        },
+        "ko": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName}로 인증서 확인",
+              "${applicationName}에서 서버 인증서 확인"
+            ]
+          }
+        },
+        "pt-BR": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Verificar um certificado com o ${applicationName}",
+              "Verificar o certificado de um servidor no ${applicationName}"
+            ]
+          }
+        },
+        "zh-Hans": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "用${applicationName}检查证书",
+              "在${applicationName}中检查服务器证书"
+            ]
+          }
+        }
+      }
+    },
+    "Check ports with ${applicationName}": {
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "new",
+            "values": [
+              "Check ports with ${applicationName}",
+              "Check open ports in ${applicationName}"
+            ]
+          }
+        },
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Ports mit ${applicationName} prüfen",
+              "Offene Ports in ${applicationName} prüfen"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Comprobar puertos con ${applicationName}",
+              "Comprobar puertos abiertos en ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Vérifier les ports avec ${applicationName}",
+              "Vérifier les ports ouverts dans ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Controlla le porte con ${applicationName}",
+              "Controlla le porte aperte in ${applicationName}"
+            ]
+          }
+        },
+        "ja": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName}でポートを確認",
+              "${applicationName}で開いているポートを確認"
+            ]
+          }
+        },
+        "ko": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName}로 포트 확인",
+              "${applicationName}에서 열린 포트 확인"
+            ]
+          }
+        },
+        "pt-BR": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Verificar portas com o ${applicationName}",
+              "Verificar portas abertas no ${applicationName}"
+            ]
+          }
+        },
+        "zh-Hans": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "用${applicationName}检查端口",
+              "在${applicationName}中检查开放端口"
+            ]
+          }
+        }
+      }
+    },
+    "Enlarge a picture with ${applicationName}": {
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "new",
+            "values": [
+              "Enlarge a picture with ${applicationName}",
+              "Make a picture bigger in ${applicationName}"
+            ]
+          }
+        },
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Bild mit ${applicationName} vergrößern",
+              "Ein Bild in ${applicationName} größer machen"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Ampliar una imagen con ${applicationName}",
+              "Hacer más grande una imagen en ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Agrandir une image avec ${applicationName}",
+              "Agrandir une image dans ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Ingrandisci un’immagine con ${applicationName}",
+              "Ingrandisci un’immagine in ${applicationName}"
+            ]
+          }
+        },
+        "ja": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName}で画像を拡大",
+              "${applicationName}で画像を大きくする"
+            ]
+          }
+        },
+        "ko": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName}로 이미지 확대",
+              "${applicationName}에서 이미지 키우기"
+            ]
+          }
+        },
+        "pt-BR": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Ampliar uma imagem com o ${applicationName}",
+              "Deixar uma imagem maior no ${applicationName}"
+            ]
+          }
+        },
+        "zh-Hans": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "用${applicationName}放大图片",
+              "在${applicationName}中放大图片"
+            ]
+          }
+        }
+      }
+    },
+    "Look up DNS in ${applicationName}": {
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "new",
+            "values": [
+              "Look up DNS in ${applicationName}",
+              "DNS lookup with ${applicationName}"
+            ]
+          }
+        },
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "DNS in ${applicationName} abfragen",
+              "DNS-Abfrage mit ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Consultar DNS en ${applicationName}",
+              "Consulta DNS con ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Interroger le DNS dans ${applicationName}",
+              "Requête DNS avec ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Cerca DNS in ${applicationName}",
+              "Ricerca DNS con ${applicationName}"
+            ]
+          }
+        },
+        "ja": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName}でDNSを検索",
+              "${applicationName}でDNS検索"
+            ]
+          }
+        },
+        "ko": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName}에서 DNS 조회",
+              "${applicationName}로 DNS 조회"
+            ]
+          }
+        },
+        "pt-BR": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Consultar DNS no ${applicationName}",
+              "Consulta DNS com o ${applicationName}"
+            ]
+          }
+        },
+        "zh-Hans": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "在${applicationName}中查询DNS",
+              "用${applicationName}进行DNS查询"
+            ]
+          }
+        }
+      }
+    },
+    "Look up a domain in ${applicationName}": {
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "new",
+            "values": [
+              "Look up a domain in ${applicationName}",
+              "Who owns a domain in ${applicationName}"
+            ]
+          }
+        },
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Domain in ${applicationName} abfragen",
+              "Wem gehört eine Domain in ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Consultar un dominio en ${applicationName}",
+              "Quién es el dueño de un dominio en ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Consulter un domaine dans ${applicationName}",
+              "Qui possède un domaine dans ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Cerca un dominio in ${applicationName}",
+              "Chi possiede un dominio in ${applicationName}"
+            ]
+          }
+        },
+        "ja": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName}でドメインを検索",
+              "${applicationName}でドメインの所有者を調べる"
+            ]
+          }
+        },
+        "ko": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName}에서 도메인 조회",
+              "${applicationName}에서 도메인 소유자 확인"
+            ]
+          }
+        },
+        "pt-BR": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Consultar um domínio no ${applicationName}",
+              "Quem é o dono de um domínio no ${applicationName}"
+            ]
+          }
+        },
+        "zh-Hans": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "在${applicationName}中查询域名",
+              "在${applicationName}中查看域名所有者"
+            ]
+          }
+        }
+      }
+    },
+    "Remove a background with ${applicationName}": {
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "new",
+            "values": [
+              "Remove a background with ${applicationName}",
+              "Cut out a picture in ${applicationName}"
+            ]
+          }
+        },
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Hintergrund mit ${applicationName} entfernen",
+              "Bild in ${applicationName} freistellen"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Quitar un fondo con ${applicationName}",
+              "Recortar una imagen en ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Supprimer un arrière-plan avec ${applicationName}",
+              "Détourer une image dans ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Rimuovi uno sfondo con ${applicationName}",
+              "Ritaglia un’immagine in ${applicationName}"
+            ]
+          }
+        },
+        "ja": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName}で背景を削除",
+              "${applicationName}で画像を切り抜く"
+            ]
+          }
+        },
+        "ko": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName}로 배경 제거",
+              "${applicationName}에서 이미지 오려 내기"
+            ]
+          }
+        },
+        "pt-BR": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Remover um fundo com o ${applicationName}",
+              "Recortar uma imagem no ${applicationName}"
+            ]
+          }
+        },
+        "zh-Hans": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "用${applicationName}移除背景",
+              "在${applicationName}中抠图"
+            ]
+          }
+        }
+      }
+    },
+    "Run a tool in ${applicationName}": {
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "new",
+            "values": [
+              "Run a tool in ${applicationName}",
+              "Use ${applicationName}",
+              "Open a tool in ${applicationName}"
+            ]
+          }
+        },
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Tool in ${applicationName} ausführen",
+              "${applicationName} verwenden",
+              "Ein Tool in ${applicationName} öffnen"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Ejecutar una herramienta en ${applicationName}",
+              "Usar ${applicationName}",
+              "Abrir una herramienta en ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Exécuter un outil dans ${applicationName}",
+              "Utiliser ${applicationName}",
+              "Ouvrir un outil dans ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Esegui uno strumento in ${applicationName}",
+              "Usa ${applicationName}",
+              "Apri uno strumento in ${applicationName}"
+            ]
+          }
+        },
+        "ja": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName}でツールを実行",
+              "${applicationName}を使う",
+              "${applicationName}でツールを開く"
+            ]
+          }
+        },
+        "ko": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName}에서 도구 실행",
+              "${applicationName} 사용",
+              "${applicationName}에서 도구 열기"
+            ]
+          }
+        },
+        "pt-BR": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Executar uma ferramenta no ${applicationName}",
+              "Usar o ${applicationName}",
+              "Abrir uma ferramenta no ${applicationName}"
+            ]
+          }
+        },
+        "zh-Hans": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "在${applicationName}中运行工具",
+              "使用${applicationName}",
+              "在${applicationName}中打开工具"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

@@ -197,7 +197,10 @@ public enum SingleImage {
         return image
     }
 
-    private static func refusal(_ e: Error) -> Error { (e as? FolderTools.ImageSkip).map { ToolRefusal("This picture " + $0.reason + ".") } ?? e }
+    private static func refusal(_ e: Error) -> Error {
+        guard let skip = e as? FolderTools.ImageSkip else { return e }
+        return ToolRefusal(skip.reason == FolderTools.noSubject ? "No subject was found in this picture." : "This picture " + skip.reason + ".")
+    }
 
     /// The picture enlarged 2x, 3x or 4x with Lanczos resampling and a light sharpen, as PNG.
     public static func enlarge(_ data: Data, scale: Int) throws -> Data {

@@ -13,4 +13,12 @@
     <string name="webview_old">Blade 需要更新的 Android System WebView。请在 Play 商店更新后重新打开 Blade。</string>
     <string name="save_failed">无法保存文件。</string>
     <string name="save_done">已保存。</string>
+    <string name="shortcut_remove_bg_short">移除背景</string>
+    <string name="shortcut_remove_bg_long">移除图片背景</string>
+    <string name="shortcut_enlarge_short">放大图片</string>
+    <string name="shortcut_enlarge_long">放大图片(升频)</string>
+    <string name="shortcut_ocr_short">读取文字</string>
+    <string name="shortcut_ocr_long">读取图片中的文字(OCR)</string>
+    <string name="shortcut_dns_short">DNS 查询</string>
+    <string name="shortcut_dns_long">DNS 查询</string>
 </resources>

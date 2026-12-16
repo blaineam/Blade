@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long-press the launcher icon: the main tools, each opening its own page (blade://tool/<id>). -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="remove_bg" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/shortcut_remove_bg_short" android:shortcutLongLabel="@string/shortcut_remove_bg_long">
+        <intent android:action="android.intent.action.VIEW" android:data="blade://tool/native-remove-bg" android:targetPackage="com.wemiller.blade.direct" android:targetClass="com.wemiller.blade.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="enlarge" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/shortcut_enlarge_short" android:shortcutLongLabel="@string/shortcut_enlarge_long">
+        <intent android:action="android.intent.action.VIEW" android:data="blade://tool/native-upscale" android:targetPackage="com.wemiller.blade.direct" android:targetClass="com.wemiller.blade.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="ocr" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/shortcut_ocr_short" android:shortcutLongLabel="@string/shortcut_ocr_long">
+        <intent android:action="android.intent.action.VIEW" android:data="blade://tool/native-ocr" android:targetPackage="com.wemiller.blade.direct" android:targetClass="com.wemiller.blade.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="dns" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/shortcut_dns_short" android:shortcutLongLabel="@string/shortcut_dns_long">
+        <intent android:action="android.intent.action.VIEW" android:data="blade://tool/native-dns-lookup" android:targetPackage="com.wemiller.blade.direct" android:targetClass="com.wemiller.blade.MainActivity" />
+    </shortcut>
+</shortcuts>

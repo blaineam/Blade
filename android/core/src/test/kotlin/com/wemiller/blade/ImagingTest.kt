@@ -120,6 +120,16 @@ class ImagingTest {
         assertEquals(64, out.width)
     }
 
+    @Test fun settleClearsHazeAndKeepsEdgesSolid() {
+        assertEquals(0f, Imaging.settle(0.1f)); assertEquals(0f, Imaging.settle(0.25f))
+        assertEquals(1f, Imaging.settle(0.85f)); assertEquals(1f, Imaging.settle(0.99f))
+        assertEquals(0.5f, Imaging.settle(0.55f), 1e-6f)
+        var last = -1f; for (i in 0..100) { val v = Imaging.settle(i / 100f); assertTrue(v >= last); last = v }   // never reverses
+        // A faint 0.2 haze across the picture ends up fully transparent.
+        val haze = Imaging.applyMask(twoColour(32, 32), FloatArray(320 * 320) { 0.2f })
+        assertTrue(haze.pixels.all { it ushr 24 == 0 })
+    }
+
     @Test fun jpegFlattensOntoWhite() {
         val px = intArrayOf(0x00000000, 0x80FF0000.toInt(), 0xFF00FF00.toInt())
         Imaging.onWhite(px)
@@ -201,5 +211,17 @@ class ImagingTest {
         Folders.rate = com.wemiller.blade.nativetools.RateLimiter(minGapMillis = 0)
         assertContains(ImageTools.removeBackground(false), "Cut out the subject in 1 of 1")
         assertTrue(m.closed)
+    }
+}
+
+class DeepLinkTest {
+    @Test fun toolLinksBecomePagePathsAndNothingElseDoes() {
+        assertEquals("/native-remove-bg/", com.wemiller.blade.nativetools.DeepLinks.toolPath("blade", "tool", listOf("native-remove-bg")))
+        assertEquals("/base64-encode/", com.wemiller.blade.nativetools.DeepLinks.toolPath("blade", "tool", listOf("base64-encode")))
+        for (bad in listOf(listOf("../x"), listOf("a/b"), listOf("A"), listOf(""), listOf("x".repeat(81)), listOf("a", "b"), emptyList(), listOf("a b"), listOf("a?b"), listOf("%2e%2e")))
+            assertEquals(null, com.wemiller.blade.nativetools.DeepLinks.toolPath("blade", "tool", bad), bad.toString())
+        assertEquals(null, com.wemiller.blade.nativetools.DeepLinks.toolPath("https", "tool", listOf("x")))
+        assertEquals(null, com.wemiller.blade.nativetools.DeepLinks.toolPath("blade", "license", listOf("x")))
+        assertEquals(null, com.wemiller.blade.nativetools.DeepLinks.toolPath(null, null, emptyList()))
     }
 }

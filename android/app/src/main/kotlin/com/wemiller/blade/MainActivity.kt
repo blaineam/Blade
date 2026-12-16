@@ -166,9 +166,13 @@ class MainActivity : ComponentActivity() {
         handleLink(intent)
     }
 
-    /** `blade://license?key=BLD1.…` from the claim page. */
+    /** `blade://license?key=BLD1.…` from the claim page, and `blade://tool/<id>` from launcher shortcuts. */
     private fun handleLink(intent: Intent?) {
         val uri = intent?.data ?: return
+        com.wemiller.blade.nativetools.DeepLinks.toolPath(uri.scheme, uri.host, uri.pathSegments)?.let { path ->
+            if (webViewSupported) webView.loadUrl(BladeOrigin.ORIGIN + path)
+            return
+        }
         if (uri.scheme != "blade" || uri.host != "license") return
         val key = uri.getQueryParameter("key") ?: return
         val error = entitlements.accept(key)

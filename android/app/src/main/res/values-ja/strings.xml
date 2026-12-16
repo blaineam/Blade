@@ -13,4 +13,12 @@
     <string name="webview_old">Bladeには新しいAndroid System WebViewが必要です。Playストアで更新してからBladeを開き直してください。</string>
     <string name="save_failed">ファイルを保存できませんでした。</string>
     <string name="save_done">保存しました。</string>
+    <string name="shortcut_remove_bg_short">背景を削除</string>
+    <string name="shortcut_remove_bg_long">画像の背景を削除</string>
+    <string name="shortcut_enlarge_short">画像を拡大</string>
+    <string name="shortcut_enlarge_long">画像を拡大(アップスケール)</string>
+    <string name="shortcut_ocr_short">文字を読み取る</string>
+    <string name="shortcut_ocr_long">画像から文字を読み取る(OCR)</string>
+    <string name="shortcut_dns_short">DNS 検索</string>
+    <string name="shortcut_dns_long">DNS 検索</string>
 </resources>

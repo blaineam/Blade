@@ -196,6 +196,12 @@ object Imaging {
     /** Fraction of the mask that is mostly subject; used to tell "nothing found" from "everything is the subject". */
     fun coverage(mask: FloatArray): Float = mask.count { it > 0.5f }.toFloat() / mask.size
 
+    /**
+     * The model's soft output leaves faint haze around edges and where the subject fades out. Values under 0.25 become fully clear and
+     * over 0.85 fully solid, with a smooth step between, which removes the haze and keeps edges crisp.
+     */
+    fun settle(m: Float): Float { val x = ((m - 0.25f) / 0.6f).coerceIn(0f, 1f); return x * x * (3 - 2 * x) }
+
     /** The picture with its alpha set from the 320 x 320 mask, which is enlarged smoothly to the picture's size. */
     fun applyMask(img: RawImage, mask: FloatArray): RawImage {
         val n = MODEL_SIZE
@@ -208,7 +214,7 @@ object Imaging {
                 val x0 = fx.toInt(); val x1 = min(n - 1, x0 + 1); val tx = fx - x0
                 val top = mask[y0 * n + x0] * (1 - tx) + mask[y0 * n + x1] * tx
                 val bottom = mask[y1 * n + x0] * (1 - tx) + mask[y1 * n + x1] * tx
-                val m = top * (1 - ty) + bottom * ty
+                val m = settle(top * (1 - ty) + bottom * ty)
                 val p = img.pixels[y * img.width + x]
                 val a = ((p ushr 24) * m).roundToInt().coerceIn(0, 255)
                 out[y * img.width + x] = (a shl 24) or (p and 0xFFFFFF)

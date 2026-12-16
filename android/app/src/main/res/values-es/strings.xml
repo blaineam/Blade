@@ -13,4 +13,12 @@
     <string name="webview_old">Blade necesita un Android System WebView más reciente. Actualízalo en Play Store y abre Blade de nuevo.</string>
     <string name="save_failed">No se pudo guardar el archivo.</string>
     <string name="save_done">Guardado.</string>
+    <string name="shortcut_remove_bg_short">Quitar fondo</string>
+    <string name="shortcut_remove_bg_long">Quitar fondos de imágenes</string>
+    <string name="shortcut_enlarge_short">Ampliar imágenes</string>
+    <string name="shortcut_enlarge_long">Ampliar imágenes (Upscale)</string>
+    <string name="shortcut_ocr_short">Leer texto</string>
+    <string name="shortcut_ocr_long">Leer texto de imágenes (OCR)</string>
+    <string name="shortcut_dns_short">Consulta DNS</string>
+    <string name="shortcut_dns_long">Consulta DNS</string>
 </resources>

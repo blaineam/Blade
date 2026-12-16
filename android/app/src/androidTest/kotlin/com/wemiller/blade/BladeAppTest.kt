@@ -284,6 +284,16 @@ class BladeAppTest {
         assertTrue(waitText(paywall))
     }
 
+    @Test fun aToolLinkOpensThatToolsPage() {
+        assumeTrue(webViewReady)
+        launch(data = Uri.parse("blade://tool/native-remove-bg"), fresh = true)
+        assertTrue("the tool page never showed", waitText("Remove Image Backgrounds", 45_000))
+        assertTrue(js("location.pathname")?.contains("/native-remove-bg/") == true)
+        // A link that is not a plain tool id changes nothing: the page stays where it was.
+        launch(data = Uri.parse("blade://tool/..%2Flicense"), fresh = false)
+        assertTrue(js("location.pathname")?.contains("/native-remove-bg/") == true)
+    }
+
     @Test fun theLicenceLinkUnlocksPro() {
         assumeTrue(webViewReady)
         launch(data = Uri.parse("blade://license?key=${TestKeys.key()}"), fresh = false)

@@ -35,9 +35,11 @@ class FolderToolsOnDeviceTest {
         File(dir, "notes.txt").writeText("not media")
         Folders.picker = FolderPicker { DirSource(dir) }
         Folders.converter = Media3Converter(context)
+        InstrumentationRegistry.getInstrumentation().context.assets.open("text-line.png").use { ins -> File(dir, "sign.png").outputStream().use { ins.copyTo(it) } }
+        Folders.recognizer = TesseractRecognizer(context)
     }
 
-    @After fun tearDown() { Folders.picker = null; Folders.converter = null; dir.deleteRecursively() }
+    @After fun tearDown() { Folders.picker = null; Folders.converter = null; Folders.recognizer = null; dir.deleteRecursively() }
 
     /** The folder tools allow one run a second; the pause keeps this test inside that rule instead of loosening it. */
     private fun run(tool: String, opts: JSONObject = JSONObject()): String { Thread.sleep(1_100); return NativeTools.run(tool, "", opts) }
@@ -65,10 +67,15 @@ class FolderToolsOnDeviceTest {
         assertTrue(run("native-transcode", JSONObject().put("preset", "h264-720")).contains("Converted 0 of 2 files"))
     }
 
+    @Test fun readsTextFromAnImageOnTheDevice() {
+        val out = run("native-ocr", JSONObject().put("languages", "en"))
+        assertTrue(out, out.contains("Read 1 images") && out.uppercase().contains("BLADE READS THIS"))
+    }
+
     @Test fun renamePreviewThenApply() {
         val preview = run("native-bulk-rename", JSONObject().put("prefix", "trip-"))
         assertTrue(preview, preview.contains("Nothing has been changed") && File(dir, "holiday.mp4").exists())
         val done = run("native-bulk-rename", JSONObject().put("prefix", "trip-").put("apply", true))
-        assertTrue(done, done.contains("Renamed 3 of 3") && File(dir, "trip-holiday.mp4").exists() && !File(dir, "holiday.mp4").exists())
+        assertTrue(done, done.contains("Renamed 4 of 4") && File(dir, "trip-holiday.mp4").exists() && !File(dir, "holiday.mp4").exists())
     }
 }

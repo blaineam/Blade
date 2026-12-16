@@ -122,7 +122,7 @@ export default [
     run: (input, o) => call('native-bulk-rename', input, o),
   },
   {
-    ...base, cat: 'files', in: 'none', folder: true, platforms: ['apple'], id: 'native-ocr', name: msg('Read Text from Images (OCR)'),
+    ...base, cat: 'files', in: 'none', folder: true, id: 'native-ocr', name: msg('Read Text from Images (OCR)'),
     desc: msg('Pick a folder and read the text in every image in it, on this device. Nothing is uploaded. Shows the text for each picture.'),
     tags: ['ocr', 'text recognition', 'scan', 'screenshot text', 'images to text', 'photos'],
     opts: [{ id: 'languages', type: 'text', label: msg('Languages'), help: msg('Leave empty to detect the language. Or list codes like en-US, de-DE, fr-FR.'), default: '' }],

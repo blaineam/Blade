@@ -5,6 +5,7 @@ import com.wemiller.blade.nativetools.DirSource
 import com.wemiller.blade.nativetools.Discovery
 import com.wemiller.blade.nativetools.FolderPicker
 import com.wemiller.blade.nativetools.MediaConverter
+import com.wemiller.blade.nativetools.TextRecognizer
 import com.wemiller.blade.nativetools.Folders
 import com.wemiller.blade.nativetools.FoundService
 import com.wemiller.blade.nativetools.Mdns
@@ -350,5 +351,39 @@ class FoldersTest {
             assertFailsWith<ToolRefusal> { Folders.transcode("h264-720", false) }   // no video files
             empty.deleteRecursively()
         } finally { Folders.picker = null; Folders.converter = null; Folders.rate = RateLimiter() }
+    }
+
+    @Test fun recognitionLanguages() {
+        assertEquals("eng+deu", Folders.tessLanguages("", "de"))
+        assertEquals("eng", Folders.tessLanguages("", "xx"))
+        assertEquals("eng+deu+fra+jpn+chi_sim", Folders.tessLanguages("en-US, de-DE fr_FR+ja zh-Hans", "de"))
+        assertFailsWith<ToolRefusal> { Folders.tessLanguages("tlh", "en") }
+    }
+
+    @Test fun recognitionReadsEveryImageAndReportsTheRest() {
+        val root = folder(mapOf("a.png" to ByteArray(10), "sub/b.jpg" to ByteArray(10), "c.png" to ByteArray(10), "d.png" to ByteArray(10), "notes.txt" to ByteArray(5)))
+        try {
+            val fake = TextRecognizer { _, f, langs -> when (f.path) { "a.png" -> "HELLO $langs"; "sub/b.jpg" -> "  "; "c.png" -> null; else -> throw IllegalStateException("boom") } }
+            val out = Folders.recognizeFolder(DirSource(root), "eng", fake, 60_000)
+            assertTrue(out.startsWith("Read 4 images"), out)
+            assertTrue(out.contains("text found in 1") && out.contains("2 could not be read"), out)
+            assertTrue(out.contains("== a.png ==\nHELLO eng") && out.contains("(no text found)") && out.contains("(could not be read)"), out)
+            assertTrue(!out.contains("notes.txt"))
+        } finally { root.deleteRecursively() }
+    }
+
+    @Test fun recognitionRefusals() {
+        Folders.rate = RateLimiter(minGapMillis = 0)
+        try {
+            Folders.recognizer = null; Folders.picker = FolderPicker { null }
+            assertFailsWith<ToolRefusal> { Folders.ocr("") }
+            Folders.recognizer = TextRecognizer { _, _, _ -> "" }
+            assertFailsWith<ToolRefusal> { Folders.ocr("") }          // picker cancelled
+            assertFailsWith<ToolRefusal> { Folders.ocr("tlh") }       // unknown language
+            val empty = java.nio.file.Files.createTempDirectory("blade-empty").toFile()
+            Folders.picker = FolderPicker { DirSource(empty) }
+            assertFailsWith<ToolRefusal> { Folders.ocr("en") }        // no images
+            empty.deleteRecursively()
+        } finally { Folders.picker = null; Folders.recognizer = null; Folders.rate = RateLimiter() }
     }
 }

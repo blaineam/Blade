@@ -26,6 +26,9 @@ fun interface MediaConverter {
     fun convert(source: FolderSource, file: FolderFile, output: File, preset: String)
 }
 
+/** Reads the text of one image on the device. The app supplies one built on Tesseract; tests supply a fake. Null if the image cannot be read. */
+fun interface TextRecognizer { fun recognize(source: FolderSource, file: FolderFile, languages: String): String? }
+
 /** Shows the system folder picker. Returns null when the person cancels. */
 fun interface FolderPicker { fun pick(): FolderSource? }
 
@@ -218,6 +221,59 @@ object Folders {
         if (failed > 0) head += " Failed $failed."
         if (stopped) head += " It ran out of time, so the rest were left for the next run."
         return head + "\nYour original files were not changed.\n\n" + lines.joinToString("\n")
+    }
+
+    // Text recognition
+
+    /** Set by the app (Tesseract). Without one the tool says it is not available. */
+    @Volatile var recognizer: TextRecognizer? = null
+    internal const val MAX_IMAGES = 500
+    private val IMAGE_EXT = setOf("png", "jpg", "jpeg", "webp", "bmp", "gif", "heic", "heif")
+    /** Tesseract language data Blade bundles, by the two-letter code the page's languages use. */
+    private val TESS = mapOf("en" to "eng", "de" to "deu", "es" to "spa", "fr" to "fra", "it" to "ita", "ja" to "jpn", "ko" to "kor", "pt" to "por", "zh" to "chi_sim")
+
+    /** "en-US, de" -> "eng+deu". Empty means English plus the device's own language. Unknown codes are refused. */
+    internal fun tessLanguages(text: String, deviceLanguage: String): String {
+        val codes = text.split(',', ' ', '+').map { it.trim() }.filter { it.isNotEmpty() }
+        val wanted = if (codes.isEmpty()) listOf("en", deviceLanguage) else codes
+        val out = LinkedHashSet<String>()
+        for (c in wanted) {
+            val key = c.substringBefore('-').substringBefore('_').lowercase()
+            val t = TESS[key] ?: if (codes.isEmpty()) continue else throw ToolRefusal("Text recognition does not have the language \"$c\". Available: ${TESS.keys.sorted().joinToString(", ")}.")
+            out += t
+        }
+        return out.joinToString("+").ifEmpty { "eng" }
+    }
+
+    fun ocr(languages: String, deviceLanguage: String = java.util.Locale.getDefault().language): String = rate.run("folder") {
+        val r = recognizer ?: throw ToolRefusal("Text recognition is not available on this device.")
+        val p = picker ?: throw ToolRefusal("Choosing a folder is not available on this device.")
+        val langs = tessLanguages(languages, deviceLanguage)
+        val source = p.pick() ?: throw ToolRefusal("No folder was chosen.")
+        recognizeFolder(source, langs, r, 300_000)
+    }
+
+    internal fun recognizeFolder(source: FolderSource, langs: String, r: TextRecognizer, maxMillis: Long, now: () -> Long = System::currentTimeMillis): String {
+        val start = now()
+        val images = source.files().filter { it.path.substringAfterLast('.', "").lowercase() in IMAGE_EXT }.take(MAX_IMAGES + 1).toList().sortedBy { it.path }
+        if (images.size > MAX_IMAGES) throw ToolRefusal("That folder has more than $MAX_IMAGES images. Choose a smaller folder.")
+        if (images.isEmpty()) throw ToolRefusal("No images were found in that folder.")
+        val out = mutableListOf<String>(); var withText = 0; var unreadable = 0; var truncated = false
+        for (img in images) {
+            if (now() - start > maxMillis) { truncated = true; break }
+            out += "== ${img.path} =="
+            val text = try { r.recognize(source, img, langs) } catch (_: Exception) { null }
+            when {
+                text == null -> { unreadable++; out += "(could not be read)" }
+                text.isBlank() -> out += "(no text found)"
+                else -> { withText++; out += text.trim() }
+            }
+            out += ""
+        }
+        var head = "Read ${images.size} images in ${source.name} on this device: text found in $withText."
+        if (unreadable > 0) head += " $unreadable could not be read."
+        if (truncated) head += " It took too long, so the rest were skipped."
+        return head + "\n\n" + out.joinToString("\n")
     }
 
     /** SHA-256 of a file or of its first `limit` bytes. Null if it cannot be read. */

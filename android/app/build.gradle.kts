@@ -79,6 +79,8 @@ dependencies {
     implementation("androidx.media3:media3-transformer:1.11.1")
     implementation("androidx.media3:media3-effect:1.11.1")
     implementation("androidx.media3:media3-common:1.11.1")
+    // On-device text recognition (Tesseract, Apache 2.0). Language data is fetched by scripts/fetch-tessdata.sh, pinned and checksummed.
+    implementation("cz.adaptech.tesseract4android:tesseract4android:4.9.0")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.material3:material3")
     androidTestImplementation("androidx.test.ext:junit:1.3.0")
@@ -86,3 +88,8 @@ dependencies {
     androidTestImplementation("androidx.test.uiautomator:uiautomator:2.4.1")
     androidTestImplementation("androidx.test:runner:1.7.0")
 }
+
+val fetchTessdata = tasks.register<Exec>("fetchTessdata") {
+    commandLine("bash", "${rootDir}/scripts/fetch-tessdata.sh")
+}
+tasks.named("preBuild") { dependsOn(fetchTessdata) }

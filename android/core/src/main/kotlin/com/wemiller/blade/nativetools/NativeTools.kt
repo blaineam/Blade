@@ -4,7 +4,7 @@ import org.json.JSONObject
 
 /** Entry point for the page's native-only tools: an id, the input text and the options object in, text out. */
 object NativeTools {
-    val IDS = setOf("native-dns-lookup", "native-http-request", "native-tls-inspector", "native-port-check", "native-ping", "native-wake-on-lan", "native-whois", "native-mail-test", "native-lan-scan", "native-mdns", "native-duplicates", "native-bulk-rename", "native-transcode")
+    val IDS = setOf("native-dns-lookup", "native-http-request", "native-tls-inspector", "native-port-check", "native-ping", "native-wake-on-lan", "native-whois", "native-mail-test", "native-lan-scan", "native-mdns", "native-duplicates", "native-bulk-rename", "native-transcode", "native-ocr")
 
     fun run(tool: String, input: String, opts: JSONObject): String {
         fun s(k: String, d: String = "") = opts.optString(k, d)
@@ -23,6 +23,7 @@ object NativeTools {
             "native-duplicates" -> Folders.duplicates(i("min", 1))
             "native-bulk-rename" -> Folders.rename(Folders.RenameRules(s("find"), s("replace"), s("prefix"), s("suffix"), s("case", "none"), opts.optBoolean("number", false), opts.optBoolean("apply", false)))
             "native-transcode" -> Folders.transcode(s("preset", "h264-1080"), opts.optBoolean("overwrite", false))
+            "native-ocr" -> Folders.ocr(s("languages"))
             else -> throw ToolRefusal("Unknown tool.")
         }
     }

@@ -119,6 +119,7 @@ class MainActivity : ComponentActivity() {
         ) else DirectEntitlements.DebugFlags()
         com.wemiller.blade.nativetools.Mdns.browser = NsdBrowser(applicationContext)
         com.wemiller.blade.nativetools.Folders.converter = Media3Converter(applicationContext)
+        com.wemiller.blade.nativetools.Folders.recognizer = TesseractRecognizer(applicationContext)
         com.wemiller.blade.nativetools.Folders.picker = com.wemiller.blade.nativetools.FolderPicker { pickFolder() }
         entitlements = DirectEntitlements(
             store = store, publicKeyCsv = keys, buyUrl = BuildConfig.BUY_URL,

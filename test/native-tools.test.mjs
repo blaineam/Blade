@@ -52,6 +52,5 @@ test('folder tools stay out of Siri and Shortcuts, and a tool one app cannot do 
   assert.deepEqual(folder, ['native-bulk-rename', 'native-duplicates', 'native-ocr', 'native-transcode']);
   const { runHeadless } = await import('../src/core/headless.js');
   for (const id of folder) await assert.rejects(runHeadless(id, '', {}), /cannot run from Siri/);
-  const ocr = native.find((t) => t.id === 'native-ocr');
-  assert.deepEqual(ocr.platforms, ['apple'], 'Android has no on-device OCR yet, so it must not list it');
+  for (const t of native) assert.ok(!t.platforms || t.platforms.every((p) => ['apple', 'android'].includes(p)), `${t.id}: unknown platform`);
 });

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Android OCR with Tesseract (owner decision: not ML Kit). Wrapper Tesseract4Android 4.9.0 (Apache 2.0, JitPack repository scoped to that group), `tessdata_fast` data for 9 languages fetched by a pinned, checksummed script (not in git), shared `TextRecognizer` interface with tests. Debug APK grew from 38.5 MB to 77.2 MB (universal, all ABIs, uncompressed assets); a per-ABI release is smaller. THIRD-PARTY.md added.
+
 - Native tool: Batch Convert Video and Audio. Apple: AVFoundation hardware presets (H.264 1080p/720p, HEVC 1080p/4K, audio-only M4A). Android: Media3 Transformer on MediaCodec (new dependency, Apache 2.0, no Play services), SAF folder writes. Output goes to a "Blade converted" folder, originals untouched, already-converted files skipped, never re-reads its own output. Tests: real clips encoded in BladeKit tests (two files in sub-folders, repeat run, audio preset, refusals); Kotlin tests with a fake converter; on-device instrumented tests run the real codecs on the emulators (convert, never scale up, duration, duplicates and rename through `NativeTools.run`).
 
 - Native tool: Read Text from Images (OCR), Apple apps. Vision text recognition on the device over a picked folder of images (up to 500), per-file output, automatic language or a list of codes; tests render real text into PNGs and read it back. Tools can now carry `platforms` so a shell lists only what it can do (Android leaves OCR out until it has a recogniser); a parity test per shell checks its id list against the site pack; folder tools are excluded from Siri and Shortcuts.

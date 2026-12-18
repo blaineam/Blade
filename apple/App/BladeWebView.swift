@@ -17,6 +17,7 @@ final class WebModel {
     let webView: WKWebView
     private let bridge: NativeBridge
     let store: StoreEntitlements
+    let paywall = PaywallModel()
     let delegate = WebDelegate()
     private var observer: (any NSObjectProtocol)?
     private var titleObservation: NSKeyValueObservation?
@@ -29,7 +30,14 @@ final class WebModel {
         config.setURLSchemeHandler(WebBundleSchemeHandler(root: webRoot), forURLScheme: BladeOrigin.scheme)
         config.defaultWebpagePreferences.allowsContentJavaScript = true
         let reloadBox = ReloadBox()
-        store = StoreEntitlements(onChange: { Task { @MainActor in reloadBox.reload() } })
+        let paywall = self.paywall
+        #if canImport(MillerSuite)
+        store = StoreEntitlements(onChange: { Task { @MainActor in reloadBox.reload() } }, presentPaywall: { await paywall.present() },
+                                  suiteCovers: { await BladeSuite.shared.covers() })
+        BladeSuite.shared.start { reloadBox.reload() }
+        #else
+        store = StoreEntitlements(onChange: { Task { @MainActor in reloadBox.reload() } }, presentPaywall: { await paywall.present() })
+        #endif
         bridge = NativeBridge(provider: store)
         bridge.install(in: config.userContentController)
         webView = WKWebView(frame: .zero, configuration: config)

@@ -13,11 +13,18 @@ actor StoreEntitlements: EntitlementProvider {
     private var purchasedThisRun: Set<String> = []
     #endif
     private let onChange: @Sendable () -> Void
+    private let presentPaywall: @Sendable () async -> Void
+    /// Whether a Miller Suite or Ultimate subscription covers Blade. The plain (open-source) build has none; the Suite build supplies it.
+    private let suiteCovers: @Sendable () async -> Bool
 
     /// `onChange` fires when ownership changes outside a bridge call (an Ask to Buy approval, a refund,
-    /// a family member's purchase), so the app can reload and show the new state.
-    init(onChange: @escaping @Sendable () -> Void) {
+    /// a family member's purchase), so the app can reload and show the new state. `presentPaywall` shows the plans sheet.
+    init(onChange: @escaping @Sendable () -> Void,
+         presentPaywall: @escaping @Sendable () async -> Void = {},
+         suiteCovers: @escaping @Sendable () async -> Bool = { false }) {
         self.onChange = onChange
+        self.presentPaywall = presentPaywall
+        self.suiteCovers = suiteCovers
     }
 
     func start() {
@@ -36,11 +43,14 @@ actor StoreEntitlements: EntitlementProvider {
         if let lastOwned, lastOwned != now { onChange() }
     }
 
+    /// A purchase made through another paywall (the Suite one) went through; tell the page.
+    func refreshAfterExternalPurchase() async { await notifyIfChanged() }
+
     func ownedProductIDs() async -> Set<String> {
         #if DEBUG
         // Test builds in the QA guest can start with Pro on, without a store sandbox: `-BladeProUnlocked YES`.
         if UserDefaults.standard.bool(forKey: "BladeProUnlocked") { return [ProductID.pro] }
-        if UserDefaults.standard.bool(forKey: "BladeFreshInstall") { return purchasedThisRun }
+        if UserDefaults.standard.bool(forKey: "BladeFreshInstall") { return StoreProducts.features(owning: purchasedThisRun) }
         #endif
         var owned: Set<String> = []
         for await result in Transaction.currentEntitlements {
@@ -48,36 +58,52 @@ actor StoreEntitlements: EntitlementProvider {
             if let expiry = transaction.expirationDate, expiry < Date() { continue }
             owned.insert(transaction.productID)
         }
-        lastOwned = owned
-        return owned
+        let features = StoreProducts.features(owning: owned, suiteCovers: await suiteCovers())
+        lastOwned = features
+        return features
     }
 
+    /// The page asked to unlock: the plans sheet decides which plan; the dispatcher then reads what is owned.
     func purchase(_ id: String) async throws {
+        await presentPaywall()
+    }
+
+    enum Outcome: Sendable { case purchased, pending, cancelled }
+
+    /// One StoreKit purchase of a plan, from the plans sheet.
+    func buy(_ product: Product) async throws -> Outcome {
+        guard StoreProducts.isPlan(product.id) else { throw BridgeError.failed(String(localized: "This purchase is not available right now.")) }
+        switch try await product.purchase() {
+        case .success(let verification):
+            guard case .verified(let transaction) = verification else {
+                throw BridgeError.failed(String(localized: "The purchase could not be verified."))
+            }
+            await transaction.finish()
+            #if DEBUG
+            purchasedThisRun.insert(transaction.productID)
+            #endif
+            lastOwned = await ownedProductIDs()
+            return .purchased
+        case .pending: return .pending
+        case .userCancelled: return .cancelled
+        @unknown default: return .cancelled
+        }
+    }
+
+    /// Buys a plan by id (tests, and anything that has no Product in hand).
+    func buy(_ id: String) async throws -> Outcome {
         guard let product = try await Product.products(for: [id]).first else {
             throw BridgeError.failed(String(localized: "This purchase is not available right now."))
         }
-        switch try await product.purchase() {
-        case .success(let verification):
-            switch verification {
-            case .verified(let transaction):
-                await transaction.finish()
-                #if DEBUG
-                purchasedThisRun.insert(transaction.productID)
-                #endif
-            case .unverified: throw BridgeError.failed(String(localized: "The purchase could not be verified."))
-            }
-        case .pending, .userCancelled: break
-        @unknown default: break
-        }
+        return try await buy(product)
     }
 
     func restore() async throws {
         try await AppStore.sync()
     }
 
-    func displayPrice(_ id: String) async -> String? {
-        try? await Product.products(for: [id]).first?.displayPrice
-    }
+    /// Three plans share one button, so there is no single price to put on it; the plans sheet shows each one.
+    func displayPrice(_ id: String) async -> String? { nil }
 
     private let tools = NativeTools(folders: FolderTools(pick: { try await FolderPicker.pick() }))
 

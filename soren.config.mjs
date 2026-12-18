@@ -18,6 +18,13 @@ export default {
       destination: 'platform=macOS', extraArgs: ['CODE_SIGNING_ALLOWED=YES', 'CODE_SIGN_IDENTITY=-', '-parallel-testing-enabled', 'NO'],
       vm: true, description: 'macOS app in the QA guest (StoreKit purchase/refund/restore on the test product, then UI): bundle loads, free tool opens, Pro tool shows the paywall when locked and opens when unlocked', tags: ['regression', 'apple', 'ui'],
     },
+    // Not in the default set: captures the Mac App Store screenshots from the real app in the guest. Turn it on with
+    // `defaults write -g BladeShots -bool true` in the guest first (and delete the key after); the pictures are kept attachments.
+    'apple-shots-macos': {
+      type: 'xcodebuild-test', platform: 'macos', project: 'apple/Blade.xcodeproj', scheme: 'Blade', xcodegen: true,
+      destination: 'platform=macOS', extraArgs: ['CODE_SIGNING_ALLOWED=YES', 'CODE_SIGN_IDENTITY=-', '-parallel-testing-enabled', 'NO', '-only-testing:BladeUITests/StoreShotsUITests'],
+      vm: true, description: 'macOS App Store screenshots in the QA guest (needs the BladeShots default set in the guest)', tags: ['apple'],
+    },
     'apple-ui-ios': { type: 'cmd', cmd: 'apple/scripts/guest-ios.sh', description: 'iOS unit (StoreKit test product) and UI tests in the QA guest simulator (Soren guest mode is macOS-only, so this script drives the guest)', tags: ['regression', 'apple', 'ui'] },
     // Android (android/): one Gradle build at a time on this Mac, no daemon. There is no emulator suite on the host: emulator and UI
     // tests (android/app/src/androidTest) run only in the QA environment, never on the owner's Mac.

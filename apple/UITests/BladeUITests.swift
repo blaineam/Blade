@@ -98,10 +98,9 @@ final class BladeUITests: XCTestCase {
         #endif
     }
 
-    /// The page's call goes to the native bridge and an answer comes back. With the StoreKit test product the
-    /// purchase completes and the paywall gives way to the tool; without one the page says it did not complete.
-    /// Either proves the round trip; hanging does not.
-    func testUnlockButtonRoundTripsThroughTheBridge() {
+    /// The page's Unlock button goes to the native bridge, which shows the plans sheet. The sheet lists the plans (or says the store has
+    /// none when the guest has no store products), offers Restore Purchases and the subscription terms, and Close returns to the paywall.
+    func testUnlockButtonShowsThePlansSheetAndCloseReturnsToThePaywall() {
         let app = launch(path: "/image-optimize/")
         let heading = app.webViews.staticTexts["This tool is part of Blade Pro"]
         let unlock = page(app, containing: "Unlock Blade Pro")
@@ -111,15 +110,18 @@ final class BladeUITests: XCTestCase {
         #else
         unlock.tap()
         #endif
-        let failed = page(app, containing: "did not complete")
-        let deadline = Date().addingTimeInterval(60)
-        var answered = false
-        while Date() < deadline {
-            if failed.exists || !heading.exists { answered = true; break }
-            Thread.sleep(forTimeInterval: 1)
-        }
-        XCTAssertTrue(answered, "no answer from the bridge. Page tree:\n\(app.webViews.firstMatch.debugDescription)")
-        print("BLADE-BRIDGE-ROUNDTRIP: \(failed.exists ? "store reported not completed" : "purchase completed, paywall gone")")
+        let close = app.buttons["paywall-close"]
+        XCTAssertTrue(close.waitForExistence(timeout: 30), "the plans sheet never appeared. Tree:\n\(app.debugDescription)")
+        XCTAssertTrue(app.buttons["Restore Purchases"].exists, "Restore Purchases is required on the plans sheet")
+        XCTAssertTrue(app.links["Terms of Use"].exists || app.buttons["Terms of Use"].exists || app.staticTexts["Terms of Use"].exists, "the Terms of Use link is required")
+        XCTAssertTrue(app.links["Privacy Policy"].exists || app.buttons["Privacy Policy"].exists || app.staticTexts["Privacy Policy"].exists, "the Privacy Policy link is required")
+        #if os(macOS)
+        close.click()
+        #else
+        close.tap()
+        #endif
+        XCTAssertTrue(heading.waitForExistence(timeout: 20), "closing the sheet must leave the paywall")
+        XCTAssertFalse(close.exists, "the sheet should be gone")
     }
 
     func testGermanPaywallDeepLink() {

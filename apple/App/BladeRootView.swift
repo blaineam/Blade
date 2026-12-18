@@ -10,5 +10,12 @@ struct BladeRootView: View {
             .ignoresSafeArea()
             .navigationTitle(model.title)
             .background(Color(red: 0x0b / 255, green: 0x0e / 255, blue: 0x14 / 255).ignoresSafeArea())
+            .sheet(isPresented: Binding(get: { model.paywall.isPresented }, set: { if !$0 { model.paywall.dismissed() } })) {
+                #if canImport(MillerSuite)
+                BladeSuitePaywall(store: model.store) { model.paywall.dismissed() }
+                #else
+                PaywallView(store: model.store) { model.paywall.dismissed() }
+                #endif
+            }
     }
 }

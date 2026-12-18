@@ -137,4 +137,85 @@ final class BladeUITests: XCTestCase {
         XCTAssertTrue(app.webViews.firstMatch.waitForExistence(timeout: 20))
         waitLoaded(app, title: "Blade", pageText: "Blade")
     }
+
+    // MARK: The system folder picker, driven for real (the folder tools only ever see what the person chose here)
+
+    private func runDuplicatesThroughThePicker(_ app: XCUIApplication) {
+        waitLoaded(app, title: "Duplicate File Finder", pageText: "Duplicate File Finder")
+        let run = app.webViews.buttons["Run"]
+        XCTAssertTrue(run.waitForExistence(timeout: 30), "no Run button. Page tree:\n\(app.webViews.firstMatch.debugDescription)")
+        #if os(macOS)
+        run.click()
+        #else
+        run.tap()
+        #endif
+    }
+
+    #if os(macOS)
+    /// NSOpenPanel is served by the system (PowerBox) for a sandboxed app: choose a folder by typing its path, then read the report.
+    func testMacFolderPickerChoosesAFolderAndTheToolReadsIt() throws {
+        let fm = FileManager.default
+        let dir = fm.temporaryDirectory.appendingPathComponent("blade-picker-fixture").resolvingSymlinksInPath()
+        try? fm.removeItem(at: dir)
+        try fm.createDirectory(at: dir, withIntermediateDirectories: true)
+        try Data(repeating: 7, count: 4096).write(to: dir.appendingPathComponent("a.bin"))
+        try Data(repeating: 7, count: 4096).write(to: dir.appendingPathComponent("b.bin"))
+        try Data(repeating: 9, count: 4096).write(to: dir.appendingPathComponent("c.bin"))
+        let app = launch(path: "/native-duplicates/", pro: true)
+        runDuplicatesThroughThePicker(app)
+        let panel = app.dialogs.firstMatch
+        XCTAssertTrue(panel.waitForExistence(timeout: 20), "the system folder picker never opened. Tree:\n\(app.debugDescription)")
+        app.typeKey("g", modifierFlags: [.command, .shift])
+        let goTo = panel.sheets.textFields.firstMatch.exists ? panel.sheets.textFields.firstMatch : app.sheets.textFields.firstMatch
+        XCTAssertTrue(goTo.waitForExistence(timeout: 10), "no Go to Folder field. Tree:\n\(app.debugDescription)")
+        goTo.typeText(dir.path + "\r")
+        let choose = panel.buttons["Choose Folder"]
+        XCTAssertTrue(choose.waitForExistence(timeout: 10), "no Choose Folder button. Tree:\n\(panel.debugDescription)")
+        choose.click()
+        XCTAssertTrue(page(app, containing: "1 sets of identical files").waitForExistence(timeout: 40),
+                      "the tool did not report on the chosen folder. Page tree:\n\(app.webViews.firstMatch.debugDescription)")
+        XCTAssertTrue(page(app, containing: "3 files").exists)
+    }
+
+    func testMacFolderPickerCancelSaysNoFolderWasChosen() {
+        let app = launch(path: "/native-duplicates/", pro: true)
+        runDuplicatesThroughThePicker(app)
+        let panel = app.dialogs.firstMatch
+        XCTAssertTrue(panel.waitForExistence(timeout: 20), "the system folder picker never opened")
+        panel.buttons["Cancel"].click()
+        XCTAssertTrue(page(app, containing: "No folder was chosen").waitForExistence(timeout: 20),
+                      "cancel was not reported. Page tree:\n\(app.webViews.firstMatch.debugDescription)")
+    }
+    #else
+    /// UIDocumentPickerViewController is the Files app's own remote UI: it renders in the app's window but its buttons are not in the
+    /// accessibility tree, so this drives it by screen position (iPhone portrait) and checks the tool read what was chosen.
+    private func tapPicker(_ app: XCUIApplication, _ x: Double, _ y: Double) {
+        app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)).tap()
+        Thread.sleep(forTimeInterval: 2.5)
+    }
+
+    func testFilesFolderPickerChoosesAFolderAndTheToolReadsIt() {
+        let app = launch(path: "/native-duplicates/", pro: true)
+        runDuplicatesThroughThePicker(app)
+        Thread.sleep(forTimeInterval: 6)
+        // The picker remembers where it was. Browse twice always ends on the Locations list, whatever it showed first.
+        tapPicker(app, 0.716, 0.959)
+        tapPicker(app, 0.716, 0.959)
+        tapPicker(app, 0.317, 0.353)   // On My iPhone
+        tapPicker(app, 0.869, 0.115)   // Open (choose the folder being shown)
+        XCTAssertTrue(page(app, containing: "sets of identical files").waitForExistence(timeout: 40),
+                      "the tool did not report on the folder chosen in Files. Page tree:\n\(app.webViews.firstMatch.debugDescription)")
+    }
+
+    func testFilesFolderPickerDismissedSaysNoFolderWasChosen() {
+        let app = launch(path: "/native-duplicates/", pro: true)
+        runDuplicatesThroughThePicker(app)
+        Thread.sleep(forTimeInterval: 6)
+        // Swipe the sheet down: the picker reports it was cancelled.
+        let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12))
+        from.press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.97)))
+        XCTAssertTrue(page(app, containing: "No folder was chosen").waitForExistence(timeout: 30),
+                      "dismissing the picker was not reported. Page tree:\n\(app.webViews.firstMatch.debugDescription)")
+    }
+    #endif
 }

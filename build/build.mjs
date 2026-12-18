@@ -2,6 +2,7 @@
 //   SITE_ORIGIN (https://wemiller.com)  BASE_PATH (/tools/blade/)  NO_OG=1 skips posters  DEV=1 no service worker
 import * as esbuild from 'esbuild';
 import { createHash } from 'node:crypto';
+import { writeBuyPage } from './buy.mjs';
 import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, copyFileSync, existsSync, statSync } from 'node:fs';
 import { join, relative, dirname } from 'node:path';
 import { createRequire } from 'node:module';
@@ -305,6 +306,9 @@ for (const { code: lang } of LANGUAGES) {
   }
 }
 setLanguage('en', {});
+
+// The Blade Pro buy/key page for the sideloaded Android app. Website build only: a native bundle never carries a purchase page.
+if (!process.env.BLADE_NATIVE) writeBuyPage(write, ROOT);
 
 // Unknown addresses inside Blade fall back to the app, which shows "Not found".
 write('404.html', readFileSync(join(DIST, 'index.html'), 'utf8').replace('<link rel="canonical"', '<meta name="robots" content="noindex">\n<link rel="canonical"'));

@@ -10,10 +10,13 @@ import { addRecent, favorites, toggleFavorite } from '../state.js';
 import { url, absoluteUrl, navigate } from '../app.js';
 import { handoff } from '../handoff.js';
 import { toolCard } from './browse.js';
+import { isLocked } from '../../core/pro.js';
+import { paywallView } from './paywall.js';
 
 const AUTO_LIMIT = 200_000;
 
 export function toolView(tool) {
+  if (isLocked(tool)) return paywallView(tool);
   addRecent(tool.id);
   const cat = getCategory(tool.cat);
   const root = h('div.tool-page', { style: { '--hue': String(cat.hue) } });
@@ -107,6 +110,7 @@ export function toolView(tool) {
     const live = tool.live !== false && tool.in === 'text';
     const soon = debounce(execute, 220);
     const schedule = () => {
+      if (tool.native) return;   // Native tools reach the network or a folder: they run only when the person presses Run.
       if (live && input && input.size > AUTO_LIMIT) { output.busy(t('Large input: press Run.')); return; }
       if (live || tool.in === 'none') soon();
       else if (input && !input.isEmpty && tool.live !== false) soon();
@@ -132,7 +136,7 @@ export function toolView(tool) {
     const controls = h('div.controls',
       form,
       h('div.row',
-        button(tool.in === 'none' ? t('Generate') : t('Run'), execute, 'primary'),
+        button(tool.in === 'none' && !tool.native ? t('Generate') : t('Run'), execute, 'primary'),
         canRunEach(tool) && (() => {
           const box = h('input', { type: 'checkbox', onchange: (e) => { each = e.target.checked; schedule(); } });
           box.checked = each;
@@ -149,7 +153,7 @@ export function toolView(tool) {
         catch { toast(t('The browser did not allow reading the clipboard. Paste with the keyboard.')); }
       }, 'primary');
       controls.prepend(paste);
-    } else if (tool.in === 'none' || (input && !input.isEmpty)) queueMicrotask(execute);
+    } else if (!tool.native && (tool.in === 'none' || (input && !input.isEmpty))) queueMicrotask(execute);
 
     root.addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') execute(); });
 

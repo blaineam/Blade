@@ -2,6 +2,7 @@
 //   SITE_ORIGIN (https://wemiller.com)  BASE_PATH (/tools/blade/)  NO_OG=1 skips posters  DEV=1 no service worker
 import * as esbuild from 'esbuild';
 import { createHash } from 'node:crypto';
+import { writeBuyPage } from './buy.mjs';
 import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, copyFileSync, existsSync, statSync } from 'node:fs';
 import { join, relative, dirname } from 'node:path';
 import { createRequire } from 'node:module';
@@ -19,7 +20,11 @@ const ORIGIN = (process.env.SITE_ORIGIN || 'https://wemiller.com').replace(/\/$/
 const BASE = `/${(process.env.BASE_PATH || '/tools/blade/').replace(/^\/|\/$/g, '')}/`.replace('//', '/');
 const DEV = !!process.env.DEV;
 const NO_OG = !!process.env.NO_OG;
-const DIST = join(ROOT, 'dist');
+// The native apps serve /<lang>/… from the English page (the client renders the language from the URL), so they skip the translated pre-rendered copies.
+const NO_LANG_PAGES = !!process.env.NO_LANG_PAGES;
+// DIST_DIR (relative to the repo) lets the native shells build their own copy, e.g. DIST_DIR=apple/build/web.
+const DIST_REL = (process.env.DIST_DIR || 'dist').replace(/\/$/, '');
+const DIST = join(ROOT, DIST_REL);
 
 const hash = (data) => createHash('sha1').update(data).digest('hex').slice(0, 10);
 const write = (path, data) => {
@@ -56,7 +61,7 @@ const emptyNodeBuiltins = {
 const result = await esbuild.build({
   absWorkingDir: ROOT,
   entryPoints: ['src/ui/app.js', 'src/ui/styles.css'],
-  outdir: 'dist/assets',
+  outdir: join(DIST, 'assets'),
   bundle: true,
   splitting: true,
   format: 'esm',
@@ -76,7 +81,7 @@ const result = await esbuild.build({
 });
 
 const outputs = Object.entries(result.metafile.outputs);
-const entry = (source) => outputs.find(([, o]) => o.entryPoint === source)[0].replace(/^dist\//, '');
+const entry = (source) => outputs.find(([, o]) => o.entryPoint === source)[0].slice(DIST_REL.length + 1);
 const APP_JS = entry('src/ui/app.js');
 const APP_CSS = entry('src/ui/styles.css');
 
@@ -87,7 +92,7 @@ function staticClosure(file, seen = new Set()) {
   for (const i of result.metafile.outputs[file]?.imports || []) if (i.kind === 'import-statement') staticClosure(i.path, seen);
   return seen;
 }
-const shellScripts = [...staticClosure(`dist/${APP_JS}`)].map((f) => f.replace(/^dist\//, ''));
+const shellScripts = [...staticClosure(`${DIST_REL}/${APP_JS}`)].map((f) => f.slice(DIST_REL.length + 1));
 
 // ---- wasm codecs -----------------------------------------------------------
 // A pack lists what it loads at runtime in src/tools/<pack>.assets.json: {"wasm/name.wasm": "node_modules/…"}.
@@ -229,6 +234,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\
 </body>
 </html>
 `;
+  if (NO_LANG_PAGES && lang !== 'en') return html;
   write(join(pagePath(lang, path), 'index.html'), html);
   if (index) sitemap.push({ lang, path });
   return html;
@@ -300,6 +306,9 @@ for (const { code: lang } of LANGUAGES) {
   }
 }
 setLanguage('en', {});
+
+// The Blade Pro buy/key page for the sideloaded Android app. Website build only: a native bundle never carries a purchase page.
+if (!process.env.BLADE_NATIVE) writeBuyPage(write, ROOT);
 
 // Unknown addresses inside Blade fall back to the app, which shows "Not found".
 write('404.html', readFileSync(join(DIST, 'index.html'), 'utf8').replace('<link rel="canonical"', '<meta name="robots" content="noindex">\n<link rel="canonical"'));

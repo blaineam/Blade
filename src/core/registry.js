@@ -34,6 +34,9 @@ export const RESERVED_IDS = new Set(['forge', 'run', 'shortcuts', 'about', 'blad
 
 export function register(defs, pack = 'core') {
   for (const def of defs) {
+    // A tool one app cannot do is not listed there: the shell says which platform it is, and the site (no shell) lists everything it builds.
+    const shell = globalThis.BladeNative?.platform;
+    if (def.platforms && shell && !def.platforms.includes(shell)) continue;
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(def.id)) throw new Error(`Bad tool id: ${def.id}`);
     if (tools.has(def.id) || aliases.has(def.id) || RESERVED_IDS.has(def.id)) throw new Error(`Duplicate or reserved tool id: ${def.id}`);
     if (!CATEGORIES.some((c) => c.id === def.cat)) throw new Error(`${def.id}: unknown category ${def.cat}`);

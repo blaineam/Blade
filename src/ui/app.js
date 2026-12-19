@@ -4,6 +4,8 @@ import { LANGUAGES, setLanguage, getLanguage, matchLanguage, t } from '../core/i
 import { h, toast } from './dom.js';
 import { searchTools, resetIndex } from './search.js';
 import { store } from './state.js';
+import { initEntitlements } from '../core/pro.js';
+import { headlessReady } from '../core/headless.js';
 import { homeView, categoryView, presetsView } from './views/browse.js';
 import { toolView } from './views/tool.js';
 import { forgeView } from './views/forge.js';
@@ -161,6 +163,8 @@ export function render() {
 async function start() {
   setTheme(store.read('theme', 'auto'));
   readPath();
+  await initEntitlements();
+  headlessReady();
   await loadLanguage(preferredLanguage());
   render();
   document.addEventListener('click', (e) => {

@@ -26,7 +26,7 @@ test('the catalog is well formed', () => {
 });
 
 test('every tool that can run outside a browser has an example', () => {
-  const missing = tools.filter((t) => chainable(t) && !t.example && !t.browser).map((t) => t.id);
+  const missing = tools.filter((t) => chainable(t) && !t.example && !t.browser && !t.native).map((t) => t.id);
   assert.deepEqual(missing, [], 'add an example, or mark the tool browser: true');
 });
 

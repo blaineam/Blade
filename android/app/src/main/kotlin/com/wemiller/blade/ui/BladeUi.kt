@@ -1,0 +1,326 @@
+package com.wemiller.blade.ui
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.provider.OpenableColumns
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import com.wemiller.blade.R
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+/** What the screens need from the activity: the engine, the licence flow and the system save dialog. */
+class Host(
+    val engine: Engine,
+    val save: suspend (name: String, mime: String, bytes: ByteArray) -> Unit,
+    val buy: () -> Unit,
+    val haveKey: () -> Unit,
+)
+
+@OptIn(ExperimentalComposeUiApi::class)
+@Composable
+fun BladeApp(state: AppState, host: Host) {
+    BackHandler(enabled = state.stack.size > 1) { state.back() }
+    Box(Modifier.fillMaxSize().semantics { testTagsAsResourceId = true }.testTag("blade-root")) {
+        when (val d = state.current) {
+            is Dest.Home -> HomeScreen(state)
+            is Dest.Tools -> ToolListScreen(state, d)
+            is Dest.Tool -> state.catalog.tool(d.id)?.let { ToolScreen(state, host, it) }
+        }
+        if (state.showPlans) PlansDialog(state, host)
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun Bar(title: String, state: AppState?, actions: @Composable () -> Unit = {}) {
+    TopAppBar(
+        title = { Text(title, maxLines = 1) },
+        navigationIcon = { if (state != null && state.stack.size > 1) TextButton(onClick = { state.back() }, modifier = Modifier.testTag("back")) { Text(stringResource(R.string.back)) } },
+        actions = { actions() },
+    )
+}
+
+@Composable
+private fun HomeScreen(state: AppState) {
+    Scaffold(topBar = { Bar(stringResource(R.string.app_name), null) }) { pad ->
+        Column(Modifier.padding(pad).fillMaxSize()) {
+            OutlinedTextField(
+                value = state.search, onValueChange = { state.search = it }, singleLine = true,
+                placeholder = { Text(stringResource(R.string.search_hint)) },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).testTag("search-field"),
+            )
+            if (state.search.isNotBlank()) {
+                val found = state.tools(Dest.Tools("search"))
+                if (found.isEmpty()) Text(stringResource(R.string.no_results, state.search), Modifier.padding(24.dp))
+                else LazyColumn(Modifier.fillMaxSize()) { items(found, key = { it.id }) { ToolRow(state, it) } }
+            } else LazyColumn(Modifier.fillMaxSize()) {
+                item {
+                    Row(Modifier.fillMaxWidth().clickable { state.showPlans = true }.padding(16.dp).testTag("open-plans")) {
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(if (state.isPro) R.string.pro_on else R.string.pro_unlock), style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(R.string.pro_blurb), style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                    HorizontalDivider()
+                }
+                item { NavRow(R.string.all_tools, "browse-all") { state.open(Dest.Tools("all")) } }
+                item { NavRow(R.string.favorites, "browse-favorites") { state.open(Dest.Tools("favorites")) } }
+                item { NavRow(R.string.recent, "browse-recents") { state.open(Dest.Tools("recents")) } }
+                items(state.catalog.categories, key = { it.id }) { c ->
+                    Column(Modifier.fillMaxWidth().clickable { state.open(Dest.Tools("category", c.id)) }.padding(horizontal = 16.dp, vertical = 12.dp).testTag("category-${c.id}")) {
+                        Text(c.name, style = MaterialTheme.typography.titleMedium)
+                        Text(c.desc, style = MaterialTheme.typography.bodySmall, maxLines = 2)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NavRow(label: Int, tag: String, onClick: () -> Unit) {
+    Text(stringResource(label), Modifier.fillMaxWidth().clickable(onClick = onClick).padding(16.dp).testTag(tag), style = MaterialTheme.typography.titleMedium)
+}
+
+@Composable
+private fun ToolListScreen(state: AppState, d: Dest.Tools) {
+    val title = when (d.kind) {
+        "favorites" -> stringResource(R.string.favorites)
+        "recents" -> stringResource(R.string.recent)
+        "category" -> state.catalog.categories.firstOrNull { it.id == d.arg }?.name.orEmpty()
+        else -> stringResource(R.string.all_tools)
+    }
+    val tools = state.tools(d)
+    Scaffold(topBar = { Bar(title, state) }) { pad ->
+        if (tools.isEmpty()) Text(stringResource(if (d.kind == "favorites") R.string.no_favorites else R.string.nothing_yet), Modifier.padding(pad).padding(24.dp))
+        else LazyColumn(Modifier.padding(pad).fillMaxSize()) { items(tools, key = { it.id }) { ToolRow(state, it) } }
+    }
+}
+
+@Composable
+private fun ToolRow(state: AppState, t: ToolInfo) {
+    Column(Modifier.fillMaxWidth().clickable { state.open(Dest.Tool(t.id)) }.padding(horizontal = 16.dp, vertical = 10.dp).testTag("tool-${t.id}")) {
+        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            Text(t.name, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+            if (t.pro) { Spacer(Modifier.width(8.dp)); Text(stringResource(if (state.isLocked(t)) R.string.pro_badge_locked else R.string.pro_badge), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary) }
+        }
+        Text(t.desc, style = MaterialTheme.typography.bodySmall, maxLines = 2, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+private fun readFile(context: Context, uri: Uri): InFile? {
+    val name = context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null } ?: "file"
+    val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return null
+    return InFile(name, context.contentResolver.getType(uri) ?: "application/octet-stream", bytes)
+}
+
+@Composable
+private fun ToolScreen(state: AppState, host: Host, tool: ToolInfo) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var input by rememberSaveable(tool.id) { mutableStateOf("") }
+    val picked = remember(tool.id) { mutableStateOf(listOf<InFile>()) }
+    val options = remember(tool.id) { mutableStateMapOf<String, Any?>().also { m -> tool.options.forEach { m[it.id] = it.default } } }
+    var output by remember(tool.id) { mutableStateOf<Output?>(null) }
+    var error by remember(tool.id) { mutableStateOf<String?>(null) }
+    var running by remember(tool.id) { mutableStateOf(false) }
+    var runTick by remember(tool.id) { mutableStateOf(0) }
+    val locked = state.isLocked(tool)
+    val failedText = stringResource(R.string.run_failed)
+
+    val chooser = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        val files = uris.mapNotNull { readFile(context, it) }
+        picked.value = if (tool.multiple) files else files.take(1)
+        output = null; error = null
+    }
+
+    suspend fun execute() {
+        running = true; error = null
+        try { output = host.engine.run(tool.id, input, picked.value, options.toMap()) }
+        catch (e: CancellationException) { throw e }
+        catch (e: Exception) { output = null; error = e.message ?: failedText }
+        finally { running = false }
+    }
+
+    // Text and no-input tools run as the person types (after a short pause); file and folder tools wait for Run.
+    LaunchedEffect(tool.id, input, options.toMap(), state.isPro) {
+        if (locked || !tool.runsAsYouType) return@LaunchedEffect
+        if (tool.input == "text" && input.isEmpty()) { output = null; error = null; return@LaunchedEffect }
+        delay(350); execute()
+    }
+    LaunchedEffect(runTick) { if (runTick > 0 && !locked) execute() }
+
+    Scaffold(topBar = {
+        Bar(tool.name, state) {
+            TextButton(onClick = { state.toggleFavorite(tool.id) }, modifier = Modifier.testTag("favorite")) {
+                Text(stringResource(if (tool.id in state.favorites) R.string.unfavorite else R.string.favorite))
+            }
+        }
+    }) { pad ->
+        Column(Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(tool.desc, style = MaterialTheme.typography.bodyMedium)
+            if (locked) {
+                Card(Modifier.fillMaxWidth().testTag("pro-lock"), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(stringResource(R.string.pro_lock_title), style = MaterialTheme.typography.titleSmall)
+                        Text(stringResource(R.string.pro_blurb), style = MaterialTheme.typography.bodySmall)
+                        Button(onClick = { state.showPlans = true }, modifier = Modifier.testTag("unlock-pro")) { Text(stringResource(R.string.pro_unlock)) }
+                    }
+                }
+            }
+            if (tool.input == "text") OutlinedTextField(
+                value = input, onValueChange = { input = it }, label = { Text(stringResource(R.string.input_label)) },
+                modifier = Modifier.fillMaxWidth().height(160.dp).testTag("tool-input"),
+            )
+            if (tool.needsFiles) {
+                OutlinedButton(onClick = { chooser.launch(arrayOf("*/*")) }, enabled = !locked, modifier = Modifier.testTag("choose-files")) { Text(stringResource(if (tool.multiple) R.string.choose_files else R.string.choose_file)) }
+                picked.value.forEach { Text(it.name, style = MaterialTheme.typography.bodySmall) }
+            }
+            if (!tool.runsAsYouType) Button(onClick = { runTick++ }, enabled = !locked && !running && (!tool.needsFiles || picked.value.isNotEmpty()), modifier = Modifier.testTag("run")) {
+                Text(stringResource(if (tool.folder) R.string.choose_folder else R.string.run))
+            }
+            if (running) Text(stringResource(R.string.running), style = MaterialTheme.typography.bodySmall)
+            error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("tool-error")) }
+            output?.let { Result(it, host) { s -> scope.launch { s() } } }
+            if (tool.options.isNotEmpty()) {
+                HorizontalDivider()
+                Text(stringResource(R.string.options), style = MaterialTheme.typography.titleSmall)
+                tool.options.forEach { OptionRow(it, options[it.id]) { v -> options[it.id] = v } }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Result(out: Output, host: Host, launch: (suspend () -> Unit) -> Unit) {
+    val ctx = LocalContext.current
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        out.text?.let { text ->
+            Text(text, Modifier.fillMaxWidth().testTag("tool-output"), fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodyMedium)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = {
+                    (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Blade", text))
+                }, modifier = Modifier.testTag("copy")) { Text(stringResource(R.string.copy)) }
+                OutlinedButton(onClick = {
+                    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+                    ctx.startActivity(Intent.createChooser(send, null))
+                }, modifier = Modifier.testTag("share")) { Text(stringResource(R.string.share)) }
+            }
+        }
+        out.files.forEach { f ->
+            OutlinedButton(onClick = { launch { host.save(f.name, f.type, f.bytes) } }, modifier = Modifier.testTag("save-${f.name}")) { Text(stringResource(R.string.save_file, f.name)) }
+        }
+    }
+}
+
+@Composable
+private fun OptionRow(o: ToolOption, value: Any?, set: (Any?) -> Unit) {
+    val tag = Modifier.testTag("opt-${o.id}")
+    when (o.type) {
+        "bool" -> Row(Modifier.fillMaxWidth().then(tag), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            Text(o.label, Modifier.weight(1f)); Switch(checked = value == true, onCheckedChange = { set(it) })
+        }
+        "select" -> {
+            var open by remember { mutableStateOf(false) }
+            Column(tag) {
+                Text(o.label, style = MaterialTheme.typography.bodySmall)
+                Box {
+                    OutlinedButton(onClick = { open = true }) { Text(value?.toString().orEmpty().ifEmpty { o.choices.firstOrNull()?.second.orEmpty() }) }
+                    DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                        o.choices.forEach { (v, label) -> DropdownMenuItem(text = { Text(label) }, onClick = { set(v); open = false }) }
+                    }
+                }
+            }
+        }
+        "number", "int", "range" -> {
+            var text by remember { mutableStateOf(value?.let { if (o.type == "int" && it is Number) it.toLong().toString() else it.toString() }.orEmpty()) }
+            OutlinedTextField(
+                value = text, onValueChange = { text = it; set(if (o.type == "int" || (o.type == "range" && o.step != null && o.step % 1.0 == 0.0)) it.toLongOrNull() else it.toDoubleOrNull()) }, label = { Text(o.label) }, singleLine = true,
+                supportingText = if (o.min != null && o.max != null) ({ Text("${o.min} – ${o.max}") }) else null,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth().then(tag),
+            )
+        }
+        else -> OutlinedTextField(
+            value = value?.toString().orEmpty(), onValueChange = { set(it) }, label = { Text(o.label) }, placeholder = o.placeholder?.let { { Text(it) } },
+            singleLine = o.type != "textarea", modifier = Modifier.fillMaxWidth().then(tag),
+        )
+    }
+}
+
+@OptIn(ExperimentalComposeUiApi::class)
+@Composable
+private fun PlansDialog(state: AppState, host: Host) {
+    AlertDialog(
+        onDismissRequest = { state.showPlans = false },
+        // A dialog is its own window with its own semantics tree, so it needs the resource-id switch too.
+        modifier = Modifier.semantics { testTagsAsResourceId = true }.testTag("plans"),
+        title = { Text(stringResource(if (state.isPro) R.string.pro_on else R.string.pro_unlock)) },
+        text = { Text(stringResource(R.string.pro_plans_body)) },
+        confirmButton = {
+            if (!state.isPro) Row {
+                TextButton(onClick = { host.haveKey() }, modifier = Modifier.testTag("have-key")) { Text(stringResource(R.string.have_key)) }
+                Button(onClick = { host.buy() }, modifier = Modifier.testTag("buy-pro")) { Text(stringResource(R.string.buy_pro)) }
+            }
+        },
+        dismissButton = { TextButton(onClick = { state.showPlans = false }, modifier = Modifier.testTag("paywall-close")) { Text(stringResource(R.string.close)) } },
+    )
+}
+

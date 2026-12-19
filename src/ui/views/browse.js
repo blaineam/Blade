@@ -7,12 +7,13 @@ import { searchTools, suggestFor } from '../search.js';
 import { favorites, recents, myBlades, deleteBlade } from '../state.js';
 import { url, navigate, saveForOffline, render } from '../app.js';
 import { handoff } from '../handoff.js';
+import { proActive, isPro } from '../../core/pro.js';
 
 export function toolCard(tool) {
   const cat = getCategory(tool.cat);
   return h('a.card', { href: url(`${tool.id}/`), style: { '--hue': String(cat.hue) } },
     h('span.card-icon', { 'aria-hidden': 'true' }, cat.icon),
-    h('strong', t(tool.name)),
+    h('strong', t(tool.name), proActive() && isPro(tool) && h('span.pro-badge', { title: t('Blade Pro') }, t('Pro'))),
     h('span.card-desc', t(tool.desc)));
 }
 

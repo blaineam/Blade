@@ -2,6 +2,7 @@
 import { getTool, canRunEach, choiceValue, chainable } from './registry.js';
 import { ToolError, toText, toFile, toFiles, isFile, isFileList } from './values.js';
 import { t } from './i18n.js';
+import { isLocked } from './pro.js';
 
 /** Option values can arrive from a shared link, so everything is coerced and clamped to the schema. */
 export function normalizeOptions(tool, raw = {}) {
@@ -71,6 +72,7 @@ async function runEachLine(tool, text, opts, ctx) {
 
 export async function runTool(tool, input, rawOpts = {}, { each = false, ctx = makeContext() } = {}) {
   if (!chainable(tool)) throw new ToolError(t('{tool} is interactive and cannot run as a step.', { tool: t(tool.name) }));
+  if (isLocked(tool)) throw new ToolError(t('{tool} is part of Blade Pro. Unlock it from the tool’s page.', { tool: t(tool.name) }));
   const opts = normalizeOptions(tool, rawOpts);
   if (tool.in === 'none') return tool.run(undefined, opts, ctx);
   if (tool.in === 'files') return tool.run(toFiles(input), opts, ctx);

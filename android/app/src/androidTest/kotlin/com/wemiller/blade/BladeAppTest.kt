@@ -217,16 +217,18 @@ class BladeAppTest {
         assumeTrue(webViewReady)
         launch("image-optimize")
         enterKey("BLD1.e30.AAAA")
+        // A refused key leaves the plans dialog open; closing it shows the tool still locked.
+        tag("paywall-close")!!.click()
         assertNotNull("the tool must stay locked", tag(lockTag))
     }
 
     @Test fun aToolLinkOpensThatTool() {
         assumeTrue(webViewReady)
         launch(data = Uri.parse("blade://tool/native-remove-bg"), fresh = true)
-        assertNotNull("the tool page never showed", tag("choose-files"))
+        assertNotNull("the tool page never showed", tag("run"))
         // A link that is not a plain tool id changes nothing: the tool stays where it was.
         launch(data = Uri.parse("blade://tool/..%2Flicense"), fresh = false)
-        assertNotNull("the tool must still be showing", tag("choose-files"))
+        assertNotNull("the tool must still be showing", tag("run"))
     }
 
     @Test fun theLicenceLinkUnlocksPro() {

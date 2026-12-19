@@ -305,11 +305,13 @@ private fun OptionRow(o: ToolOption, value: Any?, set: (Any?) -> Unit) {
     }
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun PlansDialog(state: AppState, host: Host) {
     AlertDialog(
         onDismissRequest = { state.showPlans = false },
-        modifier = Modifier.testTag("plans"),
+        // A dialog is its own window with its own semantics tree, so it needs the resource-id switch too.
+        modifier = Modifier.semantics { testTagsAsResourceId = true }.testTag("plans"),
         title = { Text(stringResource(if (state.isPro) R.string.pro_on else R.string.pro_unlock)) },
         text = { Text(stringResource(R.string.pro_plans_body)) },
         confirmButton = {

@@ -57,32 +57,24 @@ final class StoreShotsUITests: XCTestCase {
         shoot(app, "02-json", settle: 3)
         app.terminate()
 
-        // 3. A native network tool (Pro).
-        app = start("native-dns-lookup")
-        _ = app.textViews["tool-input"].waitForExistence(timeout: 60)
-        shoot(app, "03-dns")
+        // 3. Hashes of the typed text.
+        app = start("all-hashes")
+        let hashInput = app.textViews["tool-input"]
+        if hashInput.waitForExistence(timeout: 60) { press(hashInput); hashInput.typeText("Blade: 900 tools, nothing leaves your device") }
+        shoot(app, "03-hashes", settle: 3)
         app.terminate()
 
-        // 4. A folder tool (Pro).
-        app = start("native-duplicates")
-        _ = element(app, "run").waitForExistence(timeout: 60)
-        shoot(app, "04-duplicates")
-        app.terminate()
-
-        // 5. A heavy conversion tool (Pro).
+        // 4. A heavy conversion tool (Pro).
         app = start("image-optimize")
         _ = element(app, "choose-files").waitForExistence(timeout: 60)
-        shoot(app, "05-image")
+        shoot(app, "04-image")
         app.terminate()
 
-        // 6. What a locked tool looks like, with the plans sheet open.
-        app = start("native-wake-on-lan", pro: false)
-        let unlock = element(app, "unlock-pro")
-        if unlock.waitForExistence(timeout: 60) {
-            press(unlock)
-            _ = app.buttons["paywall-close"].waitForExistence(timeout: 20)
-        }
-        shoot(app, "06-plans", settle: 5)
+        // 5. One more free tool with a result.
+        app = start("slugify")
+        let slugInput = app.textViews["tool-input"]
+        if slugInput.waitForExistence(timeout: 60) { press(slugInput); slugInput.typeText("Ad-free tools that run on your device") }
+        shoot(app, "05-slugify", settle: 3)
         app.terminate()
     }
 }

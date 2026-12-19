@@ -183,5 +183,7 @@
  " It took too long, so the rest were skipped.": " Ci è voluto troppo tempo, quindi il resto è stato saltato.",
  "{n} common service types": "{n} tipi di servizio comuni",
  "{rel}: not enough memory for a picture this large, skipped": "{rel}: memoria insufficiente per un’immagine così grande, saltato",
- "{rel}: {a} -> {b} in {sec} s (reduced from {w} x {h} to fit in memory)": "{rel}: {a} -> {b} in {sec} s (ridotta da {w} x {h} per stare in memoria)"
+ "{rel}: {a} -> {b} in {sec} s (reduced from {w} x {h} to fit in memory)": "{rel}: {a} -> {b} in {sec} s (ridotta da {w} x {h} per stare in memoria)",
+ "This tool is interactive and is not available here.": "Questo strumento è interattivo e qui non è disponibile.",
+ "Choose a file first.": "Scegli prima un file."
 }

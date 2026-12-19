@@ -183,5 +183,7 @@
  " It took too long, so the rest were skipped.": " 耗时过长,其余部分已跳过。",
  "{n} common service types": "{n} 种常见服务类型",
  "{rel}: not enough memory for a picture this large, skipped": "{rel}:内存不足,无法处理如此大的图片,已跳过",
- "{rel}: {a} -> {b} in {sec} s (reduced from {w} x {h} to fit in memory)": "{rel}:{a} -> {b},用时 {sec} 秒(为适应内存,已从 {w} x {h} 缩小)"
+ "{rel}: {a} -> {b} in {sec} s (reduced from {w} x {h} to fit in memory)": "{rel}:{a} -> {b},用时 {sec} 秒(为适应内存,已从 {w} x {h} 缩小)",
+ "This tool is interactive and is not available here.": "此工具是交互式的,在这里不可用。",
+ "Choose a file first.": "请先选择文件。"
 }

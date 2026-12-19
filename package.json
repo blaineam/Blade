@@ -12,7 +12,7 @@
     "check": "npm test && npm run build",
     "e2e": "playwright test",
     "build:web": "BLADE_NATIVE=1 NO_OG=1 NO_LANG_PAGES=1 BASE_PATH=/ DIST_DIR=apple/build/web node build/build.mjs && rm -f apple/build/web/sw.js apple/build/web/sitemap.xml && node build/native-manifest.mjs apple/build/web",
-    "build:web:android": "BLADE_NATIVE=1 NO_OG=1 NO_LANG_PAGES=1 BASE_PATH=/ DIST_DIR=android/build/assets/web node build/build.mjs && rm -f android/build/assets/web/sw.js android/build/assets/web/sitemap.xml"
+    "build:web:android": "BLADE_NATIVE=1 NO_OG=1 NO_LANG_PAGES=1 BASE_PATH=/ DIST_DIR=android/build/assets/web node build/build.mjs && rm -f android/build/assets/web/sw.js android/build/assets/web/sitemap.xml && BLADE_PLATFORM=android node build/native-manifest.mjs android/build/assets/web"
   },
   "dependencies": {
     "@cfworker/json-schema": "^4.1.7",

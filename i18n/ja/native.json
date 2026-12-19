@@ -183,5 +183,7 @@
  " It took too long, so the rest were skipped.": " 時間がかかりすぎたため、残りはスキップしました。",
  "{n} common service types": "一般的なサービスタイプ {n} 種類",
  "{rel}: not enough memory for a picture this large, skipped": "{rel}: これほど大きな画像を扱うメモリが足りないためスキップしました",
- "{rel}: {a} -> {b} in {sec} s (reduced from {w} x {h} to fit in memory)": "{rel}: {a} -> {b}({sec} 秒。メモリに収まるよう {w} x {h} から縮小しました)"
+ "{rel}: {a} -> {b} in {sec} s (reduced from {w} x {h} to fit in memory)": "{rel}: {a} -> {b}({sec} 秒。メモリに収まるよう {w} x {h} から縮小しました)",
+ "This tool is interactive and is not available here.": "このツールは対話型のため、ここでは使えません。",
+ "Choose a file first.": "先にファイルを選択してください。"
 }

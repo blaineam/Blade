@@ -43,5 +43,5 @@ export default {
       serve: { cmd: 'node', args: ['build/serve.mjs'], url: 'http://127.0.0.1:{port}', ready: '/tools/blade/' },
     },
   },
-  release: { requireGreen: ['unit', 'build', 'e2e', 'hank-web'] },
+  release: { requireGreen: ['unit', 'build', 'e2e', 'hank-web', 'apple-suite-entitlements'] },
 };

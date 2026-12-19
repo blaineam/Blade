@@ -19,6 +19,7 @@ final class StoreShotsUITests: XCTestCase {
         if let category { shelf = ["-BladeStartCategory", category] }
         #endif
         app.launchArguments = shelf + (tool.isEmpty ? [] : ["-BladeStartTool", tool]) + (pro ? ["-BladeProUnlocked", "YES"] : ["-BladeFreshInstall", "YES"])
+        app.launchEnvironment["BLADE_HIDE_PLANS"] = "1"   // marketing pictures never show the plans row
         if let input { app.launchEnvironment["BLADE_START_INPUT"] = input }   // JSON in an argument would be read as a property list
         app.launch()
         return app

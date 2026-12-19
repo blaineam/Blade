@@ -3,14 +3,23 @@ import SwiftUI
 struct SidebarView: View {
     @Bindable var model: AppModel
 
+    /// QA hook (debug builds only): marketing pictures never show the plans row.
+    private var hidePlans: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.environment["BLADE_HIDE_PLANS"] == "1"
+        #else
+        false
+        #endif
+    }
+
     var body: some View {
         List(selection: $model.browse) {
-            Section {
+            if !hidePlans { Section {
                 Button { model.showPlans() } label: {
                     Label(model.isPro ? "Blade Pro is on" : "Unlock Blade Pro", systemImage: model.isPro ? "checkmark.seal.fill" : "lock.open")
                 }
                 .accessibilityIdentifier("open-plans")
-            }
+            } }
             Section {
                 Label("All Tools", systemImage: "square.grid.2x2").tag(Browse.all).accessibilityIdentifier("browse-all")
                 Label("Favorites", systemImage: "star").tag(Browse.favorites).accessibilityIdentifier("browse-favorites")

@@ -19,9 +19,21 @@ targets:
         buildPhase: resources
       - path: .suite-inputs/AppleRootCA-G3.cer
         buildPhase: resources
+    # xcodegen's `entitlements` block wins over a CODE_SIGN_ENTITLEMENTS setting, so the Suite entitlements are declared here (the file is
+    # generated). A Suite build that shipped without the iCloud container crashed at launch in CKContainer (build 3), so BLADE_CLOUDKIT
+    # (read by BladeSuite) is set in the same place as the entitlement and never apart from it.
+    entitlements:
+      path: App/BladeSuite.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
+        com.apple.security.files.user-selected.read-write: true
+        keychain-access-groups: ["$(AppIdentifierPrefix)com.blainemiller.suite.entitlement"]
+        com.apple.developer.icloud-container-identifiers: ["iCloud.com.blainemiller.suite"]
+        com.apple.developer.icloud-services: [CloudKit]
     settings:
       base:
-        CODE_SIGN_ENTITLEMENTS: App/BladeSuite.entitlements
+        BLADE_CLOUDKIT: "YES"
 schemes:
   Blade:
     run:

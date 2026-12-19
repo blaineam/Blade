@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.10.0 — 2026-12-18
+
+- Apple: the app is native SwiftUI, no longer the website in a web view (owner decision 2026-12-18; the first submission was withdrawn). A sidebar of categories (with Favorites and Recent), a tool list with search across all 946 tools, and a native page per tool: a text editor for text tools, native toggles, pickers, sliders, steppers, colour pickers and fields for each tool's options (read from the build's manifest, in the app's language), the system file importer for file tools (results can be shown, copied, shared or saved with the system save panel), and the system folder picker for folder tools. Text tools run as you type; file and folder tools run on a button. The tools' logic is unchanged: the same JavaScript engine runs hidden behind the screens (`HeadlessEngine.runNative`, `BladeHeadless.runNative` in `src/core/headless.js`), so results match the website and the Pro lock is enforced by the engine as well as shown by the screen. The Blade Pro lock card and plans sheet are native; Miller Suite behaviour and the seven purchases are unchanged. The 17 tools that are interactive widgets on the website (no input and output) are not in the app yet. The build writes `tools-manifest.<lang>.json` and `categories.<lang>.json` in the nine languages. Tests: manifest coverage, text, file-in and file-out runs, and rewritten native UI tests for the guest (list, search, run as you type, lock card, plans sheet, German interface, folder pickers).
 
 - First paid release, Apple and sideloaded Android. Blade Pro is optional: monthly, yearly (7-day free trial) and lifetime plans (prices come from the stores and the licensing host, never from this repo). Apple: a native plans sheet (StoreKit 2; Restore Purchases, Terms of Use, Privacy Policy, the subscription disclosure and the optional-support note, all nine languages), `StoreProducts` in BladeKit mapping the three product ids to the one `pro_launch` feature, a local `Blade.storekit` test store, and a Miller Suite build (`apple/project.suite.yml`, `Tools/gen-suite-project.sh`, `BladeSuite.swift`) where Suite and Ultimate subscribers get Pro and the paywall lists them beside Blade's own plans. The open-source build is the plain app and carries none of the Suite pieces. Tests: 10 StoreKit tests (buy each plan, trial shape, refund and expiry lock Pro again, restore, Suite coverage, the plans sheet), 4 mapping tests. Android: a signed per-ABI release (own key, outside the repo) and a buy page at `/buy/` on the website build only (never in the native bundles): plans from the licensing host, Stripe Checkout, the licence key shown with an "Open in Blade" link; CORS on the licensing host allows only the site origin. Folder pickers checked on macOS and in the iOS Files picker (choose a folder; cancel), in the guest. Store listing copy for the nine languages is in `apple/appstore-metadata*.md`, and `apple/scripts/guest-shots.sh` captures the App Store screenshots in the guest.
 
@@ -90,7 +92,7 @@
   Video Compressor, Trim Audio or Video, Extract Audio from Video, Remove Sound from Video, and
   Audio and Video Info. All of it runs on your device. In all 9 languages.
 
-## Unreleased
+## 1.10.0 — 2026-12-18
 
 - Code-scanning fixes: tag, comment and `-->` removal now repeats until nothing is left to remove,
   and backslashes are escaped along with `|` and brackets in Markdown tables, link labels and

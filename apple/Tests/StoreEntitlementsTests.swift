@@ -73,10 +73,13 @@ final class StoreEntitlementsTests: XCTestCase {
         _ = try await store.buy(StoreProducts.lifetime)
         let owned = await store.ownedProductIDs()
         XCTAssertEqual(owned, [ProductID.pro])
-        let found = await Task.detached {
-            session.allTransactions().last(where: { $0.productIdentifier == StoreProducts.lifetime })?.identifier
-        }.value
-        let id = try XCTUnwrap(found)
+        // The test store lists a purchase a moment after it is made.
+        var found: UInt?
+        for _ in 0..<50 where found == nil {
+            found = await Task.detached { session.allTransactions().last(where: { $0.productIdentifier == StoreProducts.lifetime })?.identifier }.value
+            if found == nil { try await Task.sleep(for: .milliseconds(100)) }
+        }
+        let id = try XCTUnwrap(found, "the purchase never showed in the test store")
         try await Task.detached { try session.refundTransaction(identifier: id) }.value
         var afterRefund = await store.ownedProductIDs()
         for _ in 0..<150 where !afterRefund.isEmpty {   // revocation reaches the entitlements a moment later

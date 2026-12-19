@@ -11,16 +11,21 @@ final class StoreShotsUITests: XCTestCase {
         try XCTSkipUnless(on, "store screenshots only run on request")
     }
 
-    private func start(_ path: String, pro: Bool = true) -> XCUIApplication {
+    private func start(_ tool: String, pro: Bool = true) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = (path.isEmpty ? [] : ["-BladeStartPath", path]) + (pro ? ["-BladeProUnlocked", "YES"] : ["-BladeFreshInstall", "YES"])
+        app.launchArguments = (tool.isEmpty ? [] : ["-BladeStartTool", tool]) + (pro ? ["-BladeProUnlocked", "YES"] : ["-BladeFreshInstall", "YES"])
         app.launch()
         return app
     }
 
-    private func page(_ app: XCUIApplication, containing text: String) -> XCUIElement {
-        let p = NSPredicate(format: "label CONTAINS %@ OR title CONTAINS %@ OR value CONTAINS %@", text, text, text)
-        return app.webViews.descendants(matching: .any).matching(p).firstMatch
+    private func element(_ app: XCUIApplication, _ id: String) -> XCUIElement { app.descendants(matching: .any)[id].firstMatch }
+
+    private func press(_ e: XCUIElement) {
+        #if os(macOS)
+        e.click()
+        #else
+        e.tap()
+        #endif
     }
 
     private func shoot(_ app: XCUIApplication, _ name: String, settle: TimeInterval = 4) {
@@ -38,51 +43,43 @@ final class StoreShotsUITests: XCTestCase {
     func testCaptureStoreScreenshots() {
         // 1. Home.
         var app = start("")
-        _ = page(app, containing: "Blade").waitForExistence(timeout: 60)
+        _ = element(app, "blade-root").waitForExistence(timeout: 60)
         shoot(app, "01-home", settle: 6)
         app.terminate()
 
         // 2. A free tool with real input.
-        app = start("/json-format/")
-        _ = page(app, containing: "JSON").waitForExistence(timeout: 60)
-        let example = app.webViews.buttons["Try an example"]
-        if example.waitForExistence(timeout: 20) {
-            #if os(macOS)
-            example.click()
-            #else
-            example.tap()
-            #endif
+        app = start("json-format")
+        let input = app.textViews["tool-input"]
+        if input.waitForExistence(timeout: 60) {
+            press(input)
+            input.typeText("{\"name\":\"Blade\",\"tools\":[\"json\",\"base64\",\"hash\"],\"native\":true}")
         }
         shoot(app, "02-json", settle: 3)
         app.terminate()
 
         // 3. A native network tool (Pro).
-        app = start("/native-dns-lookup/")
-        _ = page(app, containing: "DNS").waitForExistence(timeout: 60)
+        app = start("native-dns-lookup")
+        _ = app.textViews["tool-input"].waitForExistence(timeout: 60)
         shoot(app, "03-dns")
         app.terminate()
 
         // 4. A folder tool (Pro).
-        app = start("/native-duplicates/")
-        _ = page(app, containing: "Duplicate").waitForExistence(timeout: 60)
+        app = start("native-duplicates")
+        _ = element(app, "run").waitForExistence(timeout: 60)
         shoot(app, "04-duplicates")
         app.terminate()
 
         // 5. A heavy conversion tool (Pro).
-        app = start("/image-optimize/")
-        _ = page(app, containing: "Image").waitForExistence(timeout: 60)
+        app = start("image-optimize")
+        _ = element(app, "choose-files").waitForExistence(timeout: 60)
         shoot(app, "05-image")
         app.terminate()
 
         // 6. What a locked tool looks like, with the plans sheet open.
-        app = start("/native-wake-on-lan/", pro: false)
-        let unlock = page(app, containing: "Unlock Blade Pro")
+        app = start("native-wake-on-lan", pro: false)
+        let unlock = element(app, "unlock-pro")
         if unlock.waitForExistence(timeout: 60) {
-            #if os(macOS)
-            unlock.click()
-            #else
-            unlock.tap()
-            #endif
+            press(unlock)
             _ = app.buttons["paywall-close"].waitForExistence(timeout: 20)
         }
         shoot(app, "06-plans", settle: 5)

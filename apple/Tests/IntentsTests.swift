@@ -31,9 +31,9 @@ final class IntentsTests: XCTestCase {
 
     func testEveryNativeToolInTheCatalogIsKnownToTheShell() {
         let natives = ToolCatalog.all.filter { $0.id.hasPrefix("native-") }.map(\.id)
-        // Folder tools need a picker, so they are not offered to Siri and Shortcuts; every other native tool is.
-        let folderTools: Set<String> = ["native-duplicates", "native-bulk-rename", "native-ocr", "native-transcode", "native-upscale", "native-remove-bg"]
-        XCTAssertEqual(Set(natives), NativeTools.ids.subtracting(folderTools))
+        // The app lists every native tool (folder tools too); Siri and Shortcuts are offered only the ones that need no picker.
+        XCTAssertEqual(Set(natives), NativeTools.ids)
+        XCTAssertFalse(ToolCatalog.intentTools.contains { $0.folder }, "folder tools need a picker")
     }
 
     func testOptionsAreParsedAndChecked() throws {
@@ -50,6 +50,33 @@ final class IntentsTests: XCTestCase {
         XCTAssertEqual(out, "aGVsbG8=")
         let wrapped = try await HeadlessEngine().run(tool: "base64-encode", input: "hello world", options: ["wrap": 4.0])
         XCTAssertTrue(wrapped.contains("\n"))
+    }
+
+    // MARK: The native screens' runner
+
+    func testTheManifestCoversFileAndFolderToolsAndTheNativeScreensCanListThem() {
+        XCTAssertGreaterThan(ToolCatalog.all.count, 900)
+        XCTAssertTrue(ToolCatalog.all.contains { $0.input == "file" }, "file tools are missing from the manifest")
+        XCTAssertTrue(ToolCatalog.all.contains { $0.folder }, "folder tools are missing from the manifest")
+        XCTAssertFalse(ToolCatalog.intentTools.contains { $0.input == "file" || $0.folder }, "Siri must only be offered text tools")
+        XCTAssertEqual(Set(ToolCatalog.categories.map(\.id)), Set(ToolCatalog.all.map(\.category)), "every category needs a section and every section a tool")
+        XCTAssertGreaterThan(ToolCatalog.search("hash", in: ToolCatalog.all).count, 3)
+    }
+
+    func testTheNativeRunnerHandlesTextFileInAndFileOut() async throws {
+        let engine = HeadlessEngine()
+        let hash = try await engine.runNative(tool: "file-hash", input: "", files: [(name: "a.txt", type: "text/plain", data: Data("hello".utf8))], options: [:])
+        XCTAssertTrue(hash.text?.contains("2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824") == true, hash.text ?? "no text")
+        let zipped = try await engine.runNative(tool: "gzip", input: "", files: [(name: "a.txt", type: "text/plain", data: Data(repeating: 97, count: 4000))], options: [:])
+        let file = try XCTUnwrap(zipped.files.first, "gzip gave no file")
+        XCTAssertEqual(file.name, "a.txt.gz")
+        XCTAssertEqual(Array(file.data.prefix(2)), [0x1f, 0x8b], "not a gzip stream")
+        XCTAssertLessThan(file.data.count, 200)
+    }
+
+    func testTheNativeRunnerNeedsAFileForAFileTool() async throws {
+        do { _ = try await HeadlessEngine().runNative(tool: "file-hash", input: "", files: [], options: [:]); XCTFail("ran with no file") }
+        catch let error as IntentFailure { if case .failed(let m) = error { XCTAssertFalse(m.isEmpty) } else { XCTFail("\(error)") } }
     }
 
     func testAGeneratorRunsWithNoInput() async throws {

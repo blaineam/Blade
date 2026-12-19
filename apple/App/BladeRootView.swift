@@ -1,21 +1,33 @@
 import SwiftUI
 
-/// One full-bleed web view. The site draws its own chrome and handles the safe areas through
-/// `env(safe-area-inset-*)`, so nothing from SwiftUI sits on top of it.
+/// Three columns on iPad and Mac (sections, tools, the tool), a stack on iPhone. Everything here is SwiftUI; the tools' logic runs in
+/// the engine behind it.
 struct BladeRootView: View {
-    @State private var model = WebModel()
+    @State private var model = AppModel()
 
     var body: some View {
-        BladeWebView(model: model)
-            .ignoresSafeArea()
-            .navigationTitle(model.title)
-            .background(Color(red: 0x0b / 255, green: 0x0e / 255, blue: 0x14 / 255).ignoresSafeArea())
-            .sheet(isPresented: Binding(get: { model.paywall.isPresented }, set: { if !$0 { model.paywall.dismissed() } })) {
-                #if canImport(MillerSuite)
-                BladeSuitePaywall(store: model.store) { model.paywall.dismissed() }
-                #else
-                PaywallView(store: model.store) { model.paywall.dismissed() }
-                #endif
+        @Bindable var model = model
+        NavigationSplitView {
+            SidebarView(model: model)
+        } content: {
+            ToolListView(model: model)
+        } detail: {
+            if let id = model.selectedTool, let tool = ToolCatalog.tool(id) {
+                ToolView(model: model, tool: tool).id(id)
+            } else {
+                ContentUnavailableView("Choose a tool", systemImage: "wrench.and.screwdriver", description: Text("Pick one from the list, or search for what you need."))
             }
+        }
+        .accessibilityIdentifier("blade-root")
+        .sheet(isPresented: Binding(get: { model.paywall.isPresented }, set: { if !$0 { model.paywall.dismissed() } })) {
+            #if canImport(MillerSuite)
+            BladeSuitePaywall(store: model.store) { model.paywall.dismissed() }
+            #else
+            PaywallView(store: model.store) { model.paywall.dismissed() }
+            #endif
+        }
+        #if os(macOS)
+        .frame(minWidth: 760, minHeight: 520)
+        #endif
     }
 }

@@ -128,11 +128,12 @@ translated in all nine languages (`res/values-*/strings.xml`). Pro tools still s
 
 The Apple app exposes the tools through App Intents (`apple/App/Intents/`), so Siri, Shortcuts and Spotlight can run them.
 
-- `build/native-manifest.mjs` (part of `npm run build:web`) writes `tools-manifest.json` into the bundled site: every tool that takes
-  text or nothing and gives text, plus the native-only tools (763 today). Names and descriptions are English for now.
+- `build/native-manifest.mjs` (part of `npm run build:web`) writes `tools-manifest.<lang>.json` and `categories.<lang>.json` (nine languages; the English ones have no suffix) into the bundled site: every tool that
+  runs without a widget, 946 today, with its input kind (`text`, `none`, `file`, `files`), accepted file types, folder flag, Pro flag and options. The native
+  screens list all of them; Siri and Shortcuts use only the text ones (`ToolInfo.runsFromText`).
 - `ToolEntity` / `ToolQuery` make each tool an `AppEntity` the system can search (id = the tool's catalog id, never renamed).
 - **Run a Blade Tool** (`RunToolIntent`): tool, input and optional `name=value` options; returns the text and a short spoken line.
-  It runs the same engine as the page in a hidden web view (`HeadlessEngine`, `BladeHeadless.run` in `src/core/headless.js`), with the same
+  It runs the same engine as the page in a hidden web view (`HeadlessEngine`, `BladeHeadless.run` and `BladeHeadless.runNative` in `src/core/headless.js`; the Apple screens are native SwiftUI over `runNative`, and nothing visible is a web page), with the same
   bridge, so a Pro tool stays locked unless Pro is owned. Tools that need or make files are not offered (Siri has no file picker here).
 - Typed intents with their own parameters for the network checks: DNS lookup, certificate check, port check, domain registration and
   connection timing. All Pro; five Siri phrases in `BladeShortcuts` (every intent also shows up in Shortcuts).

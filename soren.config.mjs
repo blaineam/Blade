@@ -25,6 +25,7 @@ export default {
       destination: 'platform=macOS', extraArgs: ['CODE_SIGNING_ALLOWED=YES', 'CODE_SIGN_IDENTITY=-', '-parallel-testing-enabled', 'NO', '-only-testing:BladeUITests/StoreShotsUITests'],
       vm: true, description: 'macOS App Store screenshots in the QA guest (needs the BladeShots default set in the guest)', tags: ['apple'],
     },
+    'apple-suite-entitlements': { type: 'cmd', cmd: 'apple/scripts/check-suite-entitlements.sh', description: 'the Suite project signs with the iCloud container entitlement and sets the CloudKit flag (a Suite build without it crashed at launch)', tags: ['regression', 'apple'] },
     'apple-ui-ios': { type: 'cmd', cmd: 'apple/scripts/guest-ios.sh', description: 'iOS unit (StoreKit test product) and UI tests in the QA guest simulator (Soren guest mode is macOS-only, so this script drives the guest)', tags: ['regression', 'apple', 'ui'] },
     // Android (android/): one Gradle build at a time on this Mac, no daemon. There is no emulator suite on the host: emulator and UI
     // tests (android/app/src/androidTest) run only in the QA environment, never on the owner's Mac.

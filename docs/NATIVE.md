@@ -1,6 +1,6 @@
 # Native shells and Blade Pro
 
-The native apps (Apple, Windows and other desktop, Android) are thin shells around this same built site.
+The native apps (Apple, Windows and other desktop, Android) run this same built site as their engine. On Apple and Android every visible screen is native (SwiftUI, Jetpack Compose) over a hidden web view that runs the tools; the other shells are still thin wrappers.
 They serve the bundled `dist/` and inject one object, `globalThis.BladeNative`, before the page scripts run.
 **The website never has it, so on the web nothing is locked: every tool stays free there.**
 

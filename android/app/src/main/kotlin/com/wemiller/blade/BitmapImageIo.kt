@@ -3,7 +3,8 @@ package com.wemiller.blade
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
-import android.media.ExifInterface
+import androidx.core.graphics.createBitmap
+import androidx.exifinterface.media.ExifInterface
 import com.wemiller.blade.nativetools.FolderFile
 import com.wemiller.blade.nativetools.FolderSource
 import com.wemiller.blade.nativetools.ImageCanvas
@@ -56,7 +57,7 @@ class BitmapImageIo : ImageIo {
     }
 
     override fun canvas(width: Int, height: Int): ImageCanvas = object : ImageCanvas {
-        private val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        private val bmp = createBitmap(width, height)
         override fun write(y0: Int, rows: Int, argb: IntArray) = bmp.setPixels(argb, 0, width, 0, y0, width, rows)
         override fun save(format: String, to: File): Boolean = to.outputStream().use {
             if (format == "png") bmp.compress(Bitmap.CompressFormat.PNG, 100, it) else bmp.compress(Bitmap.CompressFormat.JPEG, 92, it)

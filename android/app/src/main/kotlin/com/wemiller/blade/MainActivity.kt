@@ -21,7 +21,6 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.net.toUri
@@ -30,6 +29,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -52,6 +52,12 @@ import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import com.wemiller.blade.bridge.BladeOrigin
 import com.wemiller.blade.bridge.BridgeDispatcher
+import com.wemiller.blade.ui.AppState
+import com.wemiller.blade.ui.BladeApp
+import com.wemiller.blade.ui.Catalog
+import com.wemiller.blade.ui.Dest
+import com.wemiller.blade.ui.Engine
+import com.wemiller.blade.ui.Host
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
 
@@ -59,10 +65,10 @@ class MainActivity : ComponentActivity() {
     private var keyPrompt by mutableStateOf<CompletableDeferred<String?>?>(null)
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private var pendingSave: Pair<ByteArray, CompletableDeferred<Boolean>>? = null
+    /** The hidden engine: the bundled site in a web view nobody sees. Every visible screen is native Compose (see ui/). */
     private lateinit var webView: WebView
-
-    /** For the instrumented tests: they read page state with JavaScript instead of through WebView's lazily refreshed accessibility tree. */
-    internal fun pageForTest(): WebView = webView
+    private lateinit var engine: Engine
+    private lateinit var state: AppState
     private lateinit var entitlements: DirectEntitlements
     private var webViewSupported = true
 
@@ -130,23 +136,24 @@ class MainActivity : ComponentActivity() {
             debug = flags,
         )
         webView = createWebView()
+        engine = Engine(webView)
         syncLicence(keys)
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() { if (webView.canGoBack()) webView.goBack() else finish() }
-        })
+        val startTool = if (debug) intent.getStringExtra("start_tool") else null
+        state = AppState(this, Catalog.load(assets), isPro(), startTool)
+        val host = Host(engine, ::saveFile, ::buy, ::haveKey)
         setContent {
             MaterialTheme(colorScheme = darkColorScheme()) {
                 Box(Modifier.fillMaxSize()) {
-                    if (webViewSupported) AndroidView(factory = { webView }, modifier = Modifier.fillMaxSize())
-                    else Text(stringResource(R.string.webview_old), Modifier.padding(24.dp))
+                    if (webViewSupported) {
+                        BladeApp(state, host)
+                        // One pixel, nothing drawn: the engine only needs to live in a window to run.
+                        AndroidView(factory = { webView }, modifier = Modifier.size(1.dp))
+                    } else Text(stringResource(R.string.webview_old), Modifier.padding(24.dp))
                     keyPrompt?.let { KeyDialog(it) }
                 }
             }
         }
-        if (webViewSupported) {
-            val start = if (debug) intent.getStringExtra("start_path")?.takeIf { it.startsWith("/") } else null
-            webView.loadUrl(BladeOrigin.ORIGIN + (start ?: "/"))
-        }
+        if (webViewSupported) webView.loadUrl(BladeOrigin.HOME)
         handleLink(intent)
     }
 
@@ -159,8 +166,10 @@ class MainActivity : ComponentActivity() {
                 proUnlocked = intent.getBooleanExtra("pro_unlocked", false), freshInstall = intent.getBooleanExtra("fresh_install", false),
             )
             entitlements.forgetSessionKey()
-            val start = intent.getStringExtra("start_path")?.takeIf { it.startsWith("/") }
-            webView.loadUrl(BladeOrigin.ORIGIN + (start ?: "/"))
+            state.stack.clear(); state.stack += Dest.Home
+            state.search = ""; state.showPlans = false
+            intent.getStringExtra("start_tool")?.let { id -> if (state.catalog.tool(id) != null) state.open(Dest.Tool(id)) }
+            refreshPro()
             return
         }
         handleLink(intent)
@@ -170,14 +179,36 @@ class MainActivity : ComponentActivity() {
     private fun handleLink(intent: Intent?) {
         val uri = intent?.data ?: return
         com.wemiller.blade.nativetools.DeepLinks.toolPath(uri.scheme, uri.host, uri.pathSegments)?.let { path ->
-            if (webViewSupported) webView.loadUrl(BladeOrigin.ORIGIN + path)
+            val id = path.trim('/')
+            if (webViewSupported && state.catalog.tool(id) != null) state.open(Dest.Tool(id))
             return
         }
         if (uri.scheme != "blade" || uri.host != "license") return
         val key = uri.getQueryParameter("key") ?: return
         val error = entitlements.accept(key)
         Toast.makeText(this, error ?: getString(R.string.key_ok), Toast.LENGTH_LONG).show()
-        if (error == null && webViewSupported) webView.loadUrl(BladeOrigin.HOME)
+        if (error == null) refreshPro()
+    }
+
+    private fun isPro(): Boolean = kotlinx.coroutines.runBlocking { com.wemiller.blade.bridge.ProductId.PRO in entitlements.owned() }
+
+    /** Reads the licence again; when Pro changed, the engine starts over so its own Pro check agrees. */
+    private fun refreshPro() {
+        val now = isPro()
+        if (now != state.isPro) { state.isPro = now; engine.reload() }
+    }
+
+    private fun buy() {
+        if (BuildConfig.BUY_URL.isEmpty()) Toast.makeText(this, R.string.buy_unavailable, Toast.LENGTH_SHORT).show() else openExternal(BuildConfig.BUY_URL)
+    }
+
+    private fun haveKey() {
+        lifecycleScope.launch {
+            val key = askForKey() ?: return@launch
+            val error = entitlements.accept(key)
+            Toast.makeText(this@MainActivity, error ?: getString(R.string.key_ok), Toast.LENGTH_LONG).show()
+            if (error == null) { state.showPlans = false; refreshPro() }
+        }
     }
 
     private suspend fun askForKey(): String? {

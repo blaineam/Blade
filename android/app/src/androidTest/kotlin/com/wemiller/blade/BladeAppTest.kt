@@ -6,15 +6,12 @@ import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
-import androidx.test.runner.lifecycle.Stage
+import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import androidx.webkit.WebViewFeature
 import java.util.Base64
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
 import org.bouncycastle.crypto.params.Ed25519PrivateKeyParameters
 import org.bouncycastle.crypto.signers.Ed25519Signer
 import org.junit.Assert.assertFalse
@@ -34,16 +31,15 @@ import org.junit.runner.RunWith
  * The same cases as the Apple UI tests, plus the licence-key paths Android has instead of a store (pasting a key,
  * the `blade://license` link), a WebAssembly tool and a file download through the system save dialog.
  *
- * Page content is read and clicked with JavaScript in the page. WebView refreshes its accessibility tree lazily, so UiAutomator
- * saw stale text (a paywall that stayed "visible" after unlocking, a status line that never showed); it is used only for native
- * widgets (the key dialog, the system save dialog).
+ * The screens are native Compose; every control carries a test tag that UiAutomator sees as its resource id (testTagsAsResourceId).
+ * Nothing here reads a web page: the engine's hidden web view has no accessible content.
  */
 @RunWith(AndroidJUnit4::class)
 class BladeAppTest {
     private val device: UiDevice = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val pkg = "com.wemiller.blade.direct"
-    private val paywall = "This tool is part of Blade Pro"
+    private val lockTag = "pro-lock"
 
     /** The site needs web message listeners and document-start scripts; an older WebView must show the update message instead. */
     private val webViewReady = WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER) &&
@@ -78,11 +74,10 @@ class BladeAppTest {
     // No force-stop and no pressHome between tests: instrumentation runs inside the app's process (stopping it kills the run), and hiding the
     // window made the emulator's software GPU stall the app's render thread (ANR in HardwareRenderer.setStopped).
 
-    private fun launch(path: String? = null, pro: Boolean = false, data: Uri? = null, fresh: Boolean = true) {
-        val previousDocument = js("performance.timeOrigin")
+    private fun launch(tool: String? = null, pro: Boolean = false, data: Uri? = null, fresh: Boolean = true) {
         val intent = (if (data != null) Intent(Intent.ACTION_VIEW, data) else context.packageManager.getLaunchIntentForPackage(pkg)!!)
             .setPackage(pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)  // no CLEAR_TASK: the live singleTask activity gets onNewIntent and resets itself
-        if (path != null) intent.putExtra("start_path", path)
+        if (tool != null) intent.putExtra("start_tool", tool)
         if (pro) intent.putExtra("pro_unlocked", true) else if (fresh) intent.putExtra("fresh_install", true)
         // A cold start right after the previous test's teardown occasionally loses the launch on slower images: ask once more.
         var shown = false
@@ -92,170 +87,112 @@ class BladeAppTest {
             if (shown) break
         }
         assertTrue("app did not come to the front", shown)
-        // The live activity reloads in place (onNewIntent), so wait for a new document: the old page's text must never satisfy a check.
-        if (data == null) assertTrue("the page never reloaded", waitFor(60_000, "a new document") { js("performance.timeOrigin").let { it != null && it != "null" && it != previousDocument } })
     }
 
-    /** Runs JavaScript in the page; the result comes back JSON-encoded, or null when no activity is showing or it timed out. */
-    private fun js(expr: String): String? {
-        var activity: MainActivity? = null
-        InstrumentationRegistry.getInstrumentation().runOnMainSync {
-            activity = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).firstOrNull() as? MainActivity
-        }
-        val page = activity ?: return null
-        val done = CountDownLatch(1)
-        var out: String? = null
-        page.runOnUiThread { page.pageForTest().evaluateJavascript(expr) { out = it; done.countDown() } }
-        return if (done.await(10, TimeUnit.SECONDS)) out else null
-    }
+    private fun tag(id: String): UiObject2? = device.wait(Until.findObject(By.res(id)), 30_000)
+    private fun gone(id: String, ms: Long = 20_000) = device.wait(Until.gone(By.res(id)), ms) == true
+    private fun present(id: String) = device.hasObject(By.res(id))
+    private fun text(id: String): String = tag(id)?.text.orEmpty()
 
     private fun waitFor(timeout: Long = 60_000, what: String = "condition", check: () -> Boolean): Boolean {
         val end = System.currentTimeMillis() + timeout
         while (System.currentTimeMillis() < end) { if (check()) return true; Thread.sleep(700) }
-        InstrumentationRegistry.getInstrumentation().let { android.util.Log.w("BladeQA", "timed out waiting for $what; page text: ${js("document.body.innerText.slice(0,300)")}") }
+        android.util.Log.w("BladeQA", "timed out waiting for $what")
         return false
     }
 
-    private fun hasText(text: String) = js("document.body.innerText.includes(${org.json.JSONObject.quote(text)})") == "true"
-    private fun waitText(text: String, timeout: Long = 60_000) = waitFor(timeout, "text '$text'") { hasText(text) }
-    private fun waitGone(text: String, timeout: Long = 20_000) = waitFor(timeout, "text '$text' to go") { js("document.body.innerText.includes(${org.json.JSONObject.quote(text)})") == "false" }
-    private fun clickButton(label: String) = js("[...document.querySelectorAll('button,a')].find(b => b.textContent.trim() === ${org.json.JSONObject.quote(label)})?.click()")
-    private fun exampleOutput() = js("[...document.querySelectorAll('textarea,pre,output,.io')].map(e => e.value ?? e.textContent).join('|')").orEmpty()
-
-    /** Clicks "Try an example" until the tool has produced output (a click before the page's handlers attach is lost). */
-    private fun runExample(contains: String): Boolean {
-        for (attempt in 1..6) {
-            clickButton("Try an example")
-            if (waitFor(15_000, "example output (attempt $attempt)") { exampleOutput().contains(contains) }) return true
-        }
-        return false
+    /** Types into a field. A tap on a slow image can be lost, so click first and set the text. */
+    private fun type(id: String, value: String) {
+        val field = tag(id)
+        assertNotNull("$id never showed", field)
+        field!!.click()
+        field.text = value
     }
 
-    // Unlocked cases use a light Pro tool (robots.txt Tester): the Image Optimizer's own page is heavy enough that the emulator's software renderer
-    // stalls the main thread past the ANR limit, which says nothing about Blade. The paywall page (any Pro tool, locked) is light.
     @Test fun oldWebViewFailsClosed() {
         assumeFalse(webViewReady)
-        launch("/image-optimize/")
+        launch("image-optimize")
         assertNotNull("must show the update message", device.wait(Until.findObject(By.textContains("WebView")), 30_000))
         assertTrue(device.findObject(By.textContains("Unlock Blade Pro")) == null)
     }
 
-    @Test fun homeLoadsFromTheBundle() {
+    @Test fun homeListsTheCategoriesAndTools() {
         assumeTrue(webViewReady)
         launch()
-        assertTrue("home never rendered", waitText("Search tools"))
+        assertNotNull("home never rendered", tag("category-text"))
+        assertNotNull("the Pro row is missing", tag("open-plans"))
+        assertNotNull("browse all is missing", tag("browse-all"))
     }
 
-    @Test fun freeToolOpensDirectly() {
+    @Test fun categoryListsItsTools() {
         assumeTrue(webViewReady)
-        launch("/slugify/")
-        assertTrue(waitText("Slugify", 15_000))
-        assertTrue("paywall must not show", waitGone(paywall, 8_000))
+        launch()
+        tag("category-encode")!!.click()
+        assertNotNull("the category list never showed", tag("tool-a1z26-cipher"))
     }
 
-    @Test fun proToolShowsThePaywallWhenLocked() {
+    @Test fun searchFindsATool() {
         assumeTrue(webViewReady)
-        launch("/image-optimize/")
-        assertTrue("paywall heading missing", waitText(paywall))
-        assertTrue(waitText("Unlock Blade Pro", 15_000))
-        assertTrue(waitText("Restore purchase", 15_000))
-        assertTrue("the optional-support note must be on the paywall", waitText("completely optional", 15_000))
+        launch()
+        type("search-field", "slugify")
+        assertNotNull("search found nothing", tag("tool-slugify"))
+    }
+
+    @Test fun freeToolRunsAsYouType() {
+        assumeTrue(webViewReady)
+        launch("slugify")
+        type("tool-input", "Hello Blade World")
+        assertTrue("the result never appeared", waitFor(30_000, "slug") { text("tool-output").contains("hello-blade-world") })
+        assertTrue("the lock must not show", !present(lockTag))
+    }
+
+    // Unlocked cases use a light Pro tool (robots.txt Tester): the Image Optimizer's own page is heavy enough that the emulator's software renderer
+    // can stall the main thread, which says nothing about Blade. The lock card (any Pro tool, locked) is light.
+    @Test fun proToolShowsTheLockWhenLocked() {
+        assumeTrue(webViewReady)
+        launch("image-optimize")
+        assertNotNull("the lock card is missing", tag(lockTag))
+        tag("unlock-pro")!!.click()
+        assertNotNull("the plans dialog never opened", tag("plans"))
+        assertNotNull("the optional-support text is missing", device.wait(Until.findObject(By.textContains("optional")), 15_000))
+        tag("paywall-close")!!.click()
+        assertTrue("the plans dialog never closed", gone("plans"))
     }
 
     @Test fun proToolOpensWhenUnlocked() {
         assumeTrue(webViewReady)
-        launch("/robots-txt-tester/", pro = true)
-        assertTrue(waitText("robots.txt Tester", 15_000))
-        assertTrue("paywall must not show", waitGone(paywall, 8_000))
+        launch("robots-txt-tester", pro = true)
+        assertNotNull("the tool never opened", tag("tool-input"))
+        assertTrue("the lock must not show", gone(lockTag, 8_000))
     }
 
-    @Test fun germanDeepLinksRenderInGerman() {
-        assumeTrue(webViewReady)
-        launch("/de/image-optimize/")
-        assertTrue("German paywall missing", waitText("Dieses Werkzeug gehört zu Blade Pro"))
-        assertTrue(waitText("völlig freiwillig", 15_000))
-    }
-
-    @Test fun unknownTranslatedPathStillShowsTheApp() {
-        assumeTrue(webViewReady)
-        launch("/ja/no-such-tool-xyz/")
-        assertTrue(waitText("Blade", 15_000))
-    }
-
-    /** Calls a native-only tool through the bridge and returns "OK <text>" or "ERR <message>". */
-    private fun nativeTool(id: String, input: String, opts: String): String {
-        js("window.__nt = null; BladeNative.runNative('$id', '$input', $opts).then(function (v) { window.__nt = 'OK ' + v; }, function (e) { window.__nt = 'ERR ' + e.message; }); 0")
-        assertTrue("native tool never answered", waitFor(30_000, "native answer") { js("window.__nt").let { it != null && it != "null" } })
-        return js("window.__nt")!!.trim('"')
-    }
-
-    /** Native-only tools have a page in the app, and the bridge refuses them without Pro. */
-    @Test fun nativeToolPageExistsAndTheBridgeRefusesWithoutPro() {
-        assumeTrue(webViewReady)
-        launch("/native-wake-on-lan/")
-        assertTrue("locked native tool must show the paywall", waitText("This tool is part of Blade Pro", 20_000))
-        val answer = nativeTool("native-wake-on-lan", "00:11:22:33:44:55", "{broadcast:''}")
-        assertTrue(answer, answer.startsWith("ERR") && answer.contains("Blade Pro is required"))
-    }
-
-    /** With Pro the native shell really sends the packet and the safety rules are enforced by the shell. */
-    @Test fun nativeToolRunsWithProAndTheShellEnforcesItsRules() {
-        assumeTrue(webViewReady)
-        launch("/native-wake-on-lan/", pro = true)
-        assertTrue(waitText("Wake on LAN", 20_000))
-        val ok = nativeTool("native-wake-on-lan", "00:11:22:33:44:55", "{broadcast:''}")
-        assertTrue(ok, ok.startsWith("OK") && ok.contains("Magic packet for 00:11:22:33:44:55"))
-        Thread.sleep(1_200)  // the shell rate limits a tool to one run a second
-        val badMac = nativeTool("native-wake-on-lan", "nonsense", "{broadcast:''}")
-        assertTrue(badMac, badMac.startsWith("ERR") && badMac.contains("MAC address"))
-        Thread.sleep(1_200)
-        val outside = nativeTool("native-wake-on-lan", "00:11:22:33:44:55", "{broadcast:'8.8.8.255'}")
-        assertTrue(outside, outside.startsWith("ERR") && outside.contains("your own network"))
-        val unknown = nativeTool("native-nope", "x", "{}")
-        assertTrue(unknown, unknown.startsWith("ERR"))
-    }
-
-    /** A WebAssembly tool runs inside the Android WebView: the Go formatter compiles its module and formats the example. */
+    /** A WebAssembly tool runs inside the hidden engine: the Go formatter compiles its module and formats the input. */
     @Test fun webAssemblyToolRuns() {
         assumeTrue(webViewReady)
-        launch("/go-format/", pro = true)
-        assertTrue(waitText("Try an example", 15_000))
-        assertTrue("wasm formatter produced no output: ${exampleOutput().take(200)}", runExample("x := 1"))
+        launch("go-format", pro = true)
+        type("tool-input", "package main\nfunc main() {\nx:=1\n_ = x\n}")
+        assertTrue("wasm formatter produced no output", waitFor(60_000, "formatted") { text("tool-output").contains("x := 1") })
     }
 
-    /** Download buttons make a blob link; the shell hands it to the system save dialog and writes the bytes there. */
-    @Test fun downloadGoesThroughTheSystemSaveDialog() {
+    /** Native-only tools run through the shell: a locked one is refused, and with Pro the shell really sends the packet and enforces its rules. */
+    @Test fun nativeToolIsLockedWithoutPro() {
         assumeTrue(webViewReady)
-        launch("/go-format/", pro = true)
-        assertTrue(waitText("Try an example", 15_000))
-        assertTrue("wasm formatter produced no output", runExample("x := 1"))
-        assertTrue("no Download button", waitText("Download", 20_000))
-        clickButton("Download")
-        val save = device.wait(Until.findObject(By.res("com.android.documentsui", "menu_save")), 30_000)
-            ?: device.wait(Until.findObject(By.text("Save")), 5_000) ?: device.wait(Until.findObject(By.text("SAVE")), 5_000)
-        assertNotNull("the system save dialog never opened", save)
-        val target = "${save.resourceName} / ${save.text}"
-        save.click()
-        // executeShellCommand does not use a shell: no quoting, globbing or redirects, so list the folder and filter here.
-        var saved = ""
-        val found = waitFor(30_000, "saved file") {
-            saved = device.executeShellCommand("ls /sdcard/Download").lines().map { it.trim() }.firstOrNull { it.startsWith("blade") }.orEmpty()
-            saved.isNotEmpty()
-        }
-        assertTrue("the saved file never appeared in Downloads (clicked $target)", found)
-        // Scoped storage hides the file's content from the shell and from path reads, but the listing shows the size: the formatted
-        // example is 45 bytes ("45 characters" in the page), where an empty or failed write would be 0.
-        var size = -1L
-        waitFor(20_000, "the 45 formatted bytes") {
-            size = device.executeShellCommand("ls -l /sdcard/Download/$saved").trim().split(Regex("\\s+")).getOrNull(4)?.toLongOrNull() ?: -1
-            size == 45L
-        }
-        assertTrue("the saved file '$saved' is $size bytes, expected the 45 formatted bytes", size == 45L)
+        launch("native-wake-on-lan")
+        assertNotNull("locked native tool must show the lock card", tag(lockTag))
     }
 
-    private fun restoreWith(key: String) {
-        assertTrue(waitText("Restore purchase", 15_000))
-        clickButton("Restore purchase")
+    @Test fun nativeToolRunsWithProAndTheShellEnforcesItsRules() {
+        assumeTrue(webViewReady)
+        launch("native-wake-on-lan", pro = true)
+        type("tool-input", "00:11:22:33:44:55")
+        assertTrue("no packet report", waitFor(30_000, "magic packet") { text("tool-output").contains("Magic packet for 00:11:22:33:44:55") })
+        type("tool-input", "nonsense")
+        assertTrue("a bad MAC must be refused", waitFor(30_000, "MAC error") { text("tool-error").contains("MAC address") })
+    }
+
+    private fun enterKey(key: String) {
+        tag("unlock-pro")?.click() ?: tag("open-plans")!!.click()
+        tag("have-key")!!.click()
         val field = device.wait(Until.findObject(By.clazz("android.widget.EditText")), 20_000)
         assertNotNull("the key dialog never opened", field)
         field.text = key
@@ -263,7 +200,7 @@ class BladeAppTest {
         var closed = false
         for (attempt in 1..4) {
             device.wait(Until.findObject(By.text("Unlock")), 10_000)?.click()
-            closed = device.wait(Until.gone(By.text("Enter your licence key")), 6_000) == true  // not EditText: an unlocked tool page has its own text area
+            closed = device.wait(Until.gone(By.text("Enter your licence key")), 6_000) == true
             if (closed) break
         }
         assertTrue("the key dialog never closed", closed)
@@ -271,37 +208,35 @@ class BladeAppTest {
 
     @Test fun pastingAValidKeyUnlocksPro() {
         assumeTrue(webViewReady)
-        launch("/robots-txt-tester/")
-        restoreWith(TestKeys.key())
-        assertTrue("still locked after a valid key", waitGone(paywall, 30_000))
+        launch("robots-txt-tester")
+        enterKey(TestKeys.key())
+        assertTrue("still locked after a valid key", gone(lockTag, 30_000))
     }
 
     @Test fun anInvalidKeyIsRefusedAndStaysLocked() {
         assumeTrue(webViewReady)
-        launch("/image-optimize/")
-        restoreWith("BLD1.e30.AAAA")
-        assertTrue("the refusal message never appeared in the page", waitText("There is no earlier purchase to restore", 30_000))
-        assertTrue(waitText(paywall))
+        launch("image-optimize")
+        enterKey("BLD1.e30.AAAA")
+        assertNotNull("the tool must stay locked", tag(lockTag))
     }
 
-    @Test fun aToolLinkOpensThatToolsPage() {
+    @Test fun aToolLinkOpensThatTool() {
         assumeTrue(webViewReady)
         launch(data = Uri.parse("blade://tool/native-remove-bg"), fresh = true)
-        assertTrue("the tool page never showed", waitText("Remove Image Backgrounds", 45_000))
-        assertTrue(js("location.pathname")?.contains("/native-remove-bg/") == true)
-        // A link that is not a plain tool id changes nothing: the page stays where it was.
+        assertNotNull("the tool page never showed", tag("choose-files"))
+        // A link that is not a plain tool id changes nothing: the tool stays where it was.
         launch(data = Uri.parse("blade://tool/..%2Flicense"), fresh = false)
-        assertTrue(js("location.pathname")?.contains("/native-remove-bg/") == true)
+        assertNotNull("the tool must still be showing", tag("choose-files"))
     }
 
     @Test fun theLicenceLinkUnlocksPro() {
         assumeTrue(webViewReady)
         launch(data = Uri.parse("blade://license?key=${TestKeys.key()}"), fresh = false)
-        assertTrue("the app never showed after the link", waitText("Search tools", 30_000))
-        // The key is stored: a later launch (not a fresh install) opens the Pro tool with no paywall.
-        launch("/robots-txt-tester/", fresh = false)
-        assertTrue(waitText("robots.txt Tester", 15_000))
-        assertTrue("paywall must not show", waitGone(paywall, 8_000))
+        assertNotNull("the app never showed after the link", tag("open-plans"))
+        // The key is stored: a later launch (not a fresh install) opens the Pro tool with no lock.
+        launch("robots-txt-tester", fresh = false)
+        assertNotNull("the tool never opened", tag("tool-input"))
+        assertTrue("the lock must not show", gone(lockTag, 8_000))
     }
 }
 

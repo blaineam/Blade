@@ -11,9 +11,14 @@ final class StoreShotsUITests: XCTestCase {
         try XCTSkipUnless(on, "store screenshots only run on request")
     }
 
-    private func start(_ tool: String, input: String? = nil, pro: Bool = true) -> XCUIApplication {
+    private func start(_ tool: String, input: String? = nil, category: String? = nil, pro: Bool = true) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = (tool.isEmpty ? [] : ["-BladeStartTool", tool]) + (pro ? ["-BladeProUnlocked", "YES"] : ["-BladeFreshInstall", "YES"])
+        // On the Mac the middle column shows that tool's category, so the list beside the tool is a real one, not 18 collapsed groups.
+        var shelf: [String] = []
+        #if os(macOS)
+        if let category { shelf = ["-BladeStartCategory", category] }
+        #endif
+        app.launchArguments = shelf + (tool.isEmpty ? [] : ["-BladeStartTool", tool]) + (pro ? ["-BladeProUnlocked", "YES"] : ["-BladeFreshInstall", "YES"])
         if let input { app.launchEnvironment["BLADE_START_INPUT"] = input }   // JSON in an argument would be read as a property list
         app.launch()
         return app
@@ -50,15 +55,15 @@ final class StoreShotsUITests: XCTestCase {
 
     /// No typing anywhere (no keyboard in the pictures): the input arrives as a launch argument.
     func testCaptureStoreScreenshots() {
-        let scenes: [(name: String, tool: String, input: String?)] = [
-            ("01-home", "", nil),
-            ("02-json", "json-format", "{\"name\":\"Blade\",\"tools\":[\"json\",\"base64\",\"hash\"],\"runs\":\"on your device\"}"),
-            ("03-hashes", "all-hashes", "Blade: every tool runs on your device"),
-            ("04-base64", "base64-encode", "Nothing is uploaded. Everything runs on your device."),
-            ("05-slugify", "slugify", "Ad-free tools that run on your device"),
+        let scenes: [(name: String, tool: String, input: String?, category: String)] = [
+            ("01-home", "", nil, "text"),
+            ("02-json", "json-format", "{\"name\":\"Blade\",\"tools\":[\"json\",\"base64\",\"hash\"],\"runs\":\"on your device\"}", "data"),
+            ("03-hashes", "all-hashes", "Blade: every tool runs on your device", "security"),
+            ("04-base64", "base64-encode", "Nothing is uploaded. Everything runs on your device.", "encode"),
+            ("05-slugify", "slugify", "Ad-free tools that run on your device", "text"),
         ]
         for scene in scenes {
-            let app = start(scene.tool, input: scene.input, pro: false)
+            let app = start(scene.tool, input: scene.input, category: scene.category, pro: false)
             if scene.tool.isEmpty { _ = element(app, "blade-root").waitForExistence(timeout: 60) }
             else { _ = element(app, "tool-output").waitForExistence(timeout: 60) }
             shoot(app, scene.name, settle: scene.tool.isEmpty ? 5 : 3)

@@ -50,14 +50,13 @@ struct ToolView: View {
                     Button(picked.isEmpty ? "Choose…" : "Choose different…") { importing = true }.accessibilityIdentifier("choose-files")
                 }
             }
-            if !live {
-                Section {
-                    Button { start() } label: {
-                        HStack { Text(tool.folder ? "Choose a folder and run" : "Run"); if state == .running { Spacer(); ProgressView().controlSize(.small) } }
-                    }
-                    .disabled(locked || state == .running || (takesFiles && picked.isEmpty))
-                    .accessibilityIdentifier("run")
+            // Every tool has a Run button. Text tools also run as you type; the button runs them on demand (and says what is missing).
+            Section {
+                Button { start(explicit: true) } label: {
+                    HStack { Text(tool.folder ? "Choose a folder and run" : "Run"); if state == .running { Spacer(); ProgressView().controlSize(.small) } }
                 }
+                .disabled(locked || state == .running || (takesFiles && picked.isEmpty))
+                .accessibilityIdentifier("run")
             }
             // The result sits right under the input, so it is on screen without scrolling past the options.
             resultSection
@@ -162,10 +161,13 @@ struct ToolView: View {
         }
     }
 
-    private func start() { runTask?.cancel(); runTask = Task { await run() } }
+    private func start(explicit: Bool = false) { runTask?.cancel(); runTask = Task { await run(explicit: explicit) } }
 
-    private func run() async {
-        if tool.input == "text" && input.isEmpty { state = .idle; return }
+    private func run(explicit: Bool = false) async {
+        if tool.input == "text" && input.isEmpty {
+            state = explicit ? .failed(String(localized: "Type or paste something into Input first.")) : .idle
+            return
+        }
         guard !locked else { return }
         state = .running
         var options: [String: Any] = [:]

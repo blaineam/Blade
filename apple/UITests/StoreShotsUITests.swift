@@ -11,9 +11,10 @@ final class StoreShotsUITests: XCTestCase {
         try XCTSkipUnless(on, "store screenshots only run on request")
     }
 
-    private func start(_ tool: String, pro: Bool = true) -> XCUIApplication {
+    private func start(_ tool: String, input: String? = nil, pro: Bool = true) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = (tool.isEmpty ? [] : ["-BladeStartTool", tool]) + (pro ? ["-BladeProUnlocked", "YES"] : ["-BladeFreshInstall", "YES"])
+        app.launchArguments = (tool.isEmpty ? [] : ["-BladeStartTool", tool]) + (input.map { ["-BladeStartInput", $0] } ?? [])
+            + (pro ? ["-BladeProUnlocked", "YES"] : ["-BladeFreshInstall", "YES"])
         app.launch()
         return app
     }
@@ -44,41 +45,21 @@ final class StoreShotsUITests: XCTestCase {
         add(a)
     }
 
+    /// No typing anywhere (no keyboard in the pictures): the input arrives as a launch argument.
     func testCaptureStoreScreenshots() {
-        // 1. Home.
-        var app = start("")
-        _ = element(app, "blade-root").waitForExistence(timeout: 60)
-        shoot(app, "01-home", settle: 6)
-        app.terminate()
-
-        // 2. A free tool with real input.
-        app = start("json-format")
-        let input = app.textViews["tool-input"]
-        if input.waitForExistence(timeout: 60) {
-            press(input)
-            input.typeText("{\"name\":\"Blade\",\"tools\":[\"json\",\"base64\",\"hash\"],\"native\":true}")
+        let scenes: [(name: String, tool: String, input: String?)] = [
+            ("01-home", "", nil),
+            ("02-json", "json-format", "{\"name\":\"Blade\",\"tools\":[\"json\",\"base64\",\"hash\"],\"runs\":\"on your device\"}"),
+            ("03-hashes", "all-hashes", "Blade: every tool runs on your device"),
+            ("04-base64", "base64-encode", "Nothing is uploaded. Everything runs on your device."),
+            ("05-slugify", "slugify", "Ad-free tools that run on your device"),
+        ]
+        for scene in scenes {
+            let app = start(scene.tool, input: scene.input, pro: false)
+            if scene.tool.isEmpty { _ = element(app, "blade-root").waitForExistence(timeout: 60) }
+            else { _ = element(app, "tool-output").waitForExistence(timeout: 60) }
+            shoot(app, scene.name, settle: scene.tool.isEmpty ? 5 : 3)
+            app.terminate()
         }
-        shoot(app, "02-json", settle: 3)
-        app.terminate()
-
-        // 3. Hashes of the typed text.
-        app = start("all-hashes")
-        let hashInput = app.textViews["tool-input"]
-        if hashInput.waitForExistence(timeout: 60) { press(hashInput); hashInput.typeText("Blade: every tool runs on your device") }
-        shoot(app, "03-hashes", settle: 3)
-        app.terminate()
-
-        // 4. A heavy conversion tool (Pro).
-        app = start("image-optimize")
-        _ = element(app, "choose-files").waitForExistence(timeout: 60)
-        shoot(app, "04-image")
-        app.terminate()
-
-        // 5. One more free tool with a result.
-        app = start("slugify")
-        let slugInput = app.textViews["tool-input"]
-        if slugInput.waitForExistence(timeout: 60) { press(slugInput); slugInput.typeText("Ad-free tools that run on your device") }
-        shoot(app, "05-slugify", settle: 3)
-        app.terminate()
     }
 }

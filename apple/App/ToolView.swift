@@ -8,7 +8,12 @@ struct ToolView: View {
     let model: AppModel
     let tool: ToolInfo
 
+    #if DEBUG
+    /// QA hook (like BladeStartTool): the store screenshots start a tool with this text already in the input, so no keyboard is needed.
+    @State private var input = UserDefaults.standard.string(forKey: "BladeStartInput") ?? ""
+    #else
     @State private var input = ""
+    #endif
     @State private var values: [String: ToolInfo.Scalar] = [:]
     @State private var picked: [PickedFile] = []
     @State private var importing = false
@@ -84,6 +89,7 @@ struct ToolView: View {
             seedDefaults()
             if tool.input == "none" && live { start() }
         }
+        .onAppear { if live && !input.isEmpty { schedule() } }
         .onChange(of: input) { _, _ in if live { schedule() } }
         .onChange(of: values) { _, _ in if live { schedule() } }
         .onChange(of: model.isPro) { _, _ in if live && (tool.input == "none" || !input.isEmpty) { start() } }

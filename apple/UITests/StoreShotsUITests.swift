@@ -13,8 +13,8 @@ final class StoreShotsUITests: XCTestCase {
 
     private func start(_ tool: String, input: String? = nil, pro: Bool = true) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = (tool.isEmpty ? [] : ["-BladeStartTool", tool]) + (input.map { ["-BladeStartInput", $0] } ?? [])
-            + (pro ? ["-BladeProUnlocked", "YES"] : ["-BladeFreshInstall", "YES"])
+        app.launchArguments = (tool.isEmpty ? [] : ["-BladeStartTool", tool]) + (pro ? ["-BladeProUnlocked", "YES"] : ["-BladeFreshInstall", "YES"])
+        if let input { app.launchEnvironment["BLADE_START_INPUT"] = input }   // JSON in an argument would be read as a property list
         app.launch()
         return app
     }

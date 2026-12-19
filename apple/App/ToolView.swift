@@ -9,8 +9,8 @@ struct ToolView: View {
     let tool: ToolInfo
 
     #if DEBUG
-    /// QA hook (like BladeStartTool): the store screenshots start a tool with this text already in the input, so no keyboard is needed.
-    @State private var input = UserDefaults.standard.string(forKey: "BladeStartInput") ?? ""
+    /// QA hook (like BladeStartTool): the store screenshots start a tool with this text already in the input, so no keyboard is needed. The environment variable carries text a launch argument would parse as a property list (JSON).
+    @State private var input = ProcessInfo.processInfo.environment["BLADE_START_INPUT"] ?? UserDefaults.standard.string(forKey: "BladeStartInput") ?? ""
     #else
     @State private var input = ""
     #endif

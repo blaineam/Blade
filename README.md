@@ -235,4 +235,4 @@ workflow (which can also be run by hand) tests `main`, and when it passes record
 
 ## License
 
-MIT. Bundled libraries keep their own licenses, listed in `licenses.txt` on the built site.
+GNU AGPL-3.0-or-later, see [LICENSE](LICENSE). Bundled libraries keep their own licenses, listed in `licenses.txt` on the built site.

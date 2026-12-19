@@ -37,6 +37,9 @@ final class StoreShotsUITests: XCTestCase {
         #endif
         #if os(macOS)
         let image = app.windows.firstMatch.screenshot()
+        // Also written to the guest's /tmp/blade-shots so the pictures can be copied out without opening the result bundle.
+        try? FileManager.default.createDirectory(atPath: "/tmp/blade-shots", withIntermediateDirectories: true)
+        try? image.pngRepresentation.write(to: URL(fileURLWithPath: "/tmp/blade-shots/\(name).png"))
         #else
         let image = XCUIScreen.main.screenshot()
         #endif

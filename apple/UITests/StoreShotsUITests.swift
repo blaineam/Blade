@@ -30,6 +30,10 @@ final class StoreShotsUITests: XCTestCase {
 
     private func shoot(_ app: XCUIApplication, _ name: String, settle: TimeInterval = 4) {
         Thread.sleep(forTimeInterval: settle)
+        #if os(iOS)
+        // The keyboard would cover the result: a downward drag on the form dismisses it (the form dismisses it on scroll).
+        if app.keyboards.count > 0 { app.swipeDown(); Thread.sleep(forTimeInterval: 1.5) }
+        #endif
         #if os(macOS)
         let image = app.windows.firstMatch.screenshot()
         #else
@@ -60,7 +64,7 @@ final class StoreShotsUITests: XCTestCase {
         // 3. Hashes of the typed text.
         app = start("all-hashes")
         let hashInput = app.textViews["tool-input"]
-        if hashInput.waitForExistence(timeout: 60) { press(hashInput); hashInput.typeText("Blade: 900 tools, nothing leaves your device") }
+        if hashInput.waitForExistence(timeout: 60) { press(hashInput); hashInput.typeText("Blade: every tool runs on your device") }
         shoot(app, "03-hashes", settle: 3)
         app.terminate()
 

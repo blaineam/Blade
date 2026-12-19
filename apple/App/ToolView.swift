@@ -63,6 +63,7 @@ struct ToolView: View {
             }
         }
         .formStyle(.grouped)
+        .scrollDismissesKeyboard(.immediately)
         .navigationTitle(tool.name)
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)

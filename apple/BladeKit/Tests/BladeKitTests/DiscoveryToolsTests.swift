@@ -57,7 +57,7 @@ private final class Exchange: @unchecked Sendable {
         let t = tools(rdap: "http://127.0.0.1:\(server.port)")
         #expect(try await t.whois("Example.com").contains("registrar: Example Registrar"))
         await #expect(throws: ToolRefusal.self) { _ = try await t.whois("gone.test") }
-        await #expect(throws: ToolRefusal.self) { _ = try await t.whois("http://example.com") }
+        #expect(try await t.whois("http://Example.com/some/page").contains("registrar: Example Registrar"))   // a pasted address is reduced to its host
     }
 
     @Test func localRangesAreOwnNetworkAndSmall() throws {

@@ -2,7 +2,7 @@ import Foundation
 
 /// Entry point for the page's native-only tools: an id, the input text and the options in, text out.
 public struct NativeTools: Sendable {
-    public static let ids: Set<String> = ["native-dns-lookup", "native-http-request", "native-tls-inspector", "native-port-check", "native-ping", "native-wake-on-lan", "native-whois", "native-mail-test", "native-lan-scan", "native-mdns", "native-duplicates", "native-bulk-rename", "native-ocr", "native-transcode", "native-upscale", "native-remove-bg"]
+    public static let ids: Set<String> = ["native-dns-lookup", "native-http-request", "native-tls-inspector", "native-port-check", "native-ping", "native-wake-on-lan", "native-whois", "native-mail-test", "native-lan-scan", "native-mdns", "native-duplicates", "native-bulk-rename", "native-ocr", "native-transcode", "native-upscale", "native-remove-bg", "native-fetch"]
     private let network: NetworkTools
     private let discovery: DiscoveryTools
     private let mdns: MdnsTools
@@ -14,6 +14,7 @@ public struct NativeTools: Sendable {
         func s(_ k: String, _ d: String = "") -> String { (o[k] as? String) ?? d }
         func i(_ k: String, _ d: Int) -> Int { (o[k] as? Int) ?? (o[k] as? Double).map(Int.init) ?? (o[k] as? String).flatMap(Int.init) ?? d }
         switch tool {
+        case "native-fetch": return try await network.fetch(url: input)
         case "native-dns-lookup": return try await network.dns(name: input, type: s("type", "A"), resolver: s("resolver"))
         case "native-http-request": return try await network.http(url: input, method: s("method", "GET"), headers: s("headers"), body: s("body"), followRedirects: (o["follow"] as? Bool) ?? true)
         case "native-tls-inspector": return try await network.tls(host: input, port: i("port", 443))

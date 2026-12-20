@@ -56,6 +56,9 @@ final class AppModel {
         if let id = UserDefaults.standard.string(forKey: "BladeStartTool") { selectedTool = id }
         if let id = UserDefaults.standard.string(forKey: "BladeStartCategory") { browse = .category(id) }
         #endif
+        #if DEBUG && os(iOS)
+        EngineAudit.start(engine: engine)
+        #endif
         #if canImport(MillerSuite)
         BladeSuite.shared.start { ref.model?.entitlementsChanged() }
         #endif

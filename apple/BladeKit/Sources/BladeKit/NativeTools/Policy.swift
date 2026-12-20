@@ -19,7 +19,7 @@ public enum Policy {
 
     /// A DNS name or an IP literal, no scheme, path, port or credentials. Returns it lowercased.
     public static func host(_ text: String) throws -> String {
-        var h = text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        var h = bareHost(text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased())
         while h.hasSuffix(".") { h.removeLast() }
         guard !h.isEmpty, h.count <= 253 else { throw ToolRefusal("Enter a host name or an IP address.") }
         if h.contains(":") || h.allSatisfy({ $0.isNumber || $0 == "." }) {
@@ -31,6 +31,18 @@ public enum Policy {
             return label.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-" || $0 == "_") }
         }
         guard ok else { throw ToolRefusal("That is not a valid host name.") }
+        return h
+    }
+
+    /// People paste what they have: `https://user@example.com:8443/a?b#c`, `example.com/a`, `[::1]:80`. Only the host is kept.
+    static func bareHost(_ text: String) -> String {
+        var h = text
+        if let r = h.range(of: "://") { h = String(h[r.upperBound...]) }
+        if let end = h.firstIndex(where: { "/?#".contains($0) }) { h = String(h[..<end]) }
+        if let at = h.lastIndex(of: "@") { h = String(h[h.index(after: at)...]) }
+        if h.hasPrefix("["), let close = h.firstIndex(of: "]") { return String(h[h.index(after: h.startIndex)..<close]) }
+        let colons = h.filter { $0 == ":" }.count
+        if colons == 1, let c = h.firstIndex(of: ":"), h[h.index(after: c)...].allSatisfy(\.isNumber) { h = String(h[..<c]) }
         return h
     }
 

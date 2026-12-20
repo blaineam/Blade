@@ -2,6 +2,7 @@
 // and Apple Intelligence can use the tools (App Intents). It runs the same engine the pages use, so the Pro lock applies.
 import { getTool } from './registry.js';
 import { runTool } from './engine.js';
+import { resolveWeb } from './webinput.js';
 import { ToolError, isFile, isFileList, isTextType, makeFile, toText } from './values.js';
 import { msg } from './i18n.js';
 
@@ -12,7 +13,8 @@ export async function runHeadless(id, input, opts) {
   const tool = getTool(String(id));
   if (!tool) throw new ToolError(msg('This tool does not exist.'));
   if ((tool.in !== 'text' && tool.in !== 'none') || tool.folder) throw new ToolError(msg('This tool needs a file, so it cannot run from Siri or Shortcuts.'));
-  const out = await runTool(tool, String(input ?? ''), opts && typeof opts === 'object' ? opts : {});
+  const web = await resolveWeb(tool, String(input ?? ''), opts);
+  const out = await runTool(tool, web.input, web.opts && typeof web.opts === 'object' ? web.opts : {});
   if (typeof out === 'string') return out;
   if (isFile(out) && /^text\/|json|xml/.test(out.type || '')) return toText(out);
   throw new ToolError(msg('This tool makes a file, so it cannot run from Siri or Shortcuts.'));
@@ -40,7 +42,8 @@ export async function runNative(id, input, files, opts) {
     if (!list.length) throw new ToolError(msg('Choose a file first.'));
     value = tool.in === 'files' || list.length > 1 ? list : list[0];
   }
-  const out = await runTool(tool, value, opts && typeof opts === 'object' ? opts : {});
+  const web = tool.in === 'text' ? await resolveWeb(tool, value, opts) : { input: value, opts };
+  const out = await runTool(tool, web.input, web.opts && typeof web.opts === 'object' ? web.opts : {});
   if (typeof out === 'string') return { text: out };
   if (isFile(out)) return isTextType(out.type) ? { text: toText(out), files: [wrapFile(out)] } : { files: [wrapFile(out)] };
   if (isFileList(out)) return { files: out.map(wrapFile) };

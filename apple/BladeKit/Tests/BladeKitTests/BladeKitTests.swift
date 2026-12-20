@@ -189,6 +189,7 @@ private final class FakeStore: EntitlementProvider, @unchecked Sendable {
         let js = try String(contentsOf: url, encoding: .utf8)
         // Tools marked platforms: ['android'] only are not Apple's; everything else must be in the shell's list.
         let found = Set(js.components(separatedBy: "{\n    ...base").dropFirst().filter { !$0.contains("platforms: ['android']") }.compactMap { $0.components(separatedBy: "id: '").dropFirst().first?.components(separatedBy: "'").first }.filter { $0.hasPrefix("native-") })
-        #expect(found == NativeTools.ids)
+        // `native-fetch` is the shell's page fetch for the web tools (src/core/webinput.js); it is not a tool on the list.
+        #expect(found.union(["native-fetch"]) == NativeTools.ids)
     }
 }

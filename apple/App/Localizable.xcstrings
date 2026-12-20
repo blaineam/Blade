@@ -1,6 +1,180 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "This file is %1$@. This tool can open files up to %2$@ in the app.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "This file is %1$@. This tool can open files up to %2$@ in the app."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Datei ist %1$@ groß. Dieses Tool öffnet in der App Dateien bis %2$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este archivo ocupa %1$@. Esta herramienta puede abrir archivos de hasta %2$@ en la app."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce fichier fait %1$@. Cet outil peut ouvrir des fichiers jusqu’à %2$@ dans l’app."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo file è di %1$@. Questo strumento può aprire file fino a %2$@ nell’app."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このファイルは%1$@です。このツールがアプリで開けるのは%2$@までのファイルです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 파일은 %1$@입니다. 이 도구는 앱에서 최대 %2$@까지의 파일을 열 수 있습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este arquivo tem %1$@. Esta ferramenta abre arquivos de até %2$@ no app."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此文件大小为 %1$@。此工具在应用中最多可打开 %2$@ 的文件。"
+          }
+        }
+      }
+    },
+    "This tool did not finish in %lld seconds, so Blade stopped it. Try a smaller input, or another tool.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "This tool did not finish in %lld seconds, so Blade stopped it. Try a smaller input, or another tool."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Tool war nach %lld Sekunden nicht fertig, deshalb hat Blade es beendet. Versuche eine kleinere Eingabe oder ein anderes Tool."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta herramienta no terminó en %lld segundos, así que Blade la detuvo. Prueba con una entrada más pequeña u otra herramienta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet outil n’a pas terminé en %lld secondes, Blade l’a donc arrêté. Essayez une entrée plus petite ou un autre outil."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo strumento non ha finito in %lld secondi, quindi Blade l’ha fermato. Prova con un input più piccolo o un altro strumento."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このツールは%lld秒以内に終了しなかったため、Bladeが停止しました。入力を小さくするか、別のツールを試してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 도구가 %lld초 안에 끝나지 않아 Blade가 중지했습니다. 입력을 줄이거나 다른 도구를 사용해 보세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta ferramenta não terminou em %lld segundos, então o Blade a interrompeu. Tente uma entrada menor ou outra ferramenta."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此工具未在 %lld 秒内完成，Blade 已将其停止。请尝试较小的输入或其他工具。"
+          }
+        }
+      }
+    },
+    "Type a page address, a host or an IP and Blade fetches it for you, or paste the source here.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Type a page address, a host or an IP and Blade fetches it for you, or paste the source here."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gib eine Seitenadresse, einen Host oder eine IP ein, und Blade ruft sie für dich ab – oder füge den Quelltext hier ein."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribe una dirección de página, un host o una IP y Blade la descarga por ti, o pega aquí el código fuente."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saisissez une adresse de page, un hôte ou une IP et Blade la récupère pour vous, ou collez ici le code source."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scrivi l’indirizzo di una pagina, un host o un IP e Blade lo scarica per te, oppure incolla qui il sorgente."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ページのアドレス、ホスト、IPを入力するとBladeが取得します。ソースを貼り付けることもできます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "페이지 주소, 호스트 또는 IP를 입력하면 Blade가 가져옵니다. 소스를 여기에 붙여넣어도 됩니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Digite o endereço de uma página, um host ou um IP e o Blade busca para você, ou cole aqui o código-fonte."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输入页面地址、主机或 IP，Blade 会为你获取；也可以在此粘贴源代码。"
+          }
+        }
+      }
+    },
     "Type or paste something into Input first.": {
       "localizations": {
         "en": {

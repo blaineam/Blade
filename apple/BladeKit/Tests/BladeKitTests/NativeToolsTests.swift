@@ -10,7 +10,12 @@ private func network() -> NetworkTools { NetworkTools(rate: RateLimiter(minGap: 
         #expect(try Policy.host(" Example.COM. ") == "example.com")
         #expect(try Policy.host("192.168.1.10") == "192.168.1.10")
         #expect(try Policy.host("::1") == "::1")
-        for bad in ["", "http://example.com", "example.com/path", "user@example.com", "a b.com", "-a.com", "999.1.1.1", "exa mple", "example.com:80"] {
+        // Pasted addresses keep only the host: a URL, a path, a port, a user name.
+        for (typed, host) in [("https://Example.com/a/b?c=1#d", "example.com"), ("example.com/path", "example.com"), ("user@example.com", "example.com"), ("example.com:8443", "example.com"),
+                              ("http://93.184.216.34:8080/x", "93.184.216.34"), ("[::1]:80", "::1"), ("https://[2001:db8::1]/a", "2001:db8::1")] {
+            #expect(try Policy.host(typed) == host, "\(typed)")
+        }
+        for bad in ["", "a b.com", "-a.com", "999.1.1.1", "exa mple", "https://", "/path"] {
             #expect(throws: ToolRefusal.self, "\(bad)") { _ = try Policy.host(bad) }
         }
     }
@@ -157,6 +162,22 @@ final class UDPFakeDNS: @unchecked Sendable {
         let (l2, port2) = try listener(); defer { l2.cancel() }
         let post = try await network().http(url: "http://127.0.0.1:\(port2)/", method: "post", headers: "", body: "x=1", followRedirects: false)
         #expect(post.hasSuffix("hello POST"))
+    }
+
+    @Test func fetchGivesTheFinalPageStatusHeadersAndBody() async throws {
+        let (l, port) = try listener(); defer { l.cancel() }
+        let json = try await network().fetch(url: "http://127.0.0.1:\(port)/old")
+        let page = try #require(JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any])
+        #expect((page["url"] as? String)?.hasSuffix("/new") == true)
+        #expect(page["status"] as? Int == 200)
+        #expect(page["body"] as? String == "hello GET")
+        #expect((page["headers"] as? String)?.lowercased().contains("x-test: yes") == true)
+    }
+
+    @Test func aBareHostMeansHttps() throws {
+        #expect(try NetworkTools.parseURL("example.com/a?b=1").absoluteString == "https://example.com/a?b=1")
+        #expect(try NetworkTools.parseURL("93.184.216.34").absoluteString == "https://93.184.216.34")
+        #expect(try NetworkTools.parseURL(" http://example.com ").absoluteString == "http://example.com")
     }
 
     @Test func httpRefusesUnsafeInput() async {

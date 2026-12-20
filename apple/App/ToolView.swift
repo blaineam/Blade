@@ -16,6 +16,7 @@ struct ToolView: View {
     #endif
     @State private var values: [String: ToolInfo.Scalar] = [:]
     @State private var picked: [PickedFile] = []
+    @State private var preparing = false
     @State private var importing = false
     @State private var state: RunState = .idle
     @State private var runTask: Task<Void, Never>?
@@ -25,7 +26,8 @@ struct ToolView: View {
 
     private var locked: Bool { model.isLocked(tool) }
     private var takesFiles: Bool { tool.input == "file" || tool.input == "files" }
-    private var live: Bool { !takesFiles && !tool.folder && !locked }
+    /// Text tools run as you type; file, folder, page-fetching and network tools run on the button (a half-typed address or host must not be sent anywhere).
+    private var live: Bool { !takesFiles && !tool.folder && !locked && tool.web == nil && !tool.id.hasPrefix("native-") }
 
     var body: some View {
         Form {
@@ -34,19 +36,24 @@ struct ToolView: View {
                 if locked { lockCard }
             }
             if tool.input == "text" {
-                Section("Input") {
+                Section {
                     TextEditor(text: $input)
                         .font(.system(.body, design: .monospaced))
                         .frame(minHeight: 140)
                         .accessibilityIdentifier("tool-input")
                         .autocorrectionDisabledIfAvailable()
+                } header: {
+                    Text("Input")
+                } footer: {
+                    if tool.web != nil { Text("Type a page address, a host or an IP and Blade fetches it for you, or paste the source here.") }
                 }
             }
             if takesFiles {
                 Section(tool.input == "files" ? "Files" : "File") {
                     ForEach(picked) { file in
-                        Label { Text(file.name); Text(Self.size(file.data.count)).foregroundStyle(.secondary) } icon: { Image(systemName: "doc") }
+                        Label { Text(file.name); Text(Self.size(file.size)).foregroundStyle(.secondary) } icon: { Image(systemName: "doc") }
                     }
+                    if preparing { ProgressView().controlSize(.small) }
                     Button(picked.isEmpty ? "Choose…" : "Choose different…") { importing = true }.accessibilityIdentifier("choose-files")
                 }
             }
@@ -164,7 +171,10 @@ struct ToolView: View {
     private func start(explicit: Bool = false) { runTask?.cancel(); runTask = Task { await run(explicit: explicit) } }
 
     private func run(explicit: Bool = false) async {
-        if tool.input == "text" && input.isEmpty {
+        // A page tool can run from its own "page address" option with nothing typed.
+        var pageOption = false
+        if case .string(let address)? = values["url"] { pageOption = tool.web != nil && !address.trimmingCharacters(in: .whitespaces).isEmpty }
+        if tool.input == "text" && input.isEmpty && !pageOption {
             state = explicit ? .failed(String(localized: "Type or paste something into Input first.")) : .idle
             return
         }
@@ -175,7 +185,9 @@ struct ToolView: View {
             switch v { case .bool(let b): options[k] = b; case .number(let n): options[k] = n; case .string(let s): options[k] = s }
         }
         do {
-            let out = try await model.engine.runNative(tool: tool.id, input: input, files: picked.map { ($0.name, $0.type, $0.data) }, options: options)
+            let out = takesFiles
+                ? try await model.engine.runFiles(tool: tool.id, files: picked.map { ($0.name, $0.type, $0.url) }, options: options)
+                : try await model.engine.runNative(tool: tool.id, input: input, files: [], options: options)
             if Task.isCancelled { return }
             state = .done(out.text, out.files.map { ResultFile(name: $0.name, type: $0.type, data: $0.data) })
         } catch {
@@ -184,17 +196,29 @@ struct ToolView: View {
         }
     }
 
+    /// The chosen files are copied (a clone on the same volume, so quick even for a big movie) into the app's own temporary folder, so they stay readable while the tool runs.
     private func load(_ urls: [URL]) {
-        var files: [PickedFile] = []
-        for url in urls {
-            let scoped = url.startAccessingSecurityScopedResource()
-            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-            guard let data = try? Data(contentsOf: url) else { continue }
-            files.append(PickedFile(name: url.lastPathComponent, type: UTType(filenameExtension: url.pathExtension)?.preferredMIMEType ?? "", data: data))
+        preparing = true
+        Task {
+            let copies: [PickedFile] = await Task.detached {
+                var files: [PickedFile] = []
+                for url in urls {
+                    let scoped = url.startAccessingSecurityScopedResource()
+                    defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+                    let dir = FileManager.default.temporaryDirectory.appendingPathComponent("blade-in-\(UUID().uuidString)", isDirectory: true)
+                    let copy = dir.appendingPathComponent(url.lastPathComponent)
+                    do { try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true); try FileManager.default.copyItem(at: url, to: copy) } catch { continue }
+                    let size = (try? copy.resourceValues(forKeys: [.fileSizeKey]).fileSize).flatMap { $0 } ?? 0
+                    files.append(PickedFile(name: url.lastPathComponent, type: UTType(filenameExtension: url.pathExtension)?.preferredMIMEType ?? "", url: copy, size: size))
+                }
+                return files
+            }.value
+            for old in picked { try? FileManager.default.removeItem(at: old.url.deletingLastPathComponent()) }
+            picked = copies
+            preparing = false
+            state = .idle
+            if live { start() }
         }
-        picked = files
-        state = .idle
-        if live { start() }
     }
 
     // MARK: Helpers
@@ -229,7 +253,7 @@ struct ToolView: View {
     }
 }
 
-struct PickedFile: Identifiable { let id = UUID(); let name: String; let type: String; let data: Data }
+struct PickedFile: Identifiable, Sendable { let id = UUID(); let name: String; let type: String; let url: URL; let size: Int }
 
 struct ResultFile: Identifiable, Equatable {
     let id = UUID(); let name: String; let type: String; let data: Data

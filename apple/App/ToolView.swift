@@ -122,8 +122,7 @@ struct ToolView: View {
         case .done(let text, let files):
             if let text {
                 Section("Result") {
-                    Text(text.isEmpty ? " " : text).font(.system(.body, design: .monospaced)).textSelection(.enabled)
-                        .accessibilityIdentifier("tool-output")
+                    ResultText(text: text)
                     HStack {
                         Button("Copy") { Clipboard.copy(text) }.accessibilityIdentifier("copy")
                         ShareLink(item: text)
@@ -374,5 +373,58 @@ enum PlatformImage {
         #else
         NSImage(data: data).map(Image.init(nsImage:))
         #endif
+    }
+}
+
+
+/// A report (headings, findings, lists) is drawn as formatted text; anything else (hashes, code, converted data) stays monospaced.
+struct ResultText: View {
+    let text: String
+
+    var body: some View {
+        if let blocks = ResultFormat.blocks(text) {
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(Array(blocks.enumerated()), id: \.offset) { _, block in draw(block) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .textSelection(.enabled)
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(Text(ResultFormat.tidy(text)))
+            .accessibilityIdentifier("tool-output")
+        } else {
+            Text(text.isEmpty ? " " : text).font(.system(.body, design: .monospaced)).textSelection(.enabled)
+                .accessibilityIdentifier("tool-output")
+        }
+    }
+
+    @ViewBuilder private func draw(_ block: ResultBlock) -> some View {
+        switch block {
+        case .title(let t): Text(t).font(.title3.bold()).padding(.bottom, 2)
+        case .heading(let t): Text(t).font(.headline).padding(.top, 8)
+        case .finding(let sev, let t):
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Image(systemName: Self.symbol(sev)).foregroundStyle(Self.color(sev)).frame(width: 18)
+                Text(t).fixedSize(horizontal: false, vertical: true)
+            }
+        case .detail(let t): Text(t).font(.callout).foregroundStyle(.secondary).padding(.leading, 26).fixedSize(horizontal: false, vertical: true)
+        case .bullet(let t, let level):
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text("•").foregroundStyle(.secondary)
+                Text(t).font(level > 0 ? .callout : .body).fixedSize(horizontal: false, vertical: true)
+            }.padding(.leading, level > 0 ? 26 : 0)
+        case .row(let cells):
+            VStack(alignment: .leading, spacing: 1) {
+                Text(cells.first ?? "").font(.subheadline.weight(.semibold))
+                if cells.count > 1 { Text(cells.dropFirst().joined(separator: " · ")).font(.callout).foregroundStyle(.secondary) }
+            }.fixedSize(horizontal: false, vertical: true)
+        case .line(let t): Text(t).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private static func symbol(_ s: ResultBlock.Severity) -> String {
+        switch s { case .problem: "xmark.circle.fill"; case .warning: "exclamationmark.triangle.fill"; case .note: "info.circle.fill"; case .pass: "checkmark.circle.fill" }
+    }
+    private static func color(_ s: ResultBlock.Severity) -> Color {
+        switch s { case .problem: .red; case .warning: .pink; case .note: .blue; case .pass: .green }
     }
 }

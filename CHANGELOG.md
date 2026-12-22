@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.10.1 — 2026-12-22
+
+- Apple (build 7): tool results that are reports (SEO audit, accessibility scan, headers and the like) show as formatted text on iPhone, iPad and Mac: real headings, warning, problem, note and pass icons, bullet lists that wrap under their own text, prose in the normal font, and long web addresses and embedded data pictures shortened. Plain results (hashes, code, converted data) keep the monospaced view; Copy and Share still give the full text. Android still shows the plain text.
+
 ## 1.10.0 — 2026-12-18
 
 - Apple (build 6): web and network tools now work from what a person has, not from pasted page source. Page tools (SEO audit, accessibility scan, HTML validate, HTML to text/Markdown, strip HTML, table to CSV/JSON, security headers, robots.txt, sitemap) take a URL, a bare host or an IP and the app fetches it natively (redirects followed, 1 MB cap, no analytics); network tools accept a pasted URL where a host goes. Android still needs the same (shared page code is done).

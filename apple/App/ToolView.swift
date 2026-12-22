@@ -96,8 +96,13 @@ struct ToolView: View {
             if tool.input == "none" && live { start() }
         }
         .onAppear { if live && !input.isEmpty { schedule() } }
-        .onChange(of: input) { _, _ in if live { schedule() } }
+        .onChange(of: input) { _, _ in PlansOffer.startedSomething(); if live { schedule() } }
         .onChange(of: values) { _, _ in if live { schedule() } }
+        .onDisappear {
+            guard case .done = state else { return }
+            PlansOffer.finishedSomething()
+            PlansOffer.calmMoment()
+        }
         .onChange(of: model.isPro) { _, _ in if live && (tool.input == "none" || !input.isEmpty) { start() } }
     }
 
@@ -167,7 +172,7 @@ struct ToolView: View {
         }
     }
 
-    private func start(explicit: Bool = false) { runTask?.cancel(); runTask = Task { await run(explicit: explicit) } }
+    private func start(explicit: Bool = false) { if explicit { PlansOffer.startedSomething() }; runTask?.cancel(); runTask = Task { await run(explicit: explicit) } }
 
     private func run(explicit: Bool = false) async {
         // A page tool can run from its own "page address" option with nothing typed.

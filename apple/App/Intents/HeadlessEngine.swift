@@ -105,7 +105,7 @@ final class HeadlessEngine {
     static func race(seconds: Double, message: String, _ work: @escaping @Sendable () async throws -> Output) async throws -> Output {
         try await withCheckedThrowingContinuation { (cont: CheckedContinuation<Output, any Error>) in
             let once = Once(cont)
-            let task = Task.detached { once.resume(await Result { try await work() }) }
+            let task = Task.detached { do { once.resume(.success(try await work())) } catch { once.resume(.failure(error)) } }
             Task.detached {
                 try? await Task.sleep(for: .seconds(seconds))
                 if once.resume(.failure(IntentFailure.failed(message))) { task.cancel() }

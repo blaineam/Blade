@@ -13,7 +13,9 @@ enum PlansOffer {
     #if canImport(MillerSuite)
     /// Set at launch by the app model, which owns it.
     static var store: StoreEntitlements?
-    static let center: SuiteOfferCenter = {
+    static let center = makeCenter()
+
+    private static func makeCenter() -> SuiteOfferCenter {
         let center = SuiteOfferCenter(
             policy: SuiteOfferPolicy(appID: BladeSuiteConfig.bundleID, rules: .utility),
             productIDs: [StoreProducts.monthly, StoreProducts.yearly, StoreProducts.lifetime] + StoreKitSuiteSource.productIDs(bundleID: BladeSuiteConfig.bundleID, family: .utility),
@@ -25,7 +27,7 @@ enum PlansOffer {
         center.isEnabled = UserDefaults.standard.string(forKey: "BladeStartTool") == nil && ProcessInfo.processInfo.environment["BLADE_HIDE_PLANS"] != "1"
         #endif
         return center
-    }()
+    }
     #endif
 
     static func finishedSomething() {

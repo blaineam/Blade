@@ -27,7 +27,10 @@ struct ToolView: View {
     private var locked: Bool { model.isLocked(tool) }
     private var takesFiles: Bool { tool.input == "file" || tool.input == "files" }
     /// Text tools run as you type; file, folder, page-fetching and network tools run on the button (a half-typed address or host must not be sent anywhere).
-    private var live: Bool { !takesFiles && !tool.folder && !locked && tool.web == nil && !tool.id.hasPrefix("native-") }
+    private var textLive: Bool { !takesFiles && !tool.folder && !locked && tool.web == nil && !tool.id.hasPrefix("native-") }
+    /// A file tool previews live too once a small file is chosen: it re-runs when an option changes. Big files and the system-framework tools (movies, PDF pages) wait for the button.
+    private var fileLive: Bool { takesFiles && !picked.isEmpty && !locked && !FileTools.ids.contains(tool.id) && picked.reduce(0) { $0 + $1.size } <= 3 * 1024 * 1024 }
+    private var live: Bool { textLive || fileLive }
 
     var body: some View {
         Form {
@@ -42,6 +45,15 @@ struct ToolView: View {
                         .frame(minHeight: 140)
                         .accessibilityIdentifier("tool-input")
                         .autocorrectionDisabledIfAvailable()
+                        .overlay(alignment: .topLeading) {
+                            if input.isEmpty { Text(tool.web != nil ? "Page address, host or IP" : "Type or paste here").foregroundStyle(.tertiary).padding(.top, 8).padding(.leading, 5).allowsHitTesting(false) }
+                        }
+                    HStack(spacing: 12) {
+                        Button { if let t = Clipboard.paste(), !t.isEmpty { input = t } } label: { Label("Paste", systemImage: "doc.on.clipboard") }.accessibilityIdentifier("paste")
+                        if !input.isEmpty { Button { input = ""; state = .idle } label: { Label("Clear", systemImage: "xmark.circle") }.accessibilityIdentifier("clear") }
+                        Spacer()
+                        if textLive { Text("Updates as you type").font(.footnote).foregroundStyle(.secondary) }
+                    }.buttonStyle(.borderless).labelStyle(.titleAndIcon).font(.callout)
                 } header: {
                     Text("Input")
                 } footer: {
@@ -60,10 +72,18 @@ struct ToolView: View {
             // Every tool has a Run button. Text tools also run as you type; the button runs them on demand (and says what is missing).
             Section {
                 Button { start(explicit: true) } label: {
-                    HStack { Text(tool.folder ? "Choose a folder and run" : "Run"); if state == .running { Spacer(); ProgressView().controlSize(.small) } }
+                    HStack(spacing: 8) {
+                        Image(systemName: tool.folder ? "folder" : "play.fill")
+                        Text(tool.folder ? "Choose a folder and run" : (live ? "Run again" : "Run"))
+                        if state == .running { ProgressView().controlSize(.small) }
+                    }.frame(maxWidth: .infinity)
                 }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
                 .disabled(locked || state == .running || (takesFiles && picked.isEmpty))
                 .accessibilityIdentifier("run")
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
             }
             // The result sits right under the input, so it is on screen without scrolling past the options.
             resultSection
@@ -121,17 +141,24 @@ struct ToolView: View {
 
     @ViewBuilder private var resultSection: some View {
         switch state {
-        case .idle, .running: EmptyView()
+        case .running:
+            Section("Result") { HStack(spacing: 8) { ProgressView().controlSize(.small); Text("Working…").foregroundStyle(.secondary) } }
+        case .idle:
+            if live || tool.input == "none" { Section("Result") { Text("The result shows here.").foregroundStyle(.tertiary) } }
         case .failed(let message):
-            Section("Problem") { Text(message).foregroundStyle(.red).textSelection(.enabled).accessibilityIdentifier("tool-error") }
+            Section("Problem") {
+                Label { Text(message).textSelection(.enabled) } icon: { Image(systemName: "exclamationmark.circle.fill").foregroundStyle(.red) }
+                    .accessibilityElement(children: .combine).accessibilityLabel(Text(message)).accessibilityIdentifier("tool-error")
+            }
         case .done(let text, let files):
             if let text {
                 Section("Result") {
                     ResultText(text: text)
-                    HStack {
-                        Button("Copy") { Clipboard.copy(text) }.accessibilityIdentifier("copy")
-                        ShareLink(item: text)
-                    }
+                    HStack(spacing: 16) {
+                        Button { Clipboard.copy(text) } label: { Label("Copy", systemImage: "doc.on.doc") }.accessibilityIdentifier("copy")
+                        ShareLink(item: text) { Label("Share", systemImage: "square.and.arrow.up") }
+                        Spacer()
+                    }.buttonStyle(.bordered).controlSize(.small)
                 }
             }
             if !files.isEmpty {
@@ -142,7 +169,7 @@ struct ToolView: View {
                             HStack {
                                 Label { Text(file.name); Text(Self.size(file.data.count)).foregroundStyle(.secondary) } icon: { Image(systemName: "doc") }
                                 Spacer()
-                                Button("Save…") { exporting = file }.accessibilityIdentifier("save-\(file.name)")
+                                Button { exporting = file } label: { Label("Save…", systemImage: "square.and.arrow.down") }.buttonStyle(.bordered).controlSize(.small).accessibilityIdentifier("save-\(file.name)")
                                 if let url = file.shareURL { ShareLink(item: url) }
                             }
                         }
@@ -369,6 +396,13 @@ enum Clipboard {
         NSPasteboard.general.setString(text, forType: .string)
         #endif
     }
+    static func paste() -> String? {
+        #if os(iOS)
+        UIPasteboard.general.string
+        #else
+        NSPasteboard.general.string(forType: .string)
+        #endif
+    }
 }
 
 enum PlatformImage {
@@ -382,47 +416,65 @@ enum PlatformImage {
 }
 
 
-/// A report (headings, findings, lists) is drawn as formatted text; anything else (hashes, code, converted data) stays monospaced.
+/// Every text result is drawn as formatted text: headings, lists, notes and prose in the normal font that wraps; data, code and hashes sit in a
+/// monospaced block that wraps too, with very long lines and results cut for the screen (Copy and Share still give all of it).
 struct ResultText: View {
     let text: String
 
     var body: some View {
-        if let blocks = ResultFormat.blocks(text) {
-            VStack(alignment: .leading, spacing: 6) {
-                ForEach(Array(blocks.enumerated()), id: \.offset) { _, block in draw(block) }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .textSelection(.enabled)
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel(Text(ResultFormat.tidy(text)))
-            .accessibilityIdentifier("tool-output")
-        } else {
-            Text(text.isEmpty ? " " : text).font(.system(.body, design: .monospaced)).textSelection(.enabled)
-                .accessibilityIdentifier("tool-output")
+        VStack(alignment: .leading, spacing: 6) {
+            ForEach(Array(ResultFormat.blocks(text).enumerated()), id: \.offset) { _, block in draw(block) }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .textSelection(.enabled)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(Text(ResultFormat.tidy(text)))
+        .accessibilityIdentifier("tool-output")
+    }
+
+    /// Plain text with the markdown a tool may have put in it (bold, links, code spans) drawn, never shown as marks.
+    private func styled(_ s: String) -> Text {
+        if let a = try? AttributedString(markdown: s, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)) { return Text(a) }
+        return Text(s)
     }
 
     @ViewBuilder private func draw(_ block: ResultBlock) -> some View {
         switch block {
-        case .title(let t): Text(t).font(.title3.bold()).padding(.bottom, 2)
-        case .heading(let t): Text(t).font(.headline).padding(.top, 8)
+        case .title(let t): styled(t).font(.title3.bold()).padding(.bottom, 2)
+        case .heading(let t): styled(t).font(.headline).padding(.top, 8)
         case .finding(let sev, let t):
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Image(systemName: Self.symbol(sev)).foregroundStyle(Self.color(sev)).frame(width: 18)
-                Text(t).fixedSize(horizontal: false, vertical: true)
+                styled(t).fixedSize(horizontal: false, vertical: true)
             }
-        case .detail(let t): Text(t).font(.callout).foregroundStyle(.secondary).padding(.leading, 26).fixedSize(horizontal: false, vertical: true)
+        case .detail(let t): styled(t).font(.callout).foregroundStyle(.secondary).padding(.leading, 26).fixedSize(horizontal: false, vertical: true)
         case .bullet(let t, let level):
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text("•").foregroundStyle(.secondary)
-                Text(t).font(level > 0 ? .callout : .body).fixedSize(horizontal: false, vertical: true)
+                styled(t).font(level > 0 ? .callout : .body).fixedSize(horizontal: false, vertical: true)
             }.padding(.leading, level > 0 ? 26 : 0)
+        case .numbered(let n, let t):
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text("\(n).").foregroundStyle(.secondary).monospacedDigit()
+                styled(t).fixedSize(horizontal: false, vertical: true)
+            }
+        case .quote(let t):
+            styled(t).foregroundStyle(.secondary).padding(.leading, 10).overlay(alignment: .leading) { Rectangle().fill(.secondary.opacity(0.4)).frame(width: 3) }
+                .fixedSize(horizontal: false, vertical: true)
         case .row(let cells):
             VStack(alignment: .leading, spacing: 1) {
-                Text(cells.first ?? "").font(.subheadline.weight(.semibold))
-                if cells.count > 1 { Text(cells.dropFirst().joined(separator: " · ")).font(.callout).foregroundStyle(.secondary) }
+                styled(cells.first ?? "").font(.subheadline.weight(.semibold))
+                if cells.count > 1 { styled(cells.dropFirst().joined(separator: " · ")).font(.callout).foregroundStyle(.secondary) }
             }.fixedSize(horizontal: false, vertical: true)
-        case .line(let t): Text(t).fixedSize(horizontal: false, vertical: true)
+        case .line(let t): styled(t).fixedSize(horizontal: false, vertical: true)
+        case .code(let c):
+            let clipped = ResultFormat.clip(c)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(clipped.text.isEmpty ? " " : clipped.text).font(.system(.callout, design: .monospaced)).fixedSize(horizontal: false, vertical: true)
+                if clipped.omitted > 0 { Text("… \(clipped.omitted) more characters").font(.footnote).foregroundStyle(.secondary) }
+            }
+            .padding(8).frame(maxWidth: .infinity, alignment: .leading)
+            .background(.secondary.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
         }
     }
 

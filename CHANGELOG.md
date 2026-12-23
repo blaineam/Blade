@@ -2,6 +2,7 @@
 
 ## 1.10.1 — 2026-12-22
 
+- Apple (build 10, TestFlight): new Icon Composer app icon (rounded on the Mac), replacing the flat icon set.
 - Apple (build 9, TestFlight): after five finished results on three different days, Blade offers its optional plans by itself, at most three times, never to someone who has paid and never close to a review request.
 - Apple (build 8): every tool's result is formatted, not only reports: prose wraps in the normal font, markdown (headings, lists, quotes, bold, code) is drawn instead of shown as marks, and data, code, hashes and base64 sit in a wrapping block cut for the screen. One tool page layout: Paste and Clear under the input, a clear Run button (Run again on live tools), a Working state, a Result area with labelled Copy, Share and Save buttons. Small file tools (up to 3 MB) now preview live and re-run when an option changes. The paywall problem is on the App Store side, not in the app: the three plans have never been submitted, so the store returns no products until they go in with a build.
 - Apple (build 7): tool results that are reports (SEO audit, accessibility scan, headers and the like) show as formatted text on iPhone, iPad and Mac: real headings, warning, problem, note and pass icons, bullet lists that wrap under their own text, prose in the normal font, and long web addresses and embedded data pictures shortened. Plain results (hashes, code, converted data) keep the monospaced view; Copy and Share still give the full text. Android still shows the plain text.

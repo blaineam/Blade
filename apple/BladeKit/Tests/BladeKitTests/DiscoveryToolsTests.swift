@@ -89,8 +89,16 @@ private final class Exchange: @unchecked Sendable {
         #expect(c.contains("capabilities: USER, STLS"), "\(c)")
     }
 
+    /// When the connection never opens, Foundation calls a timed out read's handler again as the session is cancelled.
+    @Test func mailCheckOfAnUnreachableServerFailsOnce() async throws {
+        let t = DiscoveryTools(rate: RateLimiter(minGap: 0), mailTimeout: 1)
+        // 192.0.2.0/24 is reserved for documentation: nothing ever answers there.
+        await #expect(throws: ToolRefusal.self) { _ = try await t.mail(host: "192.0.2.1", protocol: "smtp", port: 587, security: "none") }
+        try await Task.sleep(for: .seconds(1))   // the second call arrives after the check has returned
+    }
+
     @Test func mailChecksRefuseBadInput() async {
-        for (h, p, port, s) in [("127.0.0.1", "ftp", 0, "auto"), ("127.0.0.1", "smtp", 0, "weird"), ("smtp://example.com", "smtp", 0, "auto"), ("127.0.0.1", "smtp", 70000, "auto")] {
+        for (h, p, port, s) in [("127.0.0.1", "ftp", 0, "auto"), ("127.0.0.1", "smtp", 0, "weird"), ("exa mple", "smtp", 0, "auto"), ("127.0.0.1", "smtp", 70000, "auto")] {
             await #expect(throws: ToolRefusal.self) { _ = try await tools().mail(host: h, protocol: p, port: port, security: s) }
         }
     }

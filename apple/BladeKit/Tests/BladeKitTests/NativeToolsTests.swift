@@ -112,7 +112,9 @@ final class UDPFakeDNS: @unchecked Sendable {
     func stop() { running = false; Thread.sleep(forTimeInterval: 0.3); close(fd) }
 }
 
-@Suite("Ports, ping, wake, HTTP") struct SocketToolTests {
+// Serialized: two URLSession requests in flight at once can leave one that never opens its connection and times out
+// (seen on macOS 27.3, with a plain socket server too, so neither the loopback server below nor NetworkTools causes it).
+@Suite("Ports, ping, wake, HTTP", .serialized) struct SocketToolTests {
     private func listener() throws -> (NWListener, Int) {
         let l = try NWListener(using: .tcp, on: .any)
         l.newConnectionHandler = { c in

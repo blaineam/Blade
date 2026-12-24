@@ -36,7 +36,7 @@ export function paywallView(tool) {
       h('p.fine', globalThis.BladeNative?.platform === 'android'
         ? t('Your licence key unlocks Blade Pro on every device where you enter it.')
         : t('Purchases belong to this store account and do not carry over to other stores.')),
-      h('p.fine.support', t('Blade Pro is completely optional. Blade is one of more than 24 apps maintained by one person in their spare time, who does not earn enough to live on. Your support funds new features and the fixes each new device and software update requires. If you find Blade useful, it is appreciated, and the free tools stay free either way.')),
+      h('p.fine.support', t('Blade Pro is completely optional. Blade is one of more than 24 apps that one person makes as a hobby project, not as a full-time job. Your support funds new features and the fixes each new device and software update requires. If you find Blade useful, it is appreciated, and the free tools stay free either way.')),
       h('div.actions', isLocked(tool) ? [buy, restoreButton] : [], button(t('Browse free tools'), () => navigate(url()), 'small')),
       status),
   };

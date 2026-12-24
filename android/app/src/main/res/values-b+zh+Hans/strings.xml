@@ -46,6 +46,7 @@
     <string name="options">选项</string>
     <string name="copy">复制</string>
     <string name="share">分享</string>
+    <string name="result_clipped">屏幕上已省略其余内容（还有 %1$d 个字符）。复制和分享会包含全部内容。</string>
     <string name="save_file">保存 %1$s</string>
     <string name="pro_lock_title">此工具属于 Blade Pro</string>
     <string name="pro_plans_body">Blade Pro 是可选的。它会解锁在你设备上完成繁重工作的工具，并帮助支持新工具以及对新版 Android 的适配。其余功能仍然免费，你使用的内容不会离开你的设备。</string>

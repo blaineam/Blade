@@ -46,6 +46,7 @@
     <string name="options">옵션</string>
     <string name="copy">복사</string>
     <string name="share">공유</string>
+    <string name="result_clipped">화면에서는 나머지를 생략했습니다(%1$d자 더). 복사와 공유에는 전부 포함됩니다.</string>
     <string name="save_file">%1$s 저장</string>
     <string name="pro_lock_title">이 도구는 Blade Pro에 포함되어 있습니다</string>
     <string name="pro_plans_body">Blade Pro는 선택 사항입니다. 기기에서 무거운 작업을 하는 도구를 사용할 수 있고, 새 도구와 새 Android 버전 대응을 지원합니다. 나머지는 계속 무료이며 사용한 내용은 기기 밖으로 나가지 않습니다.</string>

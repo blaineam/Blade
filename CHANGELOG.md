@@ -2,6 +2,7 @@
 
 ## 1.10.1 — 2026-12-22
 
+- Android (1.10.1, version codes 11011–11014): results show as formatted reports (headings, finding marks, bullets, code blocks; long lines and data addresses shortened), and the optional plans are offered by themselves after five finished results on three days, at most three times, never to someone who has Pro. Unit tests added; emulator suite green on Android 13.
 - Apple (build 10, TestFlight): new Icon Composer app icon (rounded on the Mac), replacing the flat icon set.
 - Apple (build 9, TestFlight): after five finished results on three different days, Blade offers its optional plans by itself, at most three times, never to someone who has paid and never close to a review request.
 - Apple (build 8): every tool's result is formatted, not only reports: prose wraps in the normal font, markdown (headings, lists, quotes, bold, code) is drawn instead of shown as marks, and data, code, hashes and base64 sit in a wrapping block cut for the screen. One tool page layout: Paste and Clear under the input, a clear Run button (Run again on live tools), a Working state, a Result area with labelled Copy, Share and Save buttons. Small file tools (up to 3 MB) now preview live and re-run when an option changes. The paywall problem is on the App Store side, not in the app: the three plans have never been submitted, so the store returns no products until they go in with a build.

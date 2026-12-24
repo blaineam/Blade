@@ -46,6 +46,7 @@
     <string name="options">Optionen</string>
     <string name="copy">Kopieren</string>
     <string name="share">Teilen</string>
+    <string name="result_clipped">Der Rest ist für die Anzeige gekürzt (%1$d weitere Zeichen). Kopieren und Teilen geben alles weiter.</string>
     <string name="save_file">%1$s sichern</string>
     <string name="pro_lock_title">Dieses Tool gehört zu Blade Pro</string>
     <string name="pro_plans_body">Blade Pro ist optional. Es schaltet die Tools frei, die auf deinem Gerät viel leisten, und hilft, neue Tools und Anpassungen an neue Android-Versionen zu finanzieren. Alles andere bleibt kostenlos, und nichts verlässt dein Gerät.</string>

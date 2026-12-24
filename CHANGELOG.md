@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.10.2 — 2026-12-24
+
+- Apple: fixed a crash in the mail server check when the server does not answer in time.
+
 ## 1.10.1 — 2026-12-22
 
 - Android (1.10.1, version codes 11011–11014): results show as formatted reports (headings, finding marks, bullets, code blocks; long lines and data addresses shortened), and the optional plans are offered by themselves after five finished results on three days, at most three times, never to someone who has Pro. Unit tests added; emulator suite green on Android 13.

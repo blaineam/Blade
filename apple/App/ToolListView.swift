@@ -25,13 +25,14 @@ struct ToolListView: View {
         List(selection: $model.selectedTool) {
             if grouped {
                 // 946 rows at once is slow for the system's accessibility tree on the Mac, so All Tools opens one category at a time.
+                // A group's header must not be selectable: on iPhone selecting it pushed the (empty) tool page.
                 ForEach(ToolCatalog.categories) { category in
                     DisclosureGroup {
-                        ForEach((ToolCatalog.byCategory[category.id] ?? []).sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }) { tool in row(tool) }
+                        ForEach((ToolCatalog.byCategory[category.id] ?? []).sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }) { tool in row(tool).selectionDisabled(false) }
                     } label: {
-                        Text(category.name).font(.headline)
+                        Text(category.name).font(.headline).accessibilityIdentifier("group-\(category.id)")
                     }
-                    .accessibilityIdentifier("group-\(category.id)")
+                    .selectionDisabled()
                 }
             } else {
                 ForEach(tools) { tool in row(tool) }

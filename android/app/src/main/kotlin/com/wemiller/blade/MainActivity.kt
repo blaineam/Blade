@@ -139,7 +139,7 @@ class MainActivity : ComponentActivity() {
         engine = Engine(webView)
         syncLicence(keys)
         val startTool = if (debug) intent.getStringExtra("start_tool") else null
-        state = AppState(this, Catalog.load(assets), isPro(), startTool)
+        state = AppState(this, Catalog.load(assets), isPro(), startTool, offersEnabled = !BuildConfig.DEBUG)
         val host = Host(engine, ::saveFile, ::buy, ::haveKey)
         setContent {
             MaterialTheme(colorScheme = darkColorScheme()) {

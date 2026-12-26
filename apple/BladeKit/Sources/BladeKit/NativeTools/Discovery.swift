@@ -8,7 +8,12 @@ public struct DiscoveryTools: Sendable {
     /// The RDAP bootstrap service; tests point it at a local server.
     private let rdapBase: String
 
-    public init(rate: RateLimiter = RateLimiter(), rdapBase: String = "https://rdap.org") { self.rate = rate; self.rdapBase = rdapBase }
+    /// Seconds each mail server read or write may take; tests shorten it.
+    private let mailTimeout: TimeInterval
+
+    public init(rate: RateLimiter = RateLimiter(), rdapBase: String = "https://rdap.org", mailTimeout: TimeInterval = 10) {
+        self.rate = rate; self.rdapBase = rdapBase; self.mailTimeout = mailTimeout
+    }
 
     // MARK: RDAP
 
@@ -72,9 +77,26 @@ public struct DiscoveryTools: Sendable {
 
     /// Reads reply lines from a stream task until `done` says the reply is complete.
     private final class Lines: @unchecked Sendable {
-        let task: URLSessionStreamTask; var buffer = Data()
-        init(_ t: URLSessionStreamTask) { task = t }
-        func send(_ line: String) async throws { try await task.write(Data("\(line)\r\n".utf8), timeout: 10) }
+        let task: URLSessionStreamTask; let timeout: TimeInterval; var buffer = Data()
+        init(_ t: URLSessionStreamTask, timeout: TimeInterval) { task = t; self.timeout = timeout }
+        // Not the async forms of `write` and `readData`: a timed out call stays pending, so cancelling the session
+        // runs its handler a second time (NSURLErrorCancelled), which would resume the continuation twice.
+        private static func firstResult<T: Sendable>(_ start: (@escaping @Sendable (Result<T, any Error>) -> Void) -> Void) async throws -> T {
+            try await withCheckedThrowingContinuation { cont in
+                let once = Once()
+                start { result in once { cont.resume(with: result) } }
+            }
+        }
+        func send(_ line: String) async throws {
+            try await Self.firstResult { done in
+                task.write(Data("\(line)\r\n".utf8), timeout: timeout) { error in done(error.map { .failure($0) } ?? .success(())) }
+            }
+        }
+        private func read() async throws -> (Data?, Bool) {
+            try await Self.firstResult { done in
+                task.readData(ofMinLength: 1, maxLength: 4096, timeout: timeout) { data, eof, error in done(error.map { .failure($0) } ?? .success((data, eof))) }
+            }
+        }
         func line() async throws -> String {
             while true {
                 if let i = buffer.firstIndex(of: 0x0A) {
@@ -82,7 +104,7 @@ public struct DiscoveryTools: Sendable {
                     buffer.removeSubrange(buffer.startIndex...i); return String(l.prefix(300))
                 }
                 guard buffer.count < 65_536 else { throw ToolRefusal("The server sent too much data.") }
-                let (d, eof) = try await task.readData(ofMinLength: 1, maxLength: 4096, timeout: 10)
+                let (d, eof) = try await read()
                 if let d { buffer.append(d) }
                 if eof && d == nil { throw ToolRefusal("The server closed the connection.") }
             }
@@ -116,7 +138,7 @@ public struct DiscoveryTools: Sendable {
             defer { session.invalidateAndCancel() }
             let task = session.streamTask(withHostName: host, port: port)
             task.resume()
-            let io = Lines(task)
+            let io = Lines(task, timeout: mailTimeout)
             var out: [String] = ["\(host):\(port)  \(p.uppercased())  " + (tlsFirst ? "TLS from the first byte" : "plain connection")]
             var secured = false
             do {

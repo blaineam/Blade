@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -55,13 +56,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text as semanticsText
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.wemiller.blade.R
+import com.wemiller.blade.results.ResultBlock
+import com.wemiller.blade.results.ResultFormat
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -113,7 +119,7 @@ private fun HomeScreen(state: AppState) {
                 else LazyColumn(Modifier.fillMaxSize()) { items(found, key = { it.id }) { ToolRow(state, it) } }
             } else LazyColumn(Modifier.fillMaxSize()) {
                 item {
-                    Row(Modifier.fillMaxWidth().clickable { state.showPlans = true }.padding(16.dp).testTag("open-plans")) {
+                    Row(Modifier.fillMaxWidth().clickable { state.openPlans() }.padding(16.dp).testTag("open-plans")) {
                         Column(Modifier.weight(1f)) {
                             Text(stringResource(if (state.isPro) R.string.pro_on else R.string.pro_unlock), style = MaterialTheme.typography.titleMedium)
                             Text(stringResource(R.string.pro_blurb), style = MaterialTheme.typography.bodySmall)
@@ -207,6 +213,7 @@ private fun ToolScreen(state: AppState, host: Host, tool: ToolInfo) {
         delay(350); execute()
     }
     LaunchedEffect(runTick) { if (runTick > 0 && !locked) execute() }
+    state.resultOnScreen = output != null
 
     Scaffold(topBar = {
         Bar(tool.name, state) {
@@ -222,7 +229,7 @@ private fun ToolScreen(state: AppState, host: Host, tool: ToolInfo) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(stringResource(R.string.pro_lock_title), style = MaterialTheme.typography.titleSmall)
                         Text(stringResource(R.string.pro_blurb), style = MaterialTheme.typography.bodySmall)
-                        Button(onClick = { state.showPlans = true }, modifier = Modifier.testTag("unlock-pro")) { Text(stringResource(R.string.pro_unlock)) }
+                        Button(onClick = { state.openPlans() }, modifier = Modifier.testTag("unlock-pro")) { Text(stringResource(R.string.pro_unlock)) }
                     }
                 }
             }
@@ -254,7 +261,12 @@ private fun Result(out: Output, host: Host, launch: (suspend () -> Unit) -> Unit
     val ctx = LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         out.text?.let { text ->
-            Text(text, Modifier.fillMaxWidth().testTag("tool-output"), fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodyMedium)
+            val clipped = remember(text) { ResultFormat.clip(text) }
+            val blocks = remember(clipped.text) { ResultFormat.blocks(clipped.text) }
+            Column(Modifier.fillMaxWidth().testTag("tool-output").clearAndSetSemantics { semanticsText = AnnotatedString(clipped.text) }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                blocks.forEach { ResultBlockView(it) }
+                if (clipped.omitted > 0) Text(stringResource(R.string.result_clipped, clipped.omitted), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = {
                     (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Blade", text))
@@ -268,6 +280,35 @@ private fun Result(out: Output, host: Host, launch: (suspend () -> Unit) -> Unit
         out.files.forEach { f ->
             OutlinedButton(onClick = { launch { host.save(f.name, f.type, f.bytes) } }, modifier = Modifier.testTag("save-${f.name}")) { Text(stringResource(R.string.save_file, f.name)) }
         }
+    }
+}
+
+@Composable
+private fun ResultBlockView(b: ResultBlock) {
+    val type = MaterialTheme.typography
+    when (b) {
+        is ResultBlock.Title -> Text(b.text, style = type.titleLarge, fontWeight = FontWeight.SemiBold)
+        is ResultBlock.Heading -> Text(b.text, Modifier.padding(top = 6.dp), style = type.titleMedium, fontWeight = FontWeight.SemiBold)
+        is ResultBlock.Finding -> Row {
+            val (mark, color) = when (b.severity) {
+                ResultBlock.Severity.PROBLEM -> "✗" to MaterialTheme.colorScheme.error
+                ResultBlock.Severity.WARNING -> "!" to MaterialTheme.colorScheme.tertiary
+                ResultBlock.Severity.NOTE -> "i" to MaterialTheme.colorScheme.primary
+                ResultBlock.Severity.PASS -> "✓" to MaterialTheme.colorScheme.primary
+            }
+            Text(mark, Modifier.width(24.dp), color = color, fontWeight = FontWeight.Bold)
+            Text(b.text, style = type.bodyMedium)
+        }
+        is ResultBlock.Detail -> Text(b.text, Modifier.padding(start = 24.dp), style = type.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        is ResultBlock.Bullet -> Row(Modifier.padding(start = (12 + 16 * b.level).dp)) { Text("•", Modifier.width(16.dp)); Text(b.text, style = type.bodyMedium) }
+        is ResultBlock.Numbered -> Row { Text("${b.n}.", Modifier.width(28.dp), fontWeight = FontWeight.Medium); Text(b.text, style = type.bodyMedium) }
+        is ResultBlock.Quote -> Text(b.text, Modifier.padding(start = 12.dp), style = type.bodyMedium, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        is ResultBlock.Row -> Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { b.cells.forEach { Text(it, Modifier.weight(1f), style = type.bodyMedium) } }
+        is ResultBlock.Line -> Text(b.text, style = type.bodyMedium)
+        is ResultBlock.Code -> Text(
+            b.text, Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 2.dp),
+            fontFamily = FontFamily.Monospace, style = type.bodySmall,
+        )
     }
 }
 

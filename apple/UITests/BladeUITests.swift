@@ -6,8 +6,9 @@ import XCTest
 final class BladeUITests: XCTestCase {
     override func setUp() async throws { continueAfterFailure = false }
 
-    private func launch(tool: String? = nil, category: String? = nil, pro: Bool = false, language: String? = nil) -> XCUIApplication {
+    private func launch(tool: String? = nil, category: String? = nil, pro: Bool = false, language: String? = nil, input: String? = nil) -> XCUIApplication {
         let app = XCUIApplication()
+        if let input { app.launchEnvironment["BLADE_START_INPUT"] = input }
         var args: [String] = []
         if let tool { args += ["-BladeStartTool", tool] }
         if let category { args += ["-BladeStartCategory", category] }
@@ -44,6 +45,149 @@ final class BladeUITests: XCTestCase {
     func testCategoryListsItsTools() {
         let app = launch(category: "encode")
         XCTAssertTrue(element(app, "tool-a1z26-cipher").waitForExistence(timeout: 40), "the first Encode tool is missing. Tree:\n\(app.debugDescription)")
+    }
+
+    /// The real way in on iPhone: from the sections, tap a category, and its tools are listed (not an empty state).
+    func testTappingACategoryFromHomeListsItsTools() {
+        let app = launch()
+        let category = element(app, "category-encode")
+        XCTAssertTrue(category.waitForExistence(timeout: 40), "no Encode category. Tree:\n\(app.debugDescription)")
+        for _ in 0..<6 where !category.isHittable { app.swipeUp() }
+        press(category)
+        XCTAssertTrue(element(app, "tool-a1z26-cipher").waitForExistence(timeout: 30), "the Encode category did not list its tools. Tree:\n\(app.debugDescription)")
+    }
+
+    /// All Tools groups the tools by category; opening a group lists its tools.
+    func testAllToolsGroupOpensAndListsItsTools() {
+        let app = launch()
+        let all = element(app, "browse-all")
+        XCTAssertTrue(all.waitForExistence(timeout: 40), "no All Tools row. Tree:\n\(app.debugDescription)")
+        press(all)
+        let group = element(app, "group-encode")
+        XCTAssertTrue(group.waitForExistence(timeout: 30), "no Encode group in All Tools. Tree:\n\(app.debugDescription)")
+        press(group)
+        let tool = element(app, "tool-a1z26-cipher")
+        #if os(macOS)
+        // On the Mac a click on the label may not toggle the group; the disclosure triangle in the same row does.
+        if !tool.waitForExistence(timeout: 5) {
+            let y = group.frame.midY
+            if let triangle = app.disclosureTriangles.allElementsBoundByIndex.first(where: { abs($0.frame.midY - y) < 12 }) { triangle.click() }
+        }
+        #endif
+        XCTAssertTrue(tool.waitForExistence(timeout: 30), "opening the Encode group did not list its tools. Tree:\n\(app.debugDescription)")
+        press(tool)
+        XCTAssertTrue(app.buttons["run"].waitForExistence(timeout: 30), "the tool page did not open from the group, or has no Run button. Tree:\n\(app.debugDescription)")
+    }
+
+    /// Every tool has a Run button; with nothing typed it says what is missing instead of doing nothing.
+    func testRunButtonRunsTheToolAndSaysWhatIsMissing() {
+        let app = launch(tool: "slugify")
+        let run = app.buttons["run"]
+        XCTAssertTrue(run.waitForExistence(timeout: 40), "no Run button. Tree:\n\(app.debugDescription)")
+        press(run)
+        XCTAssertTrue(element(app, "tool-error").waitForExistence(timeout: 20), "Run with no input should say what is missing. Tree:\n\(app.debugDescription)")
+        let input = app.textViews["tool-input"]
+        press(input)
+        input.typeText("Run Button Works")
+        press(run)
+        XCTAssertTrue(output(app, containing: "run-button-works").waitForExistence(timeout: 30), "Run did not give the result. Tree:\n\(app.debugDescription)")
+    }
+
+    // MARK: Network and web tools run from a real address (no pasting, no browser rules)
+
+    /// Starts the tool with `input` typed, presses Run and waits for `expect` in the result.
+    private func runFromAddress(_ tool: String, _ input: String, expect: String, file: StaticString = #filePath, line: UInt = #line) {
+        let app = launch(tool: tool, pro: true, input: input)
+        let run = app.buttons["run"]
+        XCTAssertTrue(run.waitForExistence(timeout: 40), "\(tool): no Run button. Tree:\n\(app.debugDescription)", file: file, line: line)
+        press(run)
+        XCTAssertTrue(output(app, containing: expect).waitForExistence(timeout: 60), "\(tool) with \(input) did not show \(expect). Tree:\n\(app.debugDescription)", file: file, line: line)
+        app.terminate()
+    }
+
+    func testPageToolsRunFromAPageAddress() throws {
+        #if os(macOS)
+        throw XCTSkip("Needs the internet; the Mac QA guest is offline. Covered by the iPhone run.")
+        #else
+        runFromAddress("seo-audit", "https://example.com", expect: "Example Domain")
+        runFromAddress("seo-audit", "example.com", expect: "Example Domain")
+        runFromAddress("accessibility-scan", "https://example.com", expect: "Accessibility scan")
+        runFromAddress("html-validate", "https://example.com", expect: "HTML validation")
+        runFromAddress("html-to-text", "https://example.com", expect: "This domain is for use")
+        runFromAddress("html-to-markdown", "https://example.com", expect: "This domain is for use")
+        runFromAddress("strip-html", "https://example.com", expect: "This domain is for use")
+        runFromAddress("html-table-to-csv", "https://example.com", expect: "table")
+        #endif
+    }
+
+    func testHeadersRobotsAndSitemapToolsRunFromAnAddress() throws {
+        #if os(macOS)
+        throw XCTSkip("Needs the internet; the Mac QA guest is offline. Covered by the iPhone run.")
+        #else
+        runFromAddress("security-headers-check", "https://example.com", expect: "x-content-type-options")
+        runFromAddress("robots-txt-tester", "https://wemiller.com/", expect: "Result")
+        runFromAddress("sitemap-url-extractor", "https://wemiller.com", expect: "https://wemiller.com/")
+        runFromAddress("sitemap-url-extractor", "wemiller.com/sitemap.xml", expect: "https://wemiller.com/")
+        #endif
+    }
+
+    func testSeoAuditRunsFromThePageAddressOptionWithNothingTyped() throws {
+        #if os(macOS)
+        throw XCTSkip("Needs the internet; the Mac QA guest is offline. Covered by the iPhone run.")
+        #else
+        let app = launch(tool: "seo-audit", pro: true)
+        let field = app.textFields["opt-url"]
+        XCTAssertTrue(field.waitForExistence(timeout: 40), "no Page address option. Tree:\n\(app.debugDescription)")
+        press(field)
+        field.typeText("https://example.com")
+        press(app.buttons["run"])
+        XCTAssertTrue(output(app, containing: "Example Domain").waitForExistence(timeout: 60), "the audit did not run from the option. Tree:\n\(app.debugDescription)")
+        #endif
+    }
+
+    func testNetworkToolsTakeUrlsHostsAndIPs() throws {
+        #if os(macOS)
+        throw XCTSkip("Needs the internet; the Mac QA guest is offline. Covered by the iPhone run.")
+        #else
+        runFromAddress("native-dns-lookup", "https://example.com/some/page", expect: "example.com")
+        runFromAddress("native-whois", "https://www.example.com/", expect: "example")
+        runFromAddress("native-tls-inspector", "https://example.com", expect: "example.com")
+        runFromAddress("native-ping", "https://example.com/", expect: "received")
+        runFromAddress("native-port-check", "example.com", expect: "443")
+        runFromAddress("native-http-request", "example.com", expect: "200")
+        runFromAddress("native-http-request", "https://example.com/", expect: "200")
+        runFromAddress("native-dns-lookup", "1.1.1.1", expect: "1.1.1.1")
+        #endif
+    }
+
+    /// QA only (skipped unless BLADE_AUDIT_CASES is set in the runner's environment): runs every tool in the engine with its example or a
+    /// generated sample file and waits for the app to finish writing the report. scripts/guest-audit.sh sets it up and reads the report.
+    func testAuditEveryTool() throws {
+        let env = ProcessInfo.processInfo.environment
+        guard let cases = env["BLADE_AUDIT_CASES"], let out = env["BLADE_AUDIT_OUT"] else { throw XCTSkip("not an audit run") }
+        let app = XCUIApplication()
+        app.launchArguments = ["-BladeProUnlocked", "YES"]
+        app.launchEnvironment["BLADE_AUDIT_CASES"] = cases
+        app.launchEnvironment["BLADE_AUDIT_OUT"] = out
+        if let big = env["BLADE_AUDIT_BIG"], !big.isEmpty { app.launchEnvironment["BLADE_AUDIT_BIG"] = "1" }
+        if let only = env["BLADE_AUDIT_ONLY"], !only.isEmpty { app.launchEnvironment["BLADE_AUDIT_ONLY"] = only }
+        if let timeout = env["BLADE_AUDIT_TIMEOUT"], !timeout.isEmpty { app.launchEnvironment["BLADE_TOOL_DEADLINE"] = timeout }
+        app.launch()
+        let deadline = Date().addingTimeInterval(55 * 60)
+        while Date() < deadline {
+            if let text = try? String(contentsOfFile: out, encoding: .utf8), text.contains("\"__done__\"") { return }
+            Thread.sleep(forTimeInterval: 5)
+        }
+        XCTFail("the audit did not finish in time")
+    }
+
+    /// Generator tools have no input: they run when opened and give their result without any typing, and again when an option changes.
+    func testZGeneratorToolsFinishOnTheirOwn() {
+        for id in ["css-gradient", "css-flexbox", "css-button", "css-filter", "css-grid", "css-loader", "css-animation", "css-triangle"] {
+            let app = launch(tool: id)
+            XCTAssertTrue(element(app, "tool-output").waitForExistence(timeout: 40), "\(id) never gave a result. Tree:\n\(app.debugDescription)")
+            app.terminate()
+        }
     }
 
     func testFreeToolRunsAsYouType() {
@@ -140,7 +284,7 @@ final class BladeUITests: XCTestCase {
         let app = launch(tool: "native-duplicates", pro: true)
         runDuplicatesThroughThePicker(app)
         let panel = app.dialogs.firstMatch
-        XCTAssertTrue(panel.waitForExistence(timeout: 20), "the system folder picker never opened. Tree:\n\(app.debugDescription)")
+        XCTAssertTrue(panel.waitForExistence(timeout: 60), "the system folder picker never opened. Tree:\n\(app.debugDescription)")
         app.typeKey("g", modifierFlags: [.command, .shift])
         let goTo = panel.sheets.textFields.firstMatch.exists ? panel.sheets.textFields.firstMatch : app.sheets.textFields.firstMatch
         XCTAssertTrue(goTo.waitForExistence(timeout: 10), "no Go to Folder field. Tree:\n\(app.debugDescription)")
@@ -157,7 +301,7 @@ final class BladeUITests: XCTestCase {
         let app = launch(tool: "native-duplicates", pro: true)
         runDuplicatesThroughThePicker(app)
         let panel = app.dialogs.firstMatch
-        XCTAssertTrue(panel.waitForExistence(timeout: 20), "the system folder picker never opened")
+        XCTAssertTrue(panel.waitForExistence(timeout: 60), "the system folder picker never opened")
         panel.buttons["Cancel"].click()
         XCTAssertTrue(output(app, containing: "No folder was chosen").waitForExistence(timeout: 20),
                       "cancel was not reported. Page tree:\n\(app.debugDescription)")

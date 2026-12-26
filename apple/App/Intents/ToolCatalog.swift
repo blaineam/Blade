@@ -27,6 +27,8 @@ struct ToolInfo: Codable, Sendable, Hashable, Identifiable {
     let accept: String?
     let folder: Bool
     let pro: Bool
+    /// A tool that reads a page, headers, robots.txt or a sitemap: type an address, host or IP and the app fetches it.
+    let web: String?
     let options: [Option]
 
     /// Siri, Shortcuts and Spotlight pass text only, so tools that take files or a folder are not offered there.

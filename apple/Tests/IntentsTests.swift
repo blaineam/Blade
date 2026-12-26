@@ -32,7 +32,8 @@ final class IntentsTests: XCTestCase {
     func testEveryNativeToolInTheCatalogIsKnownToTheShell() {
         let natives = ToolCatalog.all.filter { $0.id.hasPrefix("native-") }.map(\.id)
         // The app lists every native tool (folder tools too); Siri and Shortcuts are offered only the ones that need no picker.
-        XCTAssertEqual(Set(natives), NativeTools.ids)
+        // `native-fetch` is the shell's page fetch for the web tools, not a tool on the list.
+        XCTAssertEqual(Set(natives), NativeTools.ids.subtracting(["native-fetch"]))
         XCTAssertFalse(ToolCatalog.intentTools.contains { $0.folder }, "folder tools need a picker")
     }
 

@@ -56,7 +56,11 @@ final class AppModel {
         if let id = UserDefaults.standard.string(forKey: "BladeStartTool") { selectedTool = id }
         if let id = UserDefaults.standard.string(forKey: "BladeStartCategory") { browse = .category(id) }
         #endif
+        #if DEBUG && os(iOS)
+        EngineAudit.start(engine: engine)
+        #endif
         #if canImport(MillerSuite)
+        PlansOffer.store = store
         BladeSuite.shared.start { ref.model?.entitlementsChanged() }
         #endif
         Task {
@@ -75,7 +79,7 @@ final class AppModel {
     /// The tool is locked here until Blade Pro is on. The engine enforces the same rule.
     func isLocked(_ tool: ToolInfo) -> Bool { tool.pro && !isPro }
 
-    func showPlans() { Task { await paywall.present(); await refreshPro() } }
+    func showPlans() { PlansOffer.plansOpened(); Task { await paywall.present(); await refreshPro() } }
 
     func isFavorite(_ id: String) -> Bool { favorites.contains(id) }
     func toggleFavorite(_ id: String) {

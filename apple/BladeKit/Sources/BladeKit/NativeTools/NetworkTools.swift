@@ -49,7 +49,10 @@ public struct NetworkTools: Sendable {
     }
 
     static func parseURL(_ text: String) throws -> URL {
-        guard let u = URL(string: text.trimmingCharacters(in: .whitespacesAndNewlines)), let scheme = u.scheme?.lowercased(), ["http", "https"].contains(scheme),
+        var text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        // A bare host or address (`example.com/page`, `93.184.216.34`) means https.
+        if !text.isEmpty, !text.contains("://") { text = "https://" + text }
+        guard let u = URL(string: text), let scheme = u.scheme?.lowercased(), ["http", "https"].contains(scheme),
               let host = u.host, !host.isEmpty, u.user == nil, u.password == nil else { throw ToolRefusal("Enter an http or https URL without a user name or password.") }
         return u
     }
@@ -98,6 +101,35 @@ public struct NetworkTools: Sendable {
                 return out.trimmingCharacters(in: .whitespacesAndNewlines)
             }
             return out.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+    }
+
+    /// A page for the web tools (SEO audit, accessibility scan, headers, robots.txt, sitemaps): follows redirects and returns JSON with
+    /// the final address, the status, the response headers (one `Name: value` per line) and the body. No browser rules apply here.
+    public func fetch(url: String) async throws -> String {
+        try await rate.run("fetch") {
+            var current = try Self.parseURL(url)
+            let session = URLSession(configuration: self.sessionConfiguration(), delegate: NoRedirect(), delegateQueue: nil)
+            defer { session.finishTasksAndInvalidate() }
+            for hop in 0...Policy.maxRedirects {
+                var req = URLRequest(url: current, timeoutInterval: 20)
+                req.setValue("text/html,application/xhtml+xml,application/xml,text/plain;q=0.9,*/*;q=0.5", forHTTPHeaderField: "Accept")
+                req.setValue("Blade (+https://wemiller.com/tools/blade/)", forHTTPHeaderField: "User-Agent")
+                let (bytes, response): (URLSession.AsyncBytes, URLResponse)
+                do { (bytes, response) = try await session.bytes(for: req) } catch { throw ToolRefusal("The request failed: \(error.localizedDescription)") }
+                guard let http = response as? HTTPURLResponse else { throw ToolRefusal("The server did not answer with HTTP.") }
+                if (300...399).contains(http.statusCode), hop < Policy.maxRedirects,
+                   let loc = http.value(forHTTPHeaderField: "Location"), let next = URL(string: loc, relativeTo: current)?.absoluteURL {
+                    current = try Self.parseURL(next.absoluteString)
+                    continue
+                }
+                var data = Data()
+                do { for try await byte in bytes { data.append(byte); if data.count >= Policy.maxResponseBytes { break } } } catch { throw ToolRefusal("The request failed: \(error.localizedDescription)") }
+                let headers = http.allHeaderFields.map { "\($0.key): \($0.value)" }.sorted().joined(separator: "\n")
+                let json: [String: Any] = ["url": current.absoluteString, "status": http.statusCode, "headers": headers, "body": String(decoding: data, as: UTF8.self)]
+                return String(decoding: try JSONSerialization.data(withJSONObject: json), as: UTF8.self)
+            }
+            throw ToolRefusal("The page redirected too many times.")
         }
     }
 

@@ -46,6 +46,7 @@
     <string name="options">オプション</string>
     <string name="copy">コピー</string>
     <string name="share">共有</string>
+    <string name="result_clipped">画面では残りを省略しています（あと%1$d文字）。コピーと共有ではすべて含まれます。</string>
     <string name="save_file">%1$s を保存</string>
     <string name="pro_lock_title">このツールは Blade Pro に含まれます</string>
     <string name="pro_plans_body">Blade Pro は任意です。端末上で負荷の高い処理を行うツールが使えるようになり、新しいツールや新しい Android への対応を支えます。それ以外はこれまでどおり無料で、使った内容が端末の外に出ることはありません。</string>

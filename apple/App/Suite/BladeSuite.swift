@@ -58,7 +58,11 @@ final class BladeSuite {
         let keychain = KeychainEntitlementStore(accessGroup: Self.keychainAccessGroup(), service: BladeSuiteConfig.keychainService)
         var stores: [any SuiteEntitlementStore] = [keychain]
         #if !targetEnvironment(simulator)
-        stores.append(CloudKitEntitlementStore(containerID: BladeSuiteConfig.cloudContainer))   // CKContainer traps where the container is not provisioned (simulator)
+        // CKContainer traps where the container is not in the app's entitlements (the simulator, or a build signed without it; build 3 of
+        // 1.10.0 crashed at launch this way). The Info.plist flag is set by project.suite.yml together with the iCloud entitlement.
+        if Bundle.main.object(forInfoDictionaryKey: "BladeCloudKit") as? String == "YES" {
+            stores.append(CloudKitEntitlementStore(containerID: BladeSuiteConfig.cloudContainer))
+        }
         #endif
         let made = SuiteAccess(verifier: verifier, stores: stores, own: StoreKitSuiteSource(bundleID: BladeSuiteConfig.bundleID), catalog: catalog)
         built = made

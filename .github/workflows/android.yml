@@ -1,0 +1,104 @@
+# Builds the Android app the way a release is built, minus the signature, and runs its tests.
+# It publishes nothing: no signing key, no secret, no store, no release and no tag. The unsigned files are kept for a few days as a run
+# artifact, so they can be signed by hand on the owner's Mac.
+name: Android
+
+on:
+  push:
+    branches: [main, other-platforms]
+    paths: ['android/**', 'src/**', 'build/**', 'i18n/**', 'package.json', 'package-lock.json', '.github/workflows/android.yml']
+  pull_request:
+    paths: ['android/**', 'src/**', 'build/**', 'i18n/**', 'package.json', 'package-lock.json', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Unit tests, lint, unsigned release
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build:web:android
+      - name: The buy page and the public licence keys are set, and a release without them is refused
+        working-directory: android
+        run: |
+          set -euo pipefail
+          ./gradlew --no-daemon -q :app:checkReleaseSettings
+          refused() { # the release build itself must stop, not only the check
+            if ./gradlew --no-daemon -q :app:preDirectReleaseBuild "$@" > /tmp/refused.txt 2>&1; then echo "::error::a release was allowed with $*"; exit 1; fi
+            grep -q "This release cannot be built" /tmp/refused.txt || { cat /tmp/refused.txt; exit 1; }
+            echo "refused as it should be: $(grep -m1 -o 'This release cannot be built.*' /tmp/refused.txt)"
+          }
+          refused -PbladeBuyUrl=
+          refused -PbladeLicenceKeys=
+          refused -PbladeBuyUrl=http://example.com/
+          refused -PbladeLicenceKeys=dVxMuSVsp83ErP3Gz-7ahJAX5bn5UU6ZGRvWfgsNQnY
+      - name: Unit tests
+        working-directory: android
+        run: ./gradlew --no-daemon --max-workers=2 :core:test
+      - name: Lint (warnings are errors)
+        working-directory: android
+        run: ./gradlew --no-daemon --max-workers=2 :app:lintDirectDebug
+      - name: Unsigned release files
+        working-directory: android
+        run: ./gradlew --no-daemon --max-workers=2 :app:assembleDirectRelease
+      - name: Check the release files
+        run: bash android/scripts/check-release-apks.sh android/app/build/outputs/apk/direct/release
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: blade-android-UNSIGNED
+          path: android/app/build/outputs/apk/direct/release/*-unsigned.apk
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: failure()
+        with:
+          name: android-reports
+          path: |
+            android/core/build/reports
+            android/app/build/reports
+          retention-days: 7
+
+  emulator:
+    name: App tests on an Android 13 emulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build:web:android
+      - name: Build the test app
+        working-directory: android
+        run: ./gradlew --no-daemon --max-workers=2 :app:assembleDirectDebug :app:assembleDirectDebugAndroidTest
+      - name: Run the app tests
+        run: bash android/scripts/ci-emulator.sh android/build/qa/ci
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: android-emulator
+          path: android/build/qa/ci
+          retention-days: 7

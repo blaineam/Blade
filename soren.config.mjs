@@ -43,5 +43,6 @@ export default {
       serve: { cmd: 'node', args: ['build/serve.mjs'], url: 'http://127.0.0.1:{port}', ready: '/tools/blade/' },
     },
   },
-  release: { requireGreen: ['unit', 'build', 'e2e', 'hank-web', 'apple-suite-entitlements'] },
+  // Every Android suite that is reliable is part of the gate. 'android-ui-lowram' is left out on purpose: it is known to hang (see its note above).
+  release: { requireGreen: ['unit', 'build', 'e2e', 'hank-web', 'apple-suite-entitlements', 'android-web', 'android-unit', 'android-build', 'android-ui'] },
 };

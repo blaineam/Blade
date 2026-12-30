@@ -80,13 +80,13 @@ const tick = () => new Promise((r) => setImmediate(r));
 
 test('the page lists the plans from the service in the person\'s language and sends the chosen one to checkout', async () => {
   const plans = { plans: [
-    { plan: 'pro-monthly', price_cents: 299, currency: 'usd' }, { plan: 'pro-yearly', price_cents: 999, currency: 'usd' },
-    { plan: 'pro-lifetime', price_cents: 2499, currency: 'usd' }, { plan: 'gift', price_cents: null, currency: null }] };
+    { plan: 'pro-monthly', price_cents: 123, currency: 'usd' }, { plan: 'pro-yearly', price_cents: 4567, currency: 'usd' },
+    { plan: 'pro-lifetime', price_cents: 8901, currency: 'usd' }, { plan: 'gift', price_cents: null, currency: null }] };
   const t = run({ responses: [{ body: plans }, { body: { url: 'https://checkout.stripe.com/c/pay/cs_x' } }] });
   await tick(); await tick();
   assert.equal(t.document.title, 'Blade Pro');
   assert.equal(t.els.plans.kids.length, 3, 'the comp-only gift plan is not offered');
-  assert.match(t.els.plans.kids[0].kids[2].textContent, /2,99/, 'the price is formatted for the language and comes from the service');
+  assert.match(t.els.plans.kids[0].kids[2].textContent, /1,23/, 'the price is formatted for the language and comes from the service');
   assert.match(t.els.plans.kids[1].kids[2].textContent, /7 Tagen/);
   t.els.plans.kids[1].kids[0].handlers.change();
   assert.equal(t.els.go.disabled, false);
@@ -94,6 +94,19 @@ test('the page lists the plans from the service in the person\'s language and se
   const [, body] = t.calls[1];
   assert.deepEqual(body.product, 'blade'); assert.equal(body.plan, 'pro-yearly');
   assert.match(body.success_url, /^https:\/\/wemiller\.com\/tools\/blade\/buy\/\?lang=de$/); assert.match(body.cancel_url, /canceled=1/);
+});
+
+test('a plan picked in the app is already picked here, nothing is bought by opening the page, and an unknown plan picks nothing', async () => {
+  const body = () => ({ plans: [{ plan: 'pro-monthly', price_cents: 123, currency: 'usd' }, { plan: 'pro-yearly', price_cents: 4567, currency: 'usd' }] });
+  const t = run({ search: '?lang=en&plan=pro-yearly', responses: [{ body: body() }] });
+  await tick(); await tick();
+  assert.equal(t.els.plans.kids[1].kids[0].checked, true);
+  assert.notEqual(t.els.plans.kids[0].kids[0].checked, true);
+  assert.equal(t.els.go.disabled, false);
+  assert.equal(t.calls.length, 1, 'only the plan list was asked for');
+  const u = run({ search: '?lang=en&plan=gift', responses: [{ body: body() }] });
+  await tick(); await tick();
+  assert.equal(u.els.go.disabled, true);
 });
 
 test('coming back from checkout claims the key, waits while the payment confirms, and shows an Open in Blade link', async () => {

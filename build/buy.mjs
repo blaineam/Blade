@@ -57,6 +57,8 @@ const CLIENT = `(() => {
       const label = document.createElement('label'); label.className = 'plan';
       const input = document.createElement('input'); input.type = 'radio'; input.name = 'plan'; input.value = p.plan;
       input.addEventListener('change', () => { chosen = p.plan; go.disabled = false; });
+      // The app opens this page with the plan the person picked there (?plan=); it is only picked here too, never bought.
+      if (p.plan === params.get('plan')) { input.checked = true; chosen = p.plan; go.disabled = false; }
       const name = document.createElement('strong'); say(name, S[kind]);
       const price = document.createElement('span'); say(price, S[kind + 'Price'].replace('{price}', money(p.price_cents, p.currency)));
       label.append(input, name, price); box.append(label);

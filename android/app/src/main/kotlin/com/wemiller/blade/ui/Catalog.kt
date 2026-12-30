@@ -15,11 +15,13 @@ data class ToolInfo(
     val id: String, val name: String, val desc: String, val tags: List<String>, val category: String,
     /** none, text, file or files. */
     val input: String, val accept: String, val folder: Boolean, val pro: Boolean, val options: List<ToolOption>,
+    /** Set for the tools that also take a page address, a host or an IP and have the shell fetch it (`src/core/webinput.js`). */
+    val web: Boolean = false,
 ) {
     val needsFiles get() = input == "file" || input == "files"
     val multiple get() = input == "files"
-    /** Text and no-input tools run as the person types; file and folder tools wait for the Run button. */
-    val runsAsYouType get() = !needsFiles && !folder
+    /** Text and no-input tools run as the person types; file, folder and page tools wait for Run (a half-typed address must not be fetched). */
+    val runsAsYouType get() = !needsFiles && !folder && !web
 }
 
 data class ToolCategory(val id: String, val name: String, val desc: String, val hue: Int)
@@ -51,6 +53,9 @@ class Catalog(val tools: List<ToolInfo>, val categories: List<ToolCategory>) {
             else -> ""
         }
 
+        /** The website's name for the language the app is shown in. */
+        fun webLanguage(locale: Locale): String = suffix(locale).removePrefix(".").ifEmpty { "en" }
+
         fun load(assets: AssetManager, locale: Locale = Locale.getDefault()): Catalog {
             val suffix = suffix(locale)
             fun read(base: String): String = try { assets.open("web/$base$suffix.json").bufferedReader().use { it.readText() } }
@@ -63,7 +68,7 @@ class Catalog(val tools: List<ToolInfo>, val categories: List<ToolCategory>) {
                 ToolInfo(
                     o.getString("id"), o.getString("name"), o.optString("desc"), o.optJSONArray("tags")?.strings().orEmpty(),
                     o.optString("category"), o.optString("input", "text"), o.optString("accept"), o.optBoolean("folder"), o.optBoolean("pro"),
-                    o.optJSONArray("options")?.objects()?.map(::option).orEmpty(),
+                    o.optJSONArray("options")?.objects()?.map(::option).orEmpty(), web = !o.isNull("web"),
                 )
             }
             val categories = JSONArray(categoriesJson).objects().map { ToolCategory(it.getString("id"), it.getString("name"), it.optString("desc"), it.optInt("hue", 210)) }

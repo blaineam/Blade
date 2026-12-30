@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.edit
+import com.wemiller.blade.licence.PlansResult
 import com.wemiller.blade.results.OfferStore
 import com.wemiller.blade.results.PlansOffer
 
@@ -28,6 +29,8 @@ class AppState(context: Context, val catalog: Catalog, initialPro: Boolean, val 
     private var wonThisSession = false
     var isPro by mutableStateOf(initialPro)
     var showPlans by mutableStateOf(false)
+    /** What the service last said the plans and prices are; null until the first answer. Kept only while the app runs. */
+    var plans by mutableStateOf<PlansResult?>(null)
     var search by mutableStateOf("")
     val stack = mutableStateListOf<Dest>(Dest.Home).also { s -> startTool?.takeIf { catalog.tool(it) != null }?.let { s += Dest.Tool(it) } }
     val favorites = mutableStateListOf<String>().also { it += (prefs.getString("favorites", "") ?: "").split(',').filter(String::isNotBlank) }

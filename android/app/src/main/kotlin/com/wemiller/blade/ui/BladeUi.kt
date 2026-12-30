@@ -26,7 +26,6 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -66,6 +65,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.wemiller.blade.R
+import com.wemiller.blade.licence.PlansResult
 import com.wemiller.blade.results.ResultBlock
 import com.wemiller.blade.results.ResultFormat
 import kotlinx.coroutines.CancellationException
@@ -76,7 +76,9 @@ import kotlinx.coroutines.launch
 class Host(
     val engine: Engine,
     val save: suspend (name: String, mime: String, bytes: ByteArray) -> Unit,
-    val buy: () -> Unit,
+    val loadPlans: suspend () -> PlansResult,
+    /** Opens the buy page; the plan id is the one the person picked, or null when the plans could not be loaded. */
+    val buy: (String?) -> Unit,
     val haveKey: () -> Unit,
 )
 
@@ -85,18 +87,22 @@ class Host(
 fun BladeApp(state: AppState, host: Host) {
     BackHandler(enabled = state.stack.size > 1) { state.back() }
     Box(Modifier.fillMaxSize().semantics { testTagsAsResourceId = true }.testTag("blade-root")) {
-        when (val d = state.current) {
-            is Dest.Home -> HomeScreen(state)
-            is Dest.Tools -> ToolListScreen(state, d)
-            is Dest.Tool -> state.catalog.tool(d.id)?.let { ToolScreen(state, host, it) }
+        // The plans cover the screen below without replacing it, so what the person typed or picked is still there when they close them.
+        // Screen readers and the tests must not see the covered screen, hence the cleared semantics.
+        Box(if (state.showPlans) Modifier.fillMaxSize().clearAndSetSemantics { } else Modifier.fillMaxSize()) {
+            when (val d = state.current) {
+                is Dest.Home -> HomeScreen(state)
+                is Dest.Tools -> ToolListScreen(state, d)
+                is Dest.Tool -> state.catalog.tool(d.id)?.let { ToolScreen(state, host, it) }
+            }
         }
-        if (state.showPlans) PlansDialog(state, host)
+        if (state.showPlans) PlansScreen(state, host)
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun Bar(title: String, state: AppState?, actions: @Composable () -> Unit = {}) {
+internal fun Bar(title: String, state: AppState?, actions: @Composable () -> Unit = {}) {
     TopAppBar(
         title = { Text(title, maxLines = 1) },
         navigationIcon = { if (state != null && state.stack.size > 1) TextButton(onClick = { state.back() }, modifier = Modifier.testTag("back")) { Text(stringResource(R.string.back)) } },
@@ -206,7 +212,7 @@ private fun ToolScreen(state: AppState, host: Host, tool: ToolInfo) {
         finally { running = false }
     }
 
-    // Text and no-input tools run as the person types (after a short pause); file and folder tools wait for Run.
+    // Text and no-input tools run as the person types (after a short pause); file, folder and page tools wait for Run.
     LaunchedEffect(tool.id, input, options.toMap(), state.isPro) {
         if (locked || !tool.runsAsYouType) return@LaunchedEffect
         if (tool.input == "text" && input.isEmpty()) { output = null; error = null; return@LaunchedEffect }
@@ -234,9 +240,10 @@ private fun ToolScreen(state: AppState, host: Host, tool: ToolInfo) {
                 }
             }
             if (tool.input == "text") OutlinedTextField(
-                value = input, onValueChange = { input = it }, label = { Text(stringResource(R.string.input_label)) },
+                value = input, onValueChange = { input = it }, label = { Text(stringResource(if (tool.web) R.string.web_input_label else R.string.input_label)) },
                 modifier = Modifier.fillMaxWidth().height(160.dp).testTag("tool-input"),
             )
+            if (tool.web) Text(stringResource(R.string.web_input_help), style = MaterialTheme.typography.bodySmall)
             if (tool.needsFiles) {
                 OutlinedButton(onClick = { chooser.launch(arrayOf("*/*")) }, enabled = !locked, modifier = Modifier.testTag("choose-files")) { Text(stringResource(if (tool.multiple) R.string.choose_files else R.string.choose_file)) }
                 picked.value.forEach { Text(it.name, style = MaterialTheme.typography.bodySmall) }
@@ -345,23 +352,3 @@ private fun OptionRow(o: ToolOption, value: Any?, set: (Any?) -> Unit) {
         )
     }
 }
-
-@OptIn(ExperimentalComposeUiApi::class)
-@Composable
-private fun PlansDialog(state: AppState, host: Host) {
-    AlertDialog(
-        onDismissRequest = { state.showPlans = false },
-        // A dialog is its own window with its own semantics tree, so it needs the resource-id switch too.
-        modifier = Modifier.semantics { testTagsAsResourceId = true }.testTag("plans"),
-        title = { Text(stringResource(if (state.isPro) R.string.pro_on else R.string.pro_unlock)) },
-        text = { Text(stringResource(R.string.pro_plans_body)) },
-        confirmButton = {
-            if (!state.isPro) Row {
-                TextButton(onClick = { host.haveKey() }, modifier = Modifier.testTag("have-key")) { Text(stringResource(R.string.have_key)) }
-                Button(onClick = { host.buy() }, modifier = Modifier.testTag("buy-pro")) { Text(stringResource(R.string.buy_pro)) }
-            }
-        },
-        dismissButton = { TextButton(onClick = { state.showPlans = false }, modifier = Modifier.testTag("paywall-close")) { Text(stringResource(R.string.close)) } },
-    )
-}
-

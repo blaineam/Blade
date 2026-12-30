@@ -8,6 +8,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import androidx.webkit.WebViewFeature
@@ -71,13 +73,17 @@ class BladeAppTest {
         }
     }
 
+    /** Pictures of the plans screen for people to look at (kept by the CI run and by the NAS script's output). */
+    private fun shot(name: String) { device.takeScreenshot(java.io.File("/sdcard/Download/shot-$name.png")) }
+
     // No force-stop and no pressHome between tests: instrumentation runs inside the app's process (stopping it kills the run), and hiding the
     // window made the emulator's software GPU stall the app's render thread (ANR in HardwareRenderer.setStopped).
 
-    private fun launch(tool: String? = null, pro: Boolean = false, data: Uri? = null, fresh: Boolean = true) {
+    private fun launch(tool: String? = null, pro: Boolean = false, data: Uri? = null, fresh: Boolean = true, plans: String? = null) {
         val intent = (if (data != null) Intent(Intent.ACTION_VIEW, data) else context.packageManager.getLaunchIntentForPackage(pkg)!!)
             .setPackage(pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)  // no CLEAR_TASK: the live singleTask activity gets onNewIntent and resets itself
         if (tool != null) intent.putExtra("start_tool", tool)
+        if (plans != null) intent.putExtra("test_plans", plans)
         if (pro) intent.putExtra("pro_unlocked", true) else if (fresh) intent.putExtra("fresh_install", true)
         // A cold start right after the previous test's teardown occasionally loses the launch on slower images: ask once more.
         var shown = false
@@ -91,6 +97,19 @@ class BladeAppTest {
 
     private fun tag(id: String): UiObject2? = device.wait(Until.findObject(By.res(id)), 30_000)
     private fun gone(id: String, ms: Long = 20_000) = device.wait(Until.gone(By.res(id)), ms) == true
+    /** Finds something on the plans screen, which scrolls when it doesn't fit: looks where the screen is, then further down, then from the top. */
+    private fun reach(by: BySelector, ms: Long = 30_000): UiObject2? {
+        val end = System.currentTimeMillis() + ms
+        var way = Direction.DOWN
+        while (true) {
+            device.wait(Until.findObject(by), 1_500)?.let { return it }
+            if (System.currentTimeMillis() > end) return null
+            val list = device.findObject(By.scrollable(true)) ?: continue
+            val more = try { list.scroll(way, 0.5f) } catch (_: androidx.test.uiautomator.StaleObjectException) { true }
+            if (!more) way = if (way == Direction.DOWN) Direction.UP else Direction.DOWN
+        }
+    }
+    private fun reach(id: String) = reach(By.res(id))
     private fun present(id: String) = device.hasObject(By.res(id))
     private fun text(id: String): String = tag(id)?.text.orEmpty()
 
@@ -153,10 +172,79 @@ class BladeAppTest {
         launch("image-optimize")
         assertNotNull("the lock card is missing", tag(lockTag))
         tag("unlock-pro")!!.click()
-        assertNotNull("the plans dialog never opened", tag("plans"))
-        assertNotNull("the optional-support text is missing", device.wait(Until.findObject(By.textContains("optional")), 15_000))
+        assertNotNull("the plans screen never opened", tag("paywall-close"))
+        assertNotNull("the support note is missing", reach(By.textContains("hobby project")))
+        shot("plans-note")
         tag("paywall-close")!!.click()
-        assertTrue("the plans dialog never closed", gone("plans"))
+        assertTrue("the plans screen never closed", gone("paywall-close"))
+        assertNotNull("the tool must still be there, still locked", tag(lockTag))
+    }
+
+    /** Amounts made up for the test: the app must show whatever the service answers. */
+    private val madeUpPlans = """{"plans":[
+        {"plan":"pro-monthly","free_trial_days":null,"price_cents":123,"currency":"usd"},
+        {"plan":"pro-yearly","free_trial_days":7,"price_cents":4567,"currency":"usd"},
+        {"plan":"pro-lifetime","free_trial_days":null,"price_cents":8901,"currency":"usd"},
+        {"plan":"gift","price_cents":null,"currency":null}]}"""
+
+    @Test fun thePlansShowTheServicesPricesAndWhatProAdds() {
+        assumeTrue(webViewReady)
+        launch("image-optimize", plans = madeUpPlans)
+        tag("unlock-pro")!!.click()
+        assertNotNull("what Pro adds is missing", reach(By.textContains("What Blade Pro adds")))
+        shot("plans-top")
+        for (price in listOf("$1.23 per month", "Free for 7 days, then $45.67 per year", "$89.01 once")) assertNotNull("$price is missing", reach(By.textContains(price)))
+        assertNotNull("Buy is missing", reach("buy-pro"))
+        reach("plan-pro-monthly")!!.click()
+        assertTrue("picking a plan must select it", waitFor(10_000, "selection") { device.findObject(By.res("plan-pro-monthly"))?.let { it.isChecked || it.isSelected } == true })
+        assertNotNull("the key button is missing", reach("have-key"))
+        shot("plans-picked")
+    }
+
+    /** The emulators have no network (and an empty list stands in for a broken answer): a plain message, the buy page and a retry. */
+    @Test fun withoutAnAnswerThePlansScreenSaysSoAndOffersTheBuyPage() {
+        assumeTrue(webViewReady)
+        launch("image-optimize", plans = "{}")
+        tag("unlock-pro")!!.click()
+        assertNotNull("the message is missing", reach("plans-failed"))
+        assertNotNull("the buy page button is missing", reach("plans-open-page"))
+        assertNotNull("the retry button is missing", reach("plans-retry"))
+        assertNotNull("the key button is missing", reach("have-key"))
+        shot("plans-offline")
+    }
+
+    /** The largest text Android offers, on the test's small screen: everything can still be reached. */
+    @Test fun thePlansCanBeReachedWithVeryLargeText() {
+        assumeTrue(webViewReady)
+        fun fontScale(v: String) { device.executeShellCommand("settings put system font_scale $v") }
+        fontScale("2.0")
+        try {
+            launch("image-optimize", plans = madeUpPlans)
+            reach("unlock-pro")!!.click()
+            for (id in listOf("plan-pro-monthly", "plan-pro-yearly", "plan-pro-lifetime", "buy-pro", "have-key", "support-note")) assertNotNull("$id cannot be reached", reach(id))
+            shot("plans-large-text")
+            assertNotNull("Close must stay in reach", tag("paywall-close"))
+        } finally { fontScale("1.0") }
+    }
+
+    /** A free page tool still runs on pasted source, now with the Run button, and an address needs Pro. */
+    @Test fun aPageToolRunsOnPastedSourceAndSaysThatFetchingNeedsPro() {
+        assumeTrue(webViewReady)
+        launch("html-to-text")
+        type("tool-input", "<p>Hello page</p>")
+        tag("run")!!.click()
+        assertTrue("no result from pasted source", waitFor(30_000, "text") { text("tool-output").contains("Hello page") })
+        type("tool-input", "example.com")
+        tag("run")!!.click()
+        assertTrue("the refusal is missing", waitFor(30_000, "refusal") { text("tool-error").contains("Blade Pro") })
+    }
+
+    @Test fun theOwnNetworkIsNotFetchedEvenWithPro() {
+        assumeTrue(webViewReady)
+        launch("html-to-text", pro = true)
+        type("tool-input", "https://192.168.1.1/")
+        tag("run")!!.click()
+        assertTrue("a private address must be refused", waitFor(30_000, "refusal") { text("tool-error").contains("public internet") })
     }
 
     @Test fun proToolOpensWhenUnlocked() {
@@ -192,7 +280,7 @@ class BladeAppTest {
 
     private fun enterKey(key: String) {
         tag("unlock-pro")?.click() ?: tag("open-plans")!!.click()
-        tag("have-key")!!.click()
+        reach("have-key")!!.click()
         val field = device.wait(Until.findObject(By.clazz("android.widget.EditText")), 20_000)
         assertNotNull("the key dialog never opened", field)
         field.text = key
@@ -217,7 +305,7 @@ class BladeAppTest {
         assumeTrue(webViewReady)
         launch("image-optimize")
         enterKey("BLD1.e30.AAAA")
-        // A refused key leaves the plans dialog open; closing it shows the tool still locked.
+        // A refused key leaves the plans screen open; closing it shows the tool still locked.
         tag("paywall-close")!!.click()
         assertNotNull("the tool must stay locked", tag(lockTag))
     }

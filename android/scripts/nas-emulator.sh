@@ -101,7 +101,7 @@ if [ "$rc" = 0 ]; then
   adb logcat -d -s Blade:V BladeQA:V TestRunner:V > "$OUT/app-log.txt" 2>&1; adb logcat -d -t 3000 > "$OUT/logcat.txt" 2>&1; adb logcat -b crash -d > "$OUT/crash.txt" 2>&1
   adb root >/dev/null 2>&1; sleep 2
   adb shell 'cat /data/anr/* 2>/dev/null' > "$OUT/anr.txt" 2>&1; [ -s "$OUT/anr.txt" ] || rm -f "$OUT/anr.txt"
-  for f in $(adb shell 'ls /sdcard/Download/fail-* 2>/dev/null' | tr -d '\r'); do adb exec-out cat "$f" > "$OUT/$(basename "$f")"; done
+  for f in $(adb shell 'ls /sdcard/Download/fail-* /sdcard/Download/shot-* 2>/dev/null' | tr -d '\r'); do adb exec-out cat "$f" > "$OUT/$(basename "$f")"; done
   P=$(grep -c 'INSTRUMENTATION_STATUS_CODE: 0' "$OUT/instrument.txt"); F=$(grep -c 'INSTRUMENTATION_STATUS_CODE: -[12]' "$OUT/instrument.txt"); S=$(grep -c 'INSTRUMENTATION_STATUS_CODE: -3' "$OUT/instrument.txt")
   grep -E "^(OK \(|Tests run)" "$OUT/instrument.txt"
   echo "RESULT $AVD passed=$P failed=$F skipped=$S WEDGES=$WEDGES"

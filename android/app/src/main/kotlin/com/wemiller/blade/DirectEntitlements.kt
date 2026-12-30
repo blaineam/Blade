@@ -46,7 +46,7 @@ class DirectEntitlements(
     @Volatile var debug: DebugFlags = DebugFlags(),
 ) : EntitlementProvider {
     /** Text the provider shows through the page, from resources so it is translated. */
-    class Strings(val invalid: String, val revoked: String, val buyUnavailable: String, val proRequired: String)
+    class Strings(val invalid: String, val revoked: String, val buyUnavailable: String, val proRequired: String, val fetchNeedsPro: String)
 
     /** QA switches that exist only in debug builds (intent extras); all false in release. */
     data class DebugFlags(val proUnlocked: Boolean = false, val freshInstall: Boolean = false)
@@ -104,7 +104,8 @@ class DirectEntitlements(
 
     /** Native-only tools are Pro: refused unless the licence unlocks them. Runs off the main thread. */
     override suspend fun runNative(tool: String, input: String, opts: org.json.JSONObject): String {
-        if (!debug.proUnlocked && ProductId.PRO !in owned()) throw BridgeException(strings.proRequired)
+        if (!debug.proUnlocked && ProductId.PRO !in owned())
+            throw BridgeException(if (tool == com.wemiller.blade.nativetools.NativeTools.FETCH) strings.fetchNeedsPro else strings.proRequired)
         return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             try { com.wemiller.blade.nativetools.NativeTools.run(tool, input, opts) }
             catch (e: com.wemiller.blade.nativetools.ToolRefusal) { throw BridgeException(e.message ?: "Failed") }

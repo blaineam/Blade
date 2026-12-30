@@ -52,6 +52,8 @@ import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import com.wemiller.blade.bridge.BladeOrigin
 import com.wemiller.blade.bridge.BridgeDispatcher
+import com.wemiller.blade.licence.PlanList
+import com.wemiller.blade.licence.PlansResult
 import com.wemiller.blade.ui.AppState
 import com.wemiller.blade.ui.BladeApp
 import com.wemiller.blade.ui.Catalog
@@ -71,6 +73,8 @@ class MainActivity : ComponentActivity() {
     private lateinit var state: AppState
     private lateinit var entitlements: DirectEntitlements
     private var webViewSupported = true
+    /** Debug builds only: a plan list handed over by a UI test, so the plans screen can be tested on an emulator without a network. */
+    private var testPlans: String? = null
 
     private val fileChooser = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         fileCallback?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result.resultCode, result.data))
@@ -123,6 +127,7 @@ class MainActivity : ComponentActivity() {
         val flags = if (debug) DirectEntitlements.DebugFlags(
             proUnlocked = intent.getBooleanExtra("pro_unlocked", false), freshInstall = intent.getBooleanExtra("fresh_install", false),
         ) else DirectEntitlements.DebugFlags()
+        if (debug) testPlans = intent.getStringExtra("test_plans")
         com.wemiller.blade.nativetools.Mdns.browser = NsdBrowser(applicationContext)
         com.wemiller.blade.nativetools.Folders.converter = Media3Converter(applicationContext)
         com.wemiller.blade.nativetools.Folders.recognizer = TesseractRecognizer(applicationContext)
@@ -132,7 +137,7 @@ class MainActivity : ComponentActivity() {
         entitlements = DirectEntitlements(
             store = store, publicKeyCsv = keys, buyUrl = BuildConfig.BUY_URL,
             askForKey = ::askForKey, openBuyPage = ::openExternal, saveFile = ::saveFile,
-            strings = DirectEntitlements.Strings(getString(R.string.key_invalid), getString(R.string.key_revoked), getString(R.string.buy_unavailable), getString(R.string.pro_required)),
+            strings = DirectEntitlements.Strings(getString(R.string.key_invalid), getString(R.string.key_revoked), getString(R.string.buy_unavailable), getString(R.string.pro_required), getString(R.string.fetch_needs_pro)),
             debug = flags,
         )
         webView = createWebView()
@@ -140,7 +145,7 @@ class MainActivity : ComponentActivity() {
         syncLicence(keys)
         val startTool = if (debug) intent.getStringExtra("start_tool") else null
         state = AppState(this, Catalog.load(assets), isPro(), startTool, offersEnabled = !BuildConfig.DEBUG)
-        val host = Host(engine, ::saveFile, ::buy, ::haveKey)
+        val host = Host(engine, ::saveFile, ::loadPlans, ::buy, ::haveKey)
         setContent {
             MaterialTheme(colorScheme = darkColorScheme()) {
                 Box(Modifier.fillMaxSize()) {
@@ -166,6 +171,7 @@ class MainActivity : ComponentActivity() {
                 proUnlocked = intent.getBooleanExtra("pro_unlocked", false), freshInstall = intent.getBooleanExtra("fresh_install", false),
             )
             entitlements.forgetSessionKey()
+            testPlans = intent.getStringExtra("test_plans"); state.plans = null
             state.stack.clear(); state.stack += Dest.Home
             state.search = ""; state.showPlans = false
             intent.getStringExtra("start_tool")?.let { id -> if (state.catalog.tool(id) != null) state.open(Dest.Tool(id)) }
@@ -187,7 +193,7 @@ class MainActivity : ComponentActivity() {
         val key = uri.getQueryParameter("key") ?: return
         val error = entitlements.accept(key)
         Toast.makeText(this, error ?: getString(R.string.key_ok), Toast.LENGTH_LONG).show()
-        if (error == null) refreshPro()
+        if (error == null) { state.showPlans = false; refreshPro() }
     }
 
     private fun isPro(): Boolean = kotlinx.coroutines.runBlocking { com.wemiller.blade.bridge.ProductId.PRO in entitlements.owned() }
@@ -198,8 +204,16 @@ class MainActivity : ComponentActivity() {
         if (now != state.isPro) { state.isPro = now; engine.reload() }
     }
 
-    private fun buy() {
-        if (BuildConfig.BUY_URL.isEmpty()) Toast.makeText(this, R.string.buy_unavailable, Toast.LENGTH_SHORT).show() else openExternal(BuildConfig.BUY_URL)
+    /** The plans and prices, asked from the licensing service every time the plans screen opens. */
+    private suspend fun loadPlans(): PlansResult = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        testPlans?.let { json -> PlanList.parse(json).let { if (it.isEmpty()) PlansResult.Unavailable else PlansResult.Loaded(it) } }
+            ?: PlanList(BuildConfig.LICENSING_URL).fetch()
+    }
+
+    /** Buying happens on the buy page in the browser, in the app's language and with the chosen plan already picked there. */
+    private fun buy(planId: String?) {
+        if (BuildConfig.BUY_URL.isEmpty()) Toast.makeText(this, R.string.buy_unavailable, Toast.LENGTH_SHORT).show()
+        else openExternal(PlanList.buyPage(BuildConfig.BUY_URL, Catalog.webLanguage(resources.configuration.locales[0]), planId))
     }
 
     private fun haveKey() {

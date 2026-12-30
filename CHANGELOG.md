@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- HTML Minifier: it now reads the page with the same parser as the other HTML tools, checks that the result is still the same page, and handles very large files faster. A page it can't shorten safely comes back unchanged. One package fewer in the app.
+
 ## Android 1.11.0 — 2026-12-30
 
 - The Blade Pro screen on Android now shows the plans with their current prices, what Pro adds, and a clear Buy button. The prices come from the licensing service each time the screen opens, so they are never out of date. Before, there was only a short text and a button.

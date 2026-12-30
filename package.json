@@ -54,7 +54,6 @@
     "gifenc": "^1.0.3",
     "gifuct-js": "^2.1.2",
     "hash-wasm": "^4.13.0",
-    "html-minifier-terser": "^7.2.0",
     "html-validate": "^11.24.0",
     "hyparquet": "^1.34.0",
     "hyparquet-compressors": "^1.1.3",

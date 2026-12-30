@@ -29,6 +29,8 @@ start_emulator() {
   [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] || { echo "emulator never booted"; "${SSH[@]}" "docker logs $NAME 2>&1 | tail -20"; return 5; }
   { echo "android $(adb shell getprop ro.build.version.release | tr -d '\r') sdk $(adb shell getprop ro.build.version.sdk | tr -d '\r') ram $(adb shell getprop ro.boot.qemu.ram 2>/dev/null | tr -d '\r')"; adb shell dumpsys webviewupdate | grep -i "current webview" | head -1; } | tee "$OUT/device.txt"
   adb shell settings put global hide_error_dialogs 1 >/dev/null
+  # With Play services stopped (below), system apps complain in banners that slide over the app's top bar and swallow taps meant for it.
+  adb shell settings put global heads_up_notifications_enabled 0 >/dev/null
   # The emulator renders on the CPU: a 1080x2400 WebView frame can take over 5 s under load (the main thread waits in nSyncAndDrawFrame and Android
   # kills the run as an ANR). A smaller display is the standard cure for emulator UI tests.
   adb shell wm size 720x1600 >/dev/null; adb shell wm density 300 >/dev/null

@@ -98,7 +98,7 @@ class BladeAppTest {
     private fun tag(id: String): UiObject2? = device.wait(Until.findObject(By.res(id)), 30_000)
     private fun gone(id: String, ms: Long = 20_000) = device.wait(Until.gone(By.res(id)), ms) == true
     /** Finds something on the plans screen, which scrolls when it doesn't fit: looks where the screen is, then further down, then from the top. */
-    private fun reach(by: BySelector, ms: Long = 30_000): UiObject2? {
+    private fun reach(by: BySelector, ms: Long = 60_000): UiObject2? {
         val end = System.currentTimeMillis() + ms
         var way = Direction.DOWN
         while (true) {
@@ -193,7 +193,7 @@ class BladeAppTest {
         tag("unlock-pro")!!.click()
         assertNotNull("what Pro adds is missing", reach(By.textContains("What Blade Pro adds")))
         shot("plans-top")
-        for (price in listOf("$1.23 per month", "Free for 7 days, then $45.67 per year", "$89.01 once")) assertNotNull("$price is missing", reach(By.textContains(price)))
+        for (price in listOf("$1.23 per month", "7-day free trial, then $45.67 per year", "$89.01 once")) assertNotNull("$price is missing", reach(By.textContains(price)))
         assertNotNull("Buy is missing", reach("buy-pro"))
         reach("plan-pro-monthly")!!.click()
         assertTrue("picking a plan must select it", waitFor(10_000, "selection") { device.findObject(By.res("plan-pro-monthly"))?.let { it.isChecked || it.isSelected } == true })

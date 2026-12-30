@@ -27,6 +27,8 @@ adb() { timeout 120 "$SDK/platform-tools/adb" "$@"; }
 for _ in $(seq 1 60); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 5; done
 [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] || { echo "the emulator never booted"; tail -30 "$OUT/emulator.txt"; exit 2; }
 adb shell settings put global hide_error_dialogs 1
+# With Play services stopped, system apps complain in banners that slide over the app's top bar and swallow taps meant for it.
+adb shell settings put global heads_up_notifications_enabled 0
 adb shell wm size 720x1600; adb shell wm density 300
 for p in com.google.android.gms com.google.android.googlequicksearchbox com.google.android.apps.messaging com.google.android.apps.photos com.google.android.youtube; do adb shell pm disable-user --user 0 $p >/dev/null 2>&1; done
 for k in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $k 0; done

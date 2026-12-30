@@ -47,14 +47,14 @@
     <string name="options">Options</string>
     <string name="copy">Copy</string>
     <string name="share">Share</string>
-    <string name="result_clipped">The rest is cut for the screen (%1$d more characters). Copy and Share give everything.</string>
+    <string name="result_clipped">The rest is cut for the screen (characters not shown: %1$d). Copy and Share give everything.</string>
     <string name="save_file">Save %1$s</string>
     <string name="pro_lock_title">This tool is part of Blade Pro</string>
     <string name="have_key">I have a key</string>
     <string name="buy_pro">Get Blade Pro</string>
     <string name="close">Close</string>
     <string name="pro_included">What Blade Pro adds</string>
-    <string name="pro_included_count">All %1$d Pro tools in this app</string>
+    <string name="pro_included_count">Every Pro tool in this app (%1$d)</string>
     <string name="pro_included_convert">Document, image, PDF, archive, video and audio conversion</string>
     <string name="pro_included_audit">Site, SEO and accessibility checks, straight from a page address</string>
     <string name="pro_included_network">Network tools only an app can run, like DNS, certificates and ports</string>
@@ -66,7 +66,7 @@
     <string name="plan_monthly_price">%1$s per month</string>
     <string name="plan_yearly_price">%1$s per year</string>
     <string name="plan_lifetime_price">%1$s once, yours for good</string>
-    <string name="plan_trial">Free for %1$d days, then %2$s</string>
+    <string name="plan_trial">%1$d-day free trial, then %2$s</string>
     <string name="plans_loading">Loading the plans…</string>
     <string name="plans_failed">The plans and prices could not be loaded. Check your connection and try again, or see them on the buy page.</string>
     <string name="plans_retry">Try again</string>

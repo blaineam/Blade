@@ -54,7 +54,11 @@ jobs:
         run: ./gradlew --no-daemon --max-workers=2 :core:test
       - name: Lint (warnings are errors)
         working-directory: android
-        run: ./gradlew --no-daemon --max-workers=2 :app:lintDirectDebug
+        run: |
+          ./gradlew --no-daemon --max-workers=2 :app:lintDirectDebug || {
+            find app/build/intermediates -name 'lint-results-directDebug.txt' -exec cat {} +
+            exit 1
+          }
       - name: Unsigned release files
         working-directory: android
         run: ./gradlew --no-daemon --max-workers=2 :app:assembleDirectRelease

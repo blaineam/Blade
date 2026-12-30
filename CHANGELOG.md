@@ -1,6 +1,6 @@
 # Changelog
 
-## Android 1.11.0 (not released yet)
+## Android 1.11.0 — 2026-12-30
 
 - The Blade Pro screen on Android now shows the plans with their current prices, what Pro adds, and a clear Buy button. The prices come from the licensing service each time the screen opens, so they are never out of date. Before, there was only a short text and a button.
 - Buy opens the buy page in your browser, in the app's language and with the plan you picked already chosen there.

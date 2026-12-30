@@ -157,8 +157,21 @@ built first (package `com.wemiller.blade.direct`, licence keys; see `docs/LICENC
   features shows an update message instead of loading the site (the page must never run without the bridge, or Pro would be free).
 - Files the tools produce ("download" links with blob URLs) go to the system save dialog; file inputs use the system picker.
 - `android/core` is pure JVM (licence, revocations, bundle paths, bridge protocol) and is unit tested with `./gradlew :core:test`.
-- Debug builds accept intent extras for QA: `start_path`, `pro_unlocked`, `fresh_install`.
-- No prices, keys or store ids are in this repo. `-PbladeBuyUrl=` and `-PbladeLicenceKeys=` are passed to release builds.
+- Debug builds accept intent extras for QA: `start_tool`, `pro_unlocked`, `fresh_install`, and `test_plans` (a plan list as JSON, because the emulators have no network).
+- The plans screen (`ui/PlansScreen.kt`) asks the licensing service for the plans and prices each time it opens (`PlanList`, `GET /v1/plans/blade`) and shows what it
+  answers. Buy opens the buy page with `?lang=` and `?plan=`; nothing is bought inside the app. Without an answer it shows a plain message, the buy page and a retry.
+- The web tools take a page address on Android as on Apple: the shell answers `native-fetch` (`Network.fetch`). Pro only, GET only, http and https only, 1 MB, 5 redirects, and
+  on Android every hop must be a public address (`Policy.isPrivateNetwork`), so a page cannot send the app to a router or a computer at home. Like the Apple app, Android itself refuses plain http.
+- No prices or private keys are in this repo. The buy page address, the public licence keys and the next version are in `android/release.properties`; `-PbladeBuyUrl=`,
+  `-PbladeLicenceKeys=`, `-PbladeVersionName=` and `-PbladeVersionCode=` override them. `checkReleaseSettings` runs before every release build and stops it when a setting is
+  missing or malformed, or when a test key is among the licence keys.
+
+### Android build workflow (`.github/workflows/android.yml`)
+
+Runs on pull requests, on `main` and by hand. It checks the release settings (and that a release without them is refused), runs the core tests and lint, builds the four
+unsigned release files, looks inside them (`android/scripts/check-release-apks.sh`) and runs the app tests on an Android 13 emulator without a network
+(`android/scripts/ci-emulator.sh`). It has read access only, holds no key or secret, and signs and publishes nothing. The unsigned files are kept as a run artifact for
+7 days; signing them and publishing the release stay steps by hand.
 
 ### Android emulator tests (NAS only)
 

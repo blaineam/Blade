@@ -273,8 +273,11 @@ class BladeAppTest {
         assumeTrue(webViewReady)
         launch("native-wake-on-lan", pro = true)
         type("tool-input", "00:11:22:33:44:55")
+        tag("run")!!.click()
         assertTrue("no packet report", waitFor(30_000, "magic packet") { text("tool-output").contains("Magic packet for 00:11:22:33:44:55") })
         type("tool-input", "nonsense")
+        Thread.sleep(1_200)  // one run a second is the tool's own rule
+        tag("run")!!.click()
         assertTrue("a bad MAC must be refused", waitFor(30_000, "MAC error") { text("tool-error").contains("MAC address") })
     }
 

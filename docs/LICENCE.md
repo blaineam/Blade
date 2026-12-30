@@ -35,6 +35,7 @@ talks only to the licensing service (a host fixed at build time; debug builds us
 - `POST /v1/licence/refresh` with the current licence as the bearer token and `{"app":"blade-direct"}`, only when the licence has
   7 days or less left (or is in its grace week). The answer is verified against the pinned keys before it replaces the stored key.
 - `GET /v1/revocations/blade`, at most every 6 hours, keeping only the newest validly signed list.
+- `GET /v1/plans/blade`, only while someone without Pro looks at the plans screen: the public list of plans and prices. Nothing is sent with it.
 
 At most one sync every 6 hours, off the main thread, at app start. A failed sync (offline, server error, forged answer, a refusal)
 changes nothing: the licence keeps working until its expiry plus the 7-day grace week. Nothing else is sent: no device id,
@@ -49,5 +50,5 @@ BouncyCastle (the platform's own Ed25519 exists only on Android 13+).
 ## Tests
 
 `android/core` has unit tests with a test-only signing key (a fixed seed in `Fixtures.kt`) that signs nothing real.
-Debug builds also trust that test key so QA can mint keys; release builds trust only the keys passed with
-`-PbladeLicenceKeys=`.
+Debug builds also trust that test key so QA can mint keys; release builds trust only the keys in
+`android/release.properties` (or passed with `-PbladeLicenceKeys=`), and refuse to build with a test key among them.

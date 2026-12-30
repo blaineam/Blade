@@ -1,5 +1,15 @@
 # Changelog
 
+## Android 1.11.0 (not released yet)
+
+- The Blade Pro screen on Android now shows the plans with their current prices, what Pro adds, and a clear Buy button. The prices come from the licensing service each time the screen opens, so they are never out of date. Before, there was only a short text and a button.
+- Buy opens the buy page in your browser, in the app's language and with the plan you picked already chosen there.
+- Without a connection the screen says so, and offers the buy page and another try. "I have a key" always works. The screen scrolls, so nothing is cut off on a small phone or with very large text.
+- The site, HTML and SEO tools now take a page address on Android too, as they do on iPhone, iPad and Mac: type an address, a host or an IP, tap Run, and Blade fetches the page for you. This is part of Blade Pro; pasting the page source into the free tools stays free. It reads at most 1 MB, follows at most 5 redirects, and never opens addresses on your own network.
+- Page and network tools on Android wait for the Run button, so nothing is contacted while you are still typing.
+- New wording for the note about supporting the app, in all nine languages, in the app and on the buy page.
+- For whoever builds it: every release now takes the buy page and the public licence keys from `android/release.properties` and stops when one is missing. A new Android workflow runs the tests and builds unsigned files; signing and publishing stay a step by hand.
+
 ## 1.10.2 — 2026-12-24
 
 - Apple: fixed a crash in the mail server check when the server does not answer in time.

@@ -123,9 +123,11 @@ class RevocationTest {
 }
 
 class DebugKeyPinTest {
-    /** app/build.gradle.kts pins the public half of the test key for debug builds; it must match the fixtures. */
+    /** app/build.gradle.kts pins the public half of the test key for debug builds (and refuses it in a release); it must match the fixtures. */
     @Test fun theDebugBuildPinMatchesTheFixtureKey() {
         val pinned = java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(Fixtures.publicKey)
-        assertTrue(java.io.File("../app/build.gradle.kts").readText().contains("\\\"$pinned,"))
+        val gradle = java.io.File("../app/build.gradle.kts").readText()
+        assertTrue(gradle.contains("val testLicenceKeys = listOf(\"$pinned\", "), "the list of test keys")
+        assertTrue(gradle.contains("""buildConfigField("String", "DEBUG_LICENCE_KEY", "\"${'$'}{testLicenceKeys.joinToString(",")}\"")"""), "debug builds trust exactly that list")
     }
 }

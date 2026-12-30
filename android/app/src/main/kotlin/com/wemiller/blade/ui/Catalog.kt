@@ -20,8 +20,11 @@ data class ToolInfo(
 ) {
     val needsFiles get() = input == "file" || input == "files"
     val multiple get() = input == "files"
-    /** Text and no-input tools run as the person types; file, folder and page tools wait for Run (a half-typed address must not be fetched). */
-    val runsAsYouType get() = !needsFiles && !folder && !web
+    /**
+     * Text and no-input tools run as the person types. File, folder, page and native-only tools wait for Run: a half-typed address must not
+     * be contacted, and a native tool never starts by itself (docs/NATIVE.md; the Apple app does the same).
+     */
+    val runsAsYouType get() = !needsFiles && !folder && !web && !id.startsWith("native-")
 }
 
 data class ToolCategory(val id: String, val name: String, val desc: String, val hue: Int)

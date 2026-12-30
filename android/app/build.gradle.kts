@@ -90,9 +90,9 @@ dependencies {
     implementation("androidx.webkit:webkit:1.18.0")
     implementation("androidx.exifinterface:exifinterface:1.4.2")
     // Hardware-accelerated media conversion (MediaCodec) for Batch Convert. Apache 2.0, no Play services, nothing leaves the device.
-    implementation("androidx.media3:media3-transformer:1.11.1")
-    implementation("androidx.media3:media3-effect:1.11.1")
-    implementation("androidx.media3:media3-common:1.11.1")
+    implementation("androidx.media3:media3-transformer:1.11.2")
+    implementation("androidx.media3:media3-effect:1.11.2")
+    implementation("androidx.media3:media3-common:1.11.2")
     // On-device text recognition (Tesseract, Apache 2.0). Language data is fetched by scripts/fetch-tessdata.sh, pinned and checksummed.
     implementation("cz.adaptech.tesseract4android:tesseract4android:4.9.0")
     // On-device background removal: ONNX Runtime (MIT) runs the U²-Net model fetched by scripts/fetch-models.sh (Apache 2.0).

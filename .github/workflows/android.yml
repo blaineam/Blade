@@ -99,7 +99,7 @@ jobs:
         working-directory: android
         run: ./gradlew --no-daemon --max-workers=2 :app:assembleDirectDebug :app:assembleDirectDebugAndroidTest
       - name: Run the app tests
-        run: sudo apt-get install -y -q imagemagick >/dev/null; bash android/scripts/ci-emulator.sh android/build/qa/ci
+        run: bash android/scripts/ci-emulator.sh android/build/qa/ci
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:

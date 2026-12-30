@@ -9,7 +9,6 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
-import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import androidx.webkit.WebViewFeature
@@ -97,16 +96,18 @@ class BladeAppTest {
 
     private fun tag(id: String): UiObject2? = device.wait(Until.findObject(By.res(id)), 30_000)
     private fun gone(id: String, ms: Long = 20_000) = device.wait(Until.gone(By.res(id)), ms) == true
-    /** Finds something on the plans screen, which scrolls when it doesn't fit: looks where the screen is, then further down, then from the top. */
-    private fun reach(by: BySelector, ms: Long = 60_000): UiObject2? {
+    /**
+     * Finds something on the plans screen, which scrolls when it doesn't fit: looks where the screen is, then ten slow swipes further down,
+     * then back up. Plain swipes, because UiObject2.scroll reports "no more" too early on a Compose list and would turn around halfway.
+     */
+    private fun reach(by: BySelector, ms: Long = 90_000): UiObject2? {
         val end = System.currentTimeMillis() + ms
-        var way = Direction.DOWN
+        val x = device.displayWidth / 2; val low = device.displayHeight * 7 / 10; val high = device.displayHeight * 4 / 10
+        var swipes = 0
         while (true) {
-            device.wait(Until.findObject(by), 1_500)?.let { return it }
+            device.wait(Until.findObject(by), 1_000)?.let { return it }
             if (System.currentTimeMillis() > end) return null
-            val list = device.findObject(By.scrollable(true)) ?: continue
-            val more = try { list.scroll(way, 0.5f) } catch (_: androidx.test.uiautomator.StaleObjectException) { true }
-            if (!more) way = if (way == Direction.DOWN) Direction.UP else Direction.DOWN
+            if (swipes++ % 20 < 10) device.swipe(x, low, x, high, 40) else device.swipe(x, high, x, low, 40)
         }
     }
     private fun reach(id: String) = reach(By.res(id))

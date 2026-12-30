@@ -1,0 +1,35 @@
+# Release QA for the Apple side of the exact 1.11.0 code, on GitHub's Macs. Same steps as soren.config.mjs.
+name: Release QA
+on:
+  push:
+    branches: ['ci/release-qa-*']
+permissions:
+  contents: read
+jobs:
+  apple:
+    name: ${{ matrix.suite }}
+    runs-on: macos-26
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [unit, builds, ui-macos, ios]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund && npm run build:web && brew install xcodegen
+      - name: Run
+        run: |
+          if [ "${{ matrix.suite }}" = unit ]; then swift test --package-path apple/BladeKit && apple/scripts/check-suite-entitlements.sh; exit; fi
+          cd apple && xcodegen generate
+          a=(-project Blade.xcodeproj -scheme Blade -derivedDataPath DerivedData)
+          case "${{ matrix.suite }}" in
+            builds) xcodebuild "${a[@]}" -destination generic/platform=macOS CODE_SIGNING_ALLOWED=NO build
+                    xcodebuild "${a[@]}" -destination generic/platform=iOS CODE_SIGNING_ALLOWED=NO build ;;
+            ui-macos) xcodebuild "${a[@]}" -destination platform=macOS CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- -parallel-testing-enabled NO test ;;
+            ios) id=$(xcrun simctl create "Blade QA" "iPhone 17 Pro")
+                 xcodebuild "${a[@]}" -destination "platform=iOS Simulator,id=$id" -parallel-testing-enabled NO test ;;
+          esac

@@ -219,7 +219,8 @@ class SitePackParityTest {
         val js = java.io.File("../../src/tools/native.js").readText()
         val found = js.split("{\n    ...base").drop(1).filter { !it.contains("platforms: ['apple']") }
             .mapNotNull { Regex("id: '(native-[a-z0-9-]+)'").find(it)?.groupValues?.get(1) }.toSet()
-        assertEquals(found, NativeTools.IDS)
+        // `native-fetch` is the shell's page fetch for the web tools (src/core/webinput.js), not a tool on the list. The Apple app has the same exception.
+        assertEquals(found + NativeTools.FETCH, NativeTools.IDS)
     }
 }
 

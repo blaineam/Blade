@@ -86,6 +86,54 @@ object Network {
         k to v
     }
 
+    /**
+     * A page for the web tools (SEO audit, accessibility scan, headers, robots.txt, sitemaps), the same call the Apple app answers: follows
+     * redirects and returns JSON with the final address, the status, the response headers (one `Name: value` per line) and the body.
+     *
+     * The page's script asks for this, so it is stricter than the HTTP Request tool: only GET, only http and https, at most
+     * [Policy.MAX_REDIRECTS] redirects, at most [Policy.MAX_RESPONSE_BYTES] of body, and never an address inside the person's own network.
+     * Every hop is checked, so a public page cannot redirect the app to a router or a computer at home. (A name that changes its address
+     * between the check and the connection gains nothing: Android refuses plain http for this app, and over https the certificate must match.)
+     */
+    fun fetch(url: String, isLocal: (InetAddress) -> Boolean = Policy::isPrivateNetwork): String = rate.run("fetch") {
+        var current = parseUrl(url.trim().let { if (it.isNotEmpty() && "://" !in it) "https://$it" else it })
+        for (hop in 0..Policy.MAX_REDIRECTS) {
+            val target = URI(current)
+            val addresses = try { InetAddress.getAllByName(target.host.removeSurrounding("[", "]")) } catch (_: java.io.IOException) { throw ToolRefusal("That host could not be found.") }
+            if (addresses.any(isLocal)) throw ToolRefusal("This tool only reads pages on the public internet, not addresses on your own network.")
+            val c = target.toURL().openConnection() as HttpURLConnection
+            try {
+                c.connectTimeout = 10_000; c.readTimeout = 20_000; c.instanceFollowRedirects = false; c.useCaches = false
+                c.setRequestProperty("Accept", "text/html,application/xhtml+xml,application/xml,text/plain;q=0.9,*/*;q=0.5")
+                c.setRequestProperty("User-Agent", "Blade (+https://wemiller.com/tools/blade/)")
+                val code = c.responseCode
+                if (code < 0) throw ToolRefusal("The server did not answer with HTTP.")
+                val location = c.getHeaderField("Location")
+                if (code in 300..399 && location != null) {
+                    if (hop == Policy.MAX_REDIRECTS) throw ToolRefusal("The page redirected too many times.")
+                    current = parseUrl(try { target.resolve(location.trim()).toString() } catch (_: IllegalArgumentException) { throw ToolRefusal("That is not a valid URL.") })
+                    continue
+                }
+                val headers = c.headerFields.filterKeys { it != null }.map { (k, v) -> "$k: ${v.joinToString(", ")}" }.sorted().joinToString("\n")
+                val body = (if (code in 200..399) c.inputStream else c.errorStream)?.use { readCapped(it, Policy.MAX_RESPONSE_BYTES) } ?: ByteArray(0)
+                return@run org.json.JSONObject().put("url", current).put("status", code).put("headers", headers).put("body", String(body, Charsets.UTF_8)).toString()
+            } catch (e: java.io.IOException) {
+                throw ToolRefusal("The request failed: ${e.message ?: e.javaClass.simpleName}")
+            } finally { c.disconnect() }
+        }
+        throw ToolRefusal("The page redirected too many times.")
+    }
+
+    /** The first [limit] bytes of a stream; the rest is never read. A server that only drips bytes is given up on after a minute. */
+    private fun readCapped(s: java.io.InputStream, limit: Int): ByteArray {
+        val out = java.io.ByteArrayOutputStream(); val chunk = ByteArray(8192); val started = System.nanoTime()
+        while (out.size() < limit) {
+            if (System.nanoTime() - started > 60_000_000_000) throw java.io.IOException("the page took too long")
+            val n = s.read(chunk, 0, minOf(chunk.size, limit - out.size())); if (n < 0) break; out.write(chunk, 0, n)
+        }
+        return out.toByteArray()
+    }
+
     /** Records the chain the server presents and whether the system's trust store accepts it. It never rejects: this tool only inspects. */
     internal class Recording : X509TrustManager {
         private val system = javax.net.ssl.TrustManagerFactory.getInstance(javax.net.ssl.TrustManagerFactory.getDefaultAlgorithm())

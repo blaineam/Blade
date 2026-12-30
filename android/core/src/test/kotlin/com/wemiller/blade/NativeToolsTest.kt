@@ -124,6 +124,73 @@ class HttpToolTest {
     }
 }
 
+/** The page fetch behind the web tools. The local test server stands in for a public one, so most cases pass a looser address rule. */
+class PageFetchTest {
+    init { Network.rate = RateLimiter(0) }
+    private val anywhere: (InetAddress) -> Boolean = { false }
+    private fun server(): HttpServer = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
+        createContext("/page") { ex -> val b = "<h1>${ex.requestMethod} ${ex.requestHeaders.getFirst("User-Agent")}</h1>".toByteArray(); ex.responseHeaders.add("X-Test", "yes"); ex.sendResponseHeaders(200, b.size.toLong()); ex.responseBody.use { it.write(b) } }
+        createContext("/old") { ex -> ex.responseHeaders.add("Location", "/page?x=1"); ex.sendResponseHeaders(301, -1); ex.close() }
+        createContext("/loop") { ex -> ex.responseHeaders.add("Location", "/loop"); ex.sendResponseHeaders(302, -1); ex.close() }
+        createContext("/file") { ex -> ex.responseHeaders.add("Location", "file:///etc/passwd"); ex.sendResponseHeaders(302, -1); ex.close() }
+        createContext("/inside") { ex -> ex.responseHeaders.add("Location", "http://localhost:${address.port}/page"); ex.sendResponseHeaders(302, -1); ex.close() }
+        createContext("/gone") { ex -> val b = "not here".toByteArray(); ex.sendResponseHeaders(404, b.size.toLong()); ex.responseBody.use { it.write(b) } }
+        createContext("/big") { ex -> ex.sendResponseHeaders(200, 0); try { ex.responseBody.use { o -> repeat(300) { o.write(ByteArray(10_000) { 'a'.code.toByte() }) } } } catch (_: java.io.IOException) { /* the client stopped reading, as it should */ } }
+        start()
+    }
+    private fun <T> withServer(block: (String) -> T): T { val s = server(); return try { block("http://127.0.0.1:${s.address.port}") } finally { s.stop(0) } }
+
+    @Test fun aPageComesBackWithItsFinalAddressStatusHeadersAndBody() = withServer { base ->
+        val page = JSONObject(Network.fetch("$base/old", anywhere))
+        assertEquals("$base/page?x=1", page.getString("url")); assertEquals(200, page.getInt("status"))
+        assertTrue(page.getString("headers").lowercase().lines().contains("x-test: yes"), page.getString("headers"))
+        assertTrue(page.getString("body").startsWith("<h1>GET Blade (+https://"), page.getString("body"))
+    }
+
+    @Test fun anErrorPageIsStillAPage() = withServer { base ->
+        val page = JSONObject(Network.fetch("$base/gone", anywhere))
+        assertEquals(404, page.getInt("status")); assertEquals("not here", page.getString("body"))
+    }
+
+    @Test fun theBodyIsCutAtTheSameSizeAsOnApple() = withServer { base ->
+        assertEquals(Policy.MAX_RESPONSE_BYTES, JSONObject(Network.fetch("$base/big", anywhere)).getString("body").length)
+        assertEquals(1_000_000, Policy.MAX_RESPONSE_BYTES); assertEquals(5, Policy.MAX_REDIRECTS)
+    }
+
+    @Test fun endlessRedirectsAndOtherSchemesAreRefused() = withServer { base ->
+        assertEquals("The page redirected too many times.", assertFailsWith<ToolRefusal> { Network.fetch("$base/loop", anywhere) }.message)
+        assertFailsWith<ToolRefusal> { Network.fetch("$base/file", anywhere) }
+        for (bad in listOf("", "ftp://example.com/", "file:///etc/passwd", "http://u:p@example.com/", "javascript:alert(1)", "not a url")) assertFailsWith<ToolRefusal>(bad) { Network.fetch(bad, anywhere) }
+    }
+
+    @Test fun theOwnNetworkIsNeverRead() {
+        val s = server()
+        try {
+            var asked = 0
+            s.createContext("/count") { ex -> asked++; ex.sendResponseHeaders(200, -1); ex.close() }
+            for (host in listOf("127.0.0.1:${s.address.port}/count", "localhost:${s.address.port}/count", "[::1]:${s.address.port}/count", "192.168.1.1", "10.0.0.1", "169.254.169.254/latest", "0.0.0.0:${s.address.port}/count"))
+                assertTrue(assertFailsWith<ToolRefusal>(host) { Network.fetch("http://$host") }.message!!.contains("public internet"), host)
+            assertFailsWith<ToolRefusal> { NativeTools.run(NativeTools.FETCH, "http://127.0.0.1:${s.address.port}/count", JSONObject()) }
+            assertEquals(0, asked, "a refused address must not be contacted at all")
+        } finally { s.stop(0) }
+    }
+
+    @Test fun aPublicPageCannotRedirectIntoTheOwnNetwork() = withServer { base ->
+        // The first hop counts as public; the redirect goes to "localhost", which the real rule refuses.
+        var hop = 0
+        val rule: (InetAddress) -> Boolean = { a -> if (hop++ == 0) false else Policy.isPrivateNetwork(a) }
+        assertTrue(assertFailsWith<ToolRefusal> { Network.fetch("$base/inside", rule) }.message!!.contains("public internet"))
+    }
+
+    @Test fun privateAddressesAreRecognisedInEveryForm() {
+        for (inside in listOf("127.0.0.1", "10.1.2.3", "172.31.0.1", "192.168.0.5", "169.254.169.254", "100.64.0.1", "0.0.0.0", "0.1.2.3", "224.0.0.1", "255.255.255.255", "198.18.0.1", "192.0.0.8",
+            "::", "::1", "fe80::1", "fd00::1", "ff02::1", "::ffff:192.168.0.5", "2002:c0a8:0005::1", "64:ff9b::10.0.0.1"))
+            assertTrue(Policy.isPrivateNetwork(InetAddress.getByName(inside)), inside)
+        for (public in listOf("8.8.8.8", "93.184.216.34", "172.32.0.1", "100.128.0.1", "198.20.0.1", "2606:4700::1111", "64:ff9b::8.8.8.8", "2002:808:808::1"))
+            assertTrue(!Policy.isPrivateNetwork(InetAddress.getByName(public)), public)
+    }
+}
+
 class TlsAndPortsTest {
     init { Network.rate = RateLimiter(0) }
     @Test fun theChainOfALocalTlsServerIsReadWithoutTrustingIt() {

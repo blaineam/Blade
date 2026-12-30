@@ -185,5 +185,7 @@
  "{rel}: not enough memory for a picture this large, skipped": "{rel}: これほど大きな画像を扱うメモリが足りないためスキップしました",
  "{rel}: {a} -> {b} in {sec} s (reduced from {w} x {h} to fit in memory)": "{rel}: {a} -> {b}({sec} 秒。メモリに収まるよう {w} x {h} から縮小しました)",
  "This tool is interactive and is not available here.": "このツールは対話型のため、ここでは使えません。",
- "Choose a file first.": "先にファイルを選択してください。"
+ "Choose a file first.": "先にファイルを選択してください。",
+ "This tool only reads pages on the public internet, not addresses on your own network.": "このツールが読み取るのは公開されているインターネット上のページだけで、自分のネットワーク内のアドレスは対象外です。",
+ "The page redirected too many times.": "ページのリダイレクトが多すぎます。"
 }

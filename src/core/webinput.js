@@ -3,6 +3,7 @@
 // the shell fetches it (the hidden `native-fetch` call) and the same tool runs on what came back.
 import { ToolError } from './values.js';
 import { isLocked } from './pro.js';
+import { msg, t } from './i18n.js';
 
 const KINDS = {
   html: ['seo-audit', 'accessibility-scan', 'html-validate', 'html-table-to-csv', 'html-table-to-json', 'html-to-markdown', 'html-to-text', 'strip-html'],
@@ -25,8 +26,11 @@ export const asAddress = (text) => {
 };
 
 const shell = () => (typeof globalThis.BladeNative?.runNative === 'function' ? globalThis.BladeNative : null);
+// Refusals the shells write in English and only this call can give; the rest are in src/tools/native.js. Text without a translation stays as it is.
+msg('This tool only reads pages on the public internet, not addresses on your own network.');
+msg('The page redirected too many times.');
 const fetchPage = async (url) => {
-  try { return JSON.parse(String(await shell().runNative('native-fetch', url, {}))); } catch (e) { throw new ToolError(e?.message || String(e)); }
+  try { return JSON.parse(String(await shell().runNative('native-fetch', url, {}))); } catch (e) { throw new ToolError(t(e?.message || String(e))); }
 };
 
 /** The input and options a tool should run with: unchanged unless the person gave an address and the shell can fetch it. */

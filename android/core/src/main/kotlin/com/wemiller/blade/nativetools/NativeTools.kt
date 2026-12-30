@@ -4,7 +4,10 @@ import org.json.JSONObject
 
 /** Entry point for the page's native-only tools: an id, the input text and the options object in, text out. */
 object NativeTools {
-    val IDS = setOf("native-dns-lookup", "native-http-request", "native-tls-inspector", "native-port-check", "native-ping", "native-wake-on-lan", "native-whois", "native-mail-test", "native-lan-scan", "native-mdns", "native-duplicates", "native-bulk-rename", "native-transcode", "native-ocr", "native-upscale", "native-remove-bg")
+    /** The shell's page fetch for the web tools (`src/core/webinput.js`); it is not a tool on the list, so nobody opens it by itself. */
+    const val FETCH = "native-fetch"
+
+    val IDS = setOf("native-dns-lookup", "native-http-request", "native-tls-inspector", "native-port-check", "native-ping", "native-wake-on-lan", "native-whois", "native-mail-test", "native-lan-scan", "native-mdns", "native-duplicates", "native-bulk-rename", "native-transcode", "native-ocr", "native-upscale", "native-remove-bg", FETCH)
 
     fun run(tool: String, input: String, opts: JSONObject): String {
         fun s(k: String, d: String = "") = opts.optString(k, d)
@@ -12,6 +15,7 @@ object NativeTools {
         return when (tool) {
             "native-dns-lookup" -> Network.dns(input, s("type", "A"), s("resolver"))
             "native-http-request" -> Network.http(input, s("method", "GET"), s("headers"), s("body"), opts.optBoolean("follow", true))
+            FETCH -> Network.fetch(input)
             "native-tls-inspector" -> Network.tls(input, i("port", 443))
             "native-port-check" -> Network.ports(input, s("ports", "80,443"))
             "native-ping" -> Network.ping(input, i("port", 443), i("count", 4))

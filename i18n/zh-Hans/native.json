@@ -185,5 +185,7 @@
  "{rel}: not enough memory for a picture this large, skipped": "{rel}:内存不足,无法处理如此大的图片,已跳过",
  "{rel}: {a} -> {b} in {sec} s (reduced from {w} x {h} to fit in memory)": "{rel}:{a} -> {b},用时 {sec} 秒(为适应内存,已从 {w} x {h} 缩小)",
  "This tool is interactive and is not available here.": "此工具是交互式的,在这里不可用。",
- "Choose a file first.": "请先选择文件。"
+ "Choose a file first.": "请先选择文件。",
+ "This tool only reads pages on the public internet, not addresses on your own network.": "此工具只读取公共互联网上的页面，不读取你自己网络中的地址。",
+ "The page redirected too many times.": "页面重定向次数过多。"
 }

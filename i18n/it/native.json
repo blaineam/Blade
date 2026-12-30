@@ -185,5 +185,7 @@
  "{rel}: not enough memory for a picture this large, skipped": "{rel}: memoria insufficiente per un’immagine così grande, saltato",
  "{rel}: {a} -> {b} in {sec} s (reduced from {w} x {h} to fit in memory)": "{rel}: {a} -> {b} in {sec} s (ridotta da {w} x {h} per stare in memoria)",
  "This tool is interactive and is not available here.": "Questo strumento è interattivo e qui non è disponibile.",
- "Choose a file first.": "Scegli prima un file."
+ "Choose a file first.": "Scegli prima un file.",
+ "This tool only reads pages on the public internet, not addresses on your own network.": "Questo strumento legge solo pagine dell’internet pubblico, non indirizzi della tua rete.",
+ "The page redirected too many times.": "La pagina ha reindirizzato troppe volte."
 }

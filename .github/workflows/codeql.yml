@@ -45,6 +45,11 @@ jobs:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.build-mode }}
       # The Android shell compiles against the bundled site (android/build/assets/web), which the JavaScript build writes.
+      # CodeQL reads Kotlin below 2.4.30 only, so this analysis build (nothing shipped) compiles with 2.4.20.
+      # Drop this step once CodeQL supports the version the app is built with.
+      - name: Use a Kotlin version CodeQL can read
+        if: matrix.language == 'java-kotlin'
+        run: sed -i -E '/org\.jetbrains\.kotlin/s/version "2\.5\.[0-9]+"/version "2.4.20"/' android/build.gradle.kts && grep kotlin android/build.gradle.kts
       - name: Build the Android shell (Kotlin sources)
         if: matrix.language == 'java-kotlin'
         run: |

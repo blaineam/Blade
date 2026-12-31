@@ -1,4 +1,7 @@
 import SwiftUI
+#if canImport(MillerSuite)
+import MillerSuite
+#endif
 
 struct SidebarView: View {
     @Bindable var model: AppModel
@@ -42,6 +45,15 @@ struct SidebarView: View {
             }
         }
         .navigationTitle("Blade")
+        #if canImport(MillerSuite)
+        .toolbar {
+            if !hidePlans {
+                ToolbarItem(placement: .primaryAction) {
+                    SuitePlansButton(owned: model.isPro) { model.showPlans() }
+                }
+            }
+        }
+        #endif
         #if os(iOS)
         // On iPhone the sections come first and the list is one tap away; this goes straight to the list, where the search field is.
         .toolbar {

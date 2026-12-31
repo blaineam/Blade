@@ -8,7 +8,7 @@ for v in MILLER_SUITE_PATH MILLER_SUITE_REGISTRY MILLER_SUITE_ROOT_CERT; do
   [ -e "$val" ] || { echo "$v does not exist: $val" >&2; exit 1; }
 done
 # The shared package the app is built and tested with: blaineam/ark, folder MillerSuite, unchanged. Move it on purpose, never by accident.
-ARK_REF="5d426d79653c21cfe52cf46d2134ff34ffe3e562"
+ARK_REF="f8053798b32fb8178b5237f8977b42779cb3f461"
 if git -C "$MILLER_SUITE_PATH" cat-file -e "$ARK_REF^{commit}" 2>/dev/null; then
   git -C "$MILLER_SUITE_PATH" diff --quiet "$ARK_REF" -- . || { echo "MILLER_SUITE_PATH is not MillerSuite at $ARK_REF (check that commit out there)" >&2; exit 1; }
 elif [ -f "$MILLER_SUITE_PATH/Sources/MillerSuite/Showcase/ShowcaseView.swift" ]; then
@@ -30,8 +30,7 @@ for ti, tier in enumerate(["suite", "ultimate"]):
         sub = {"adHocOffers": [], "codeOffers": [], "displayPrice": prices[tier][period], "familyShareable": False,
                "groupNumber": ti * 2 + pi + 1, "internalID": f"BLADESUITE{ti}{pi}", "localizations": [{"description": f"Miller {tier.title()}", "displayName": f"{tier.title()} {period.title()}", "locale": "en_US"}],
                "productID": f"com.wemiller.blade.suite.{tier}.{period}", "recurringSubscriptionPeriod": iso, "referenceName": f"{tier} {period}", "subscriptionGroupID": "B1ADE0A2", "type": "RecurringSubscription"}
-        if period == "yearly":
-            sub["introductoryOffer"] = {"internalID": f"BLADESUITETRIAL{ti}", "paymentMode": "free", "subscriptionPeriod": "P1W"}
+        # No free trial: only Blade Pro yearly has one in App Store Connect, the Suite plans have none.
         subs.append(sub)
 # Ultimate Lifetime is a one-time purchase, so it sits with the products, not in the subscription group.
 sk["products"].append({"displayPrice": prices["ultimate"]["lifetime"], "familyShareable": False, "internalID": "BLADESUITELIFE", "localizations": [{"description": "Miller Ultimate, once", "displayName": "Ultimate Lifetime", "locale": "en_US"}],

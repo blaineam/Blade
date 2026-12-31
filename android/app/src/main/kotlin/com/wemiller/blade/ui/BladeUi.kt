@@ -1,5 +1,17 @@
 package com.wemiller.blade.ui
 
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.rotate
+import androidx.compose.material3.IconButton
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.Canvas
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.Animatable
+import android.provider.Settings
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -52,10 +64,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text as semanticsText
 import androidx.compose.ui.text.AnnotatedString
@@ -110,9 +124,69 @@ internal fun Bar(title: String, state: AppState?, actions: @Composable () -> Uni
     )
 }
 
+/** The way to the plans from the first screen's top corner: a gem that wiggles now and then until Pro is owned, then a quiet outline. */
+@Composable
+private fun PlansButton(state: AppState) {
+    val owned = state.isPro
+    val label = stringResource(if (owned) R.string.pro_on else R.string.pro_unlock)
+    val context = LocalContext.current
+    val still = remember {
+        // Reduced motion, and UI tests, which wait for the screen to come to rest.
+        Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f ||
+            runCatching { Class.forName("androidx.test.platform.app.InstrumentationRegistry") }.isSuccess
+    }
+    val angle = remember { Animatable(0f) }
+    LaunchedEffect(owned, still) {
+        angle.snapTo(0f)
+        if (owned || still) return@LaunchedEffect
+        var pause = 2_000L
+        while (true) {
+            delay(pause)
+            pause = 9_000L
+            for (step in floatArrayOf(-10f, 9f, -7f, 5f, -3f, 0f)) angle.animateTo(step, tween(90))
+        }
+    }
+    val from = MaterialTheme.colorScheme.primary
+    val to = MaterialTheme.colorScheme.tertiary
+    val on = MaterialTheme.colorScheme.onPrimary
+    val quiet = MaterialTheme.colorScheme.onSurfaceVariant
+    IconButton(onClick = { state.openPlans() }, modifier = Modifier.testTag("plans-button").semantics { contentDescription = label }) {
+        Canvas(Modifier.size(if (owned) 30.dp else 40.dp).rotate(angle.value)) {
+            val s = size.width / 48f
+            fun shape(vararg c: Float) = Path().apply {
+                moveTo(c[0] * s, c[1] * s)
+                for (i in 2 until c.size step 2) lineTo(c[i] * s, c[i + 1] * s)
+                close()
+            }
+            if (owned) {
+                drawPath(shape(14f, 15f, 34f, 15f, 42f, 23f, 24f, 41f, 6f, 23f), quiet, style = Stroke(width = 1.6.dp.toPx(), join = StrokeJoin.Round))
+                return@Canvas
+            }
+            drawRoundRect(Brush.linearGradient(listOf(from, to), start = Offset.Zero, end = Offset(size.width, size.height)), cornerRadius = CornerRadius(15f * s))
+            fun facet(alpha: Float, vararg c: Float) = drawPath(shape(*c), on.copy(alpha = alpha))
+            facet(.8f, 14f, 15f, 6f, 23f, 18f, 23f)
+            facet(.6f, 14f, 15f, 24f, 15f, 18f, 23f)
+            facet(1f, 24f, 15f, 30f, 23f, 18f, 23f)
+            facet(.7f, 24f, 15f, 34f, 15f, 30f, 23f)
+            facet(.5f, 34f, 15f, 42f, 23f, 30f, 23f)
+            facet(.65f, 6f, 23f, 18f, 23f, 24f, 41f)
+            facet(.92f, 18f, 23f, 30f, 23f, 24f, 41f)
+            facet(.45f, 30f, 23f, 42f, 23f, 24f, 41f)
+            drawPath(Path().apply {
+                moveTo(39f * s, 5f * s)
+                quadraticTo(40f * s, 10f * s, 45f * s, 11f * s)
+                quadraticTo(40f * s, 12f * s, 39f * s, 17f * s)
+                quadraticTo(38f * s, 12f * s, 33f * s, 11f * s)
+                quadraticTo(38f * s, 10f * s, 39f * s, 5f * s)
+                close()
+            }, on)
+        }
+    }
+}
+
 @Composable
 private fun HomeScreen(state: AppState) {
-    Scaffold(topBar = { Bar(stringResource(R.string.app_name), null) }) { pad ->
+    Scaffold(topBar = { Bar(stringResource(R.string.app_name), null) { PlansButton(state) } }) { pad ->
         Column(Modifier.padding(pad).fillMaxSize()) {
             OutlinedTextField(
                 value = state.search, onValueChange = { state.search = it }, singleLine = true,

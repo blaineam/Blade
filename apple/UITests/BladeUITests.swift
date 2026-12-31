@@ -319,6 +319,8 @@ final class BladeUITests: XCTestCase {
     func testFilesFolderPickerChoosesAFolderAndTheToolReadsIt() {
         let app = launch(tool: "native-duplicates", pro: true)
         runDuplicatesThroughThePicker(app)
+        // A slow machine takes much longer than a few seconds to show the picker, and a tap before it is up goes nowhere.
+        _ = app.buttons["Browse"].waitForExistence(timeout: 60)
         Thread.sleep(forTimeInterval: 6)
         // The picker remembers where it was. Browse twice always ends on the Locations list, whatever it showed first.
         tapPicker(app, 0.716, 0.959)

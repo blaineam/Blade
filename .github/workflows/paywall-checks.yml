@@ -47,6 +47,11 @@ jobs:
           runtime=$(xcrun simctl list runtimes available -j | python3 -c 'import json,sys; r=[x for x in json.load(sys.stdin)["runtimes"] if x["platform"]=="iOS" and any(t["name"]=="iPhone 17 Pro" for t in x["supportedDeviceTypes"])]; print(max(r,key=lambda x:[int(n) for n in x["version"].split(".")])["identifier"])')
           udid=$(xcrun simctl create "Checks iPhone 17 Pro" com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro "$runtime")
           echo "IPHONE=$udid" >> "$GITHUB_ENV"
+      - name: Open the local store once (a new machine's first StoreKit test process cannot buy)
+        working-directory: apple
+        timeout-minutes: 35
+        run: |
+          bash "$GITHUB_WORKSPACE/.github/ci/prime.sh" 'BladeTests/StoreEntitlementsTests/testAnExpiredSubscriptionLocksProAgain' -project Blade.xcodeproj -scheme Blade -destination "id=$IPHONE" CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER=
       - name: Purchases, ownership and free limits
         working-directory: apple
         timeout-minutes: 75
@@ -91,6 +96,11 @@ jobs:
           runtime=$(xcrun simctl list runtimes available -j | python3 -c 'import json,sys; r=[x for x in json.load(sys.stdin)["runtimes"] if x["platform"]=="iOS" and any(t["name"]=="iPhone 17 Pro" for t in x["supportedDeviceTypes"])]; print(max(r,key=lambda x:[int(n) for n in x["version"].split(".")])["identifier"])')
           udid=$(xcrun simctl create "Checks iPhone 17 Pro" com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro "$runtime")
           echo "IPHONE=$udid" >> "$GITHUB_ENV"
+      - name: Open the local store once (a new machine's first StoreKit test process cannot buy)
+        working-directory: apple
+        timeout-minutes: 35
+        run: |
+          bash "$GITHUB_WORKSPACE/.github/ci/prime.sh" 'BladeTests/StoreEntitlementsTests/testAnExpiredSubscriptionLocksProAgain' -project Blade.xcodeproj -scheme Blade -destination "id=$IPHONE" CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER=
       - name: Open-source build tests
         working-directory: apple
         timeout-minutes: 75

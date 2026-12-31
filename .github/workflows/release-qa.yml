@@ -8,7 +8,7 @@ permissions:
 jobs:
   apple:
     name: ${{ matrix.suite }}
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -23,7 +23,14 @@ jobs:
       - run: npm ci --no-audit --no-fund && npm run build:web && brew install xcodegen
       - name: Run
         run: |
-          if [ "${{ matrix.suite }}" = unit ]; then swift test --package-path apple/BladeKit && apple/scripts/check-suite-entitlements.sh; exit; fi
+          if [ "${{ matrix.suite }}" = unit ]; then
+            swift test --package-path apple/BladeKit
+            # The check reads signing settings only, so the two private inputs are empty stand-ins here.
+            git clone -q https://github.com/blaineam/ark "$RUNNER_TEMP/ark" && git -C "$RUNNER_TEMP/ark" checkout -q 
+            mkdir -p apple/.suite-inputs && touch apple/.suite-inputs/MillerSuiteRegistry.json apple/.suite-inputs/AppleRootCA-G3.cer
+            MILLER_SUITE_PATH="$RUNNER_TEMP/ark/MillerSuite" apple/scripts/check-suite-entitlements.sh
+            exit
+          fi
           cd apple && xcodegen generate
           a=(-project Blade.xcodeproj -scheme Blade -derivedDataPath DerivedData)
           case "${{ matrix.suite }}" in

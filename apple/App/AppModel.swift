@@ -56,6 +56,10 @@ final class AppModel {
         if let id = UserDefaults.standard.string(forKey: "BladeStartTool") { selectedTool = id }
         if let id = UserDefaults.standard.string(forKey: "BladeStartCategory") { browse = .category(id) }
         #endif
+        #if DEBUG
+        // App Review pictures: the plans screen, opened on one purchase (the Suite build reads which).
+        if UserDefaults.standard.string(forKey: "BladePlansFocus") != nil { Task { try? await Task.sleep(for: .milliseconds(500)); await pw.present() } }
+        #endif
         #if DEBUG && os(iOS)
         EngineAudit.start(engine: engine)
         #endif

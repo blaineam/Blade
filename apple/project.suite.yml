@@ -1,7 +1,7 @@
 # The Miller Suite build: project.yml plus the private MillerSuite package, the private registry and Apple's root.
 # The open-source build (project.yml alone) is the plain app with its own purchases and carries none of these.
 #
-#   MILLER_SUITE_PATH=<your checkout>/_shared/MillerSuite \
+#   MILLER_SUITE_PATH=<a checkout of blaineam/ark at the commit pinned in Tools/gen-suite-project.sh>/MillerSuite \
 #   MILLER_SUITE_REGISTRY=.../_private/miller-suite-registry.json \
 #   MILLER_SUITE_ROOT_CERT=.../AppleRootCA-G3.cer \
 #   Tools/gen-suite-project.sh
@@ -19,21 +19,39 @@ targets:
         buildPhase: resources
       - path: .suite-inputs/AppleRootCA-G3.cer
         buildPhase: resources
+      # The pictures of the plans screen (App/Suite/BladePlans.swift). The open-source build has no such screen and leaves them out.
+      - path: SuiteAssets
     # xcodegen's `entitlements` block wins over a CODE_SIGN_ENTITLEMENTS setting, so the Suite entitlements are declared here (the file is
-    # generated). A Suite build that shipped without the iCloud container crashed at launch in CKContainer (build 3), so BLADE_CLOUDKIT
-    # (read by BladeSuite) is set in the same place as the entitlement and never apart from it.
+    # generated). A Suite build that shipped without the iCloud container crashed at launch in CKContainer (build 3), so MillerSuiteCloudKit
+    # (read by the package) is set right below the entitlement and never apart from it. The app's own keychain group comes first: that is
+    # where anything saved without a group goes. The other two are the ones the owner's apps share a plan through.
     entitlements:
       path: App/BladeSuite.entitlements
       properties:
         com.apple.security.app-sandbox: true
         com.apple.security.network.client: true
         com.apple.security.files.user-selected.read-write: true
-        keychain-access-groups: ["$(AppIdentifierPrefix)com.blainemiller.suite.entitlement"]
+        keychain-access-groups:
+          - $(AppIdentifierPrefix)com.wemiller.blade
+          - $(AppIdentifierPrefix)com.blainemiller.suite
+          - $(AppIdentifierPrefix)com.blainemiller.suite.entitlement
         com.apple.developer.icloud-container-identifiers: ["iCloud.com.blainemiller.suite"]
         com.apple.developer.icloud-services: [CloudKit]
-    settings:
-      base:
-        BLADE_CLOUDKIT: "YES"
+    # Its own file, so that generating the Suite project never puts these two keys into the open-source build's Info.plist.
+    info:
+      path: App/Suite/Info.plist
+      properties:
+        MillerSuiteIdentifier: com.blainemiller.suite
+        MillerSuiteCloudKit: true
+  # The tests read the products and prices of the local StoreKit file from here.
+  BladeTests:
+    sources:
+      - path: .suite-inputs/Blade.suite.storekit
+        buildPhase: resources
+  BladeUITests:
+    sources:
+      - path: .suite-inputs/Blade.suite.storekit
+        buildPhase: resources
 schemes:
   Blade:
     run:

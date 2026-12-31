@@ -6,7 +6,8 @@ import StoreKit
 /// account and no server. Family Sharing purchases count, refunded or revoked ones do not.
 actor StoreEntitlements: EntitlementProvider {
     private var updates: Task<Void, Never>?
-    private var lastOwned: Set<String>?
+    /// What the app was last told is owned.
+    private var lastTold: Set<String>?
     #if DEBUG
     /// Test builds with `-BladeFreshInstall YES` ignore purchases made before this launch, so QA runs start locked
     /// no matter what an earlier run bought; a purchase made during the run still unlocks.
@@ -27,6 +28,15 @@ actor StoreEntitlements: EntitlementProvider {
         self.suiteCovers = suiteCovers
     }
 
+    /// The store as Siri and Shortcuts need it, with no window to update. A Suite subscriber's tools work there too.
+    static func forIntents() -> StoreEntitlements {
+        #if canImport(MillerSuite)
+        StoreEntitlements(onChange: {}, suiteCovers: { await BladeSuite.shared.covers() })
+        #else
+        StoreEntitlements(onChange: {})
+        #endif
+    }
+
     func start() {
         guard updates == nil else { return }
         updates = Task { [weak self] in
@@ -37,20 +47,27 @@ actor StoreEntitlements: EntitlementProvider {
         }
     }
 
+    /// The first time and after every change. Being told twice does no harm: the app compares before it redraws anything.
     private func notifyIfChanged() async {
         let now = await ownedProductIDs()
-        defer { lastOwned = now }
-        if let lastOwned, lastOwned != now { onChange() }
+        if lastTold != now { lastTold = now; onChange() }
     }
 
-    /// A purchase made through another paywall (the Suite one) went through; tell the page.
-    func refreshAfterExternalPurchase() async { await notifyIfChanged() }
+    /// The Suite build's plans screen buys through the shared model. It reports a purchase here (or a restore, with nil), so the app unlocks at once.
+    func purchasedElsewhere(_ id: String?) async {
+        #if DEBUG
+        if let id { purchasedThisRun.insert(id) }
+        #endif
+        lastTold = await ownedProductIDs()
+        onChange()
+    }
 
-    func ownedProductIDs() async -> Set<String> {
+    /// The store products owned right now (verified, not refunded, not expired): Blade's own plans, and any Suite plan bought in this app.
+    func currentProducts() async -> Set<String> {
         #if DEBUG
         // Test builds in the QA guest can start with Pro on, without a store sandbox: `-BladeProUnlocked YES`.
-        if UserDefaults.standard.bool(forKey: "BladeProUnlocked") { return [ProductID.pro] }
-        if UserDefaults.standard.bool(forKey: "BladeFreshInstall") { return StoreProducts.features(owning: purchasedThisRun) }
+        if UserDefaults.standard.bool(forKey: "BladeProUnlocked") { return [StoreProducts.lifetime] }
+        if UserDefaults.standard.bool(forKey: "BladeFreshInstall") { return purchasedThisRun }
         #endif
         var owned: Set<String> = []
         for await result in Transaction.currentEntitlements {
@@ -58,9 +75,17 @@ actor StoreEntitlements: EntitlementProvider {
             if let expiry = transaction.expirationDate, expiry < Date() { continue }
             owned.insert(transaction.productID)
         }
-        let features = StoreProducts.features(owning: owned, suiteCovers: await suiteCovers())
-        lastOwned = features
-        return features
+        return owned
+    }
+
+    func ownedProductIDs() async -> Set<String> {
+        let owned = await currentProducts()
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "BladeProUnlocked") { return StoreProducts.features(owning: owned) }
+        // Anything bought in a fresh run that is not Blade's own is a Suite plan, and each of those covers Blade.
+        if UserDefaults.standard.bool(forKey: "BladeFreshInstall") { return StoreProducts.features(owning: owned, suiteCovers: !owned.isSubset(of: StoreProducts.plans)) }
+        #endif
+        return StoreProducts.features(owning: owned, suiteCovers: await suiteCovers())
     }
 
     /// The page asked to unlock: the plans sheet decides which plan; the dispatcher then reads what is owned.
@@ -82,7 +107,7 @@ actor StoreEntitlements: EntitlementProvider {
             #if DEBUG
             purchasedThisRun.insert(transaction.productID)
             #endif
-            lastOwned = await ownedProductIDs()
+            lastTold = await ownedProductIDs()
             return .purchased
         case .pending: return .pending
         case .userCancelled: return .cancelled

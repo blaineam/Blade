@@ -243,8 +243,10 @@ final class BladeUITests: XCTestCase {
     }
 
     /// The lock card's button shows the plans sheet. The sheet lists the plans (or says the store has none when the guest has no store
-    /// products), offers Restore and the subscription terms, and Close returns to the tool.
-    func testUnlockButtonShowsThePlansSheetAndCloseReturnsToTheTool() {
+    /// products), offers Restore and the subscription terms, and Close returns to the tool. This is the open-source build's sheet; the
+    /// Suite build has another screen, tested in PlansUITests.
+    func testUnlockButtonShowsThePlansSheetAndCloseReturnsToTheTool() throws {
+        try XCTSkipIf(Bundle(for: Self.self).url(forResource: "Blade.suite", withExtension: "storekit") != nil, "the Suite build: see PlansUITests")
         let app = launch(tool: "image-optimize")
         let unlock = element(app, "unlock-pro")
         XCTAssertTrue(unlock.waitForExistence(timeout: 40), "no unlock button. Tree:\n\(app.debugDescription)")

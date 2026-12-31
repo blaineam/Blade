@@ -119,7 +119,7 @@ enum EnlargeFactor: Int, AppEnum {
 /// Runs a picture job off the main actor after checking Pro, with the errors Siri can say.
 private func pictureJob(_ work: @escaping @Sendable () throws -> Data) async throws -> Data {
     do {
-        try await StoreEntitlements(onChange: {}).requirePro()
+        try await StoreEntitlements.forIntents().requirePro()
         return try await Task.detached(priority: .userInitiated) { try work() }.value
     } catch { throw IntentFailure.from(error) }
 }

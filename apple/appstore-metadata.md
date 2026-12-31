@@ -41,7 +41,7 @@ https://wemiller.com
 https://wemiller.com/privacy/
 
 ## review_notes
-Blade is a collection of tools that run on the device. Open a tool from the list or the search field and use it; everything marked free works without any purchase. Pro tools show an "Unlock Blade Pro" screen with the three plans, Restore Purchases, Terms of Use and Privacy Policy.
+Blade is a collection of tools that run on the device. Open a tool from the list or the search field and use it; everything marked free works without any purchase. Pro tools show a card with "See plans", which opens the plans screen: the three Blade Pro plans, Miller Suite and Ultimate below them, Restore, Terms and Privacy.
 Blade Pro (com.wemiller.blade.pro.monthly, .yearly with a 7-day free trial, and .lifetime) is an optional purchase. It unlocks the native network tools (DNS lookup, HTTP request, TLS inspector, port check, ping, Wake-on-LAN, whois, mail test, LAN scan, Bonjour), the folder tools (find duplicates, bulk rename, text recognition, media transcode, image upscale, background removal) and about 95 heavy conversion and audit tools. The other tools stay free.
 The network tools make connections only to the hosts the person types in. Folder tools read a folder the person picks in the system folder picker and write results only where they say.
 There is no account, analytics or tracking.

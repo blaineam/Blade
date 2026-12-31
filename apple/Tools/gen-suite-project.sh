@@ -7,6 +7,15 @@ for v in MILLER_SUITE_PATH MILLER_SUITE_REGISTRY MILLER_SUITE_ROOT_CERT; do
   eval "val=\${$v:-}"; [ -n "$val" ] || { echo "set $v (see project.suite.yml)" >&2; exit 1; }
   [ -e "$val" ] || { echo "$v does not exist: $val" >&2; exit 1; }
 done
+# The shared package the app is built and tested with: blaineam/ark, folder MillerSuite, unchanged. Move it on purpose, never by accident.
+ARK_REF="1ec8b2b64bc011b49c717d56cf093174d15bc583"
+if git -C "$MILLER_SUITE_PATH" cat-file -e "$ARK_REF^{commit}" 2>/dev/null; then
+  git -C "$MILLER_SUITE_PATH" diff --quiet "$ARK_REF" -- . || { echo "MILLER_SUITE_PATH is not MillerSuite at $ARK_REF (check that commit out there)" >&2; exit 1; }
+elif [ -f "$MILLER_SUITE_PATH/Sources/MillerSuite/Showcase/ShowcaseView.swift" ]; then
+  echo "note: $MILLER_SUITE_PATH is no checkout that knows $ARK_REF, so its version was not checked" >&2
+else
+  echo "MILLER_SUITE_PATH holds an older MillerSuite without the plans screen; Blade needs $ARK_REF" >&2; exit 1
+fi
 mkdir -p .suite-inputs
 cp "$MILLER_SUITE_REGISTRY" .suite-inputs/MillerSuiteRegistry.json
 cp "$MILLER_SUITE_ROOT_CERT" .suite-inputs/AppleRootCA-G3.cer
@@ -24,6 +33,9 @@ for ti, tier in enumerate(["suite", "ultimate"]):
         if period == "yearly":
             sub["introductoryOffer"] = {"internalID": f"BLADESUITETRIAL{ti}", "paymentMode": "free", "subscriptionPeriod": "P1W"}
         subs.append(sub)
+# Ultimate Lifetime is a one-time purchase, so it sits with the products, not in the subscription group.
+sk["products"].append({"displayPrice": prices["ultimate"]["lifetime"], "familyShareable": False, "internalID": "BLADESUITELIFE", "localizations": [{"description": "Miller Ultimate, once", "displayName": "Ultimate Lifetime", "locale": "en_US"}],
+                       "productID": "com.wemiller.blade.suite.ultimate.lifetime", "referenceName": "ultimate lifetime", "type": "NonConsumable"})
 sk["subscriptionGroups"].append({"id": "B1ADE0A2", "localizations": [], "name": "Miller Suite", "subscriptions": subs})
 json.dump(sk, open(".suite-inputs/Blade.suite.storekit", "w"), indent=1)
 PY

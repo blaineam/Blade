@@ -18,13 +18,13 @@ enum PlansOffer {
     private static func makeCenter() -> SuiteOfferCenter {
         let center = SuiteOfferCenter(
             policy: SuiteOfferPolicy(appID: BladeSuiteConfig.bundleID, rules: .utility),
-            productIDs: [StoreProducts.monthly, StoreProducts.yearly, StoreProducts.lifetime] + StoreKitSuiteSource.productIDs(bundleID: BladeSuiteConfig.bundleID, family: .utility),
+            productIDs: StoreProducts.plans + BladeSuiteConfig.productIDs,
             ownership: {
                 guard let store else { return .unknown }
                 return await .check(alreadyPaid: store.ownedProductIDs().contains(ProductID.pro))
             })
         #if DEBUG
-        center.isEnabled = UserDefaults.standard.string(forKey: "BladeStartTool") == nil && ProcessInfo.processInfo.environment["BLADE_HIDE_PLANS"] != "1"
+        center.isEnabled = UserDefaults.standard.string(forKey: "BladeStartTool") == nil && UserDefaults.standard.string(forKey: "BladePlansFocus") == nil && ProcessInfo.processInfo.environment["BLADE_HIDE_PLANS"] != "1"
         #endif
         return center
     }
@@ -58,7 +58,7 @@ extension View {
     @ViewBuilder func plansOffer() -> some View {
         #if canImport(MillerSuite)
         suiteOffer(PlansOffer.center) {
-            if let store = PlansOffer.store { BladeSuitePaywall(store: store) { PlansOffer.center.isPresented = false } }
+            if let store = PlansOffer.store { BladePlansView(store: store) }
         }
         #else
         self

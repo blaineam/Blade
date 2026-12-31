@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.10.2 (build 12) — 2026-12-31
+
+- Apple: a new plans screen with pictures of what Blade Pro does. Blade's own monthly, yearly and lifetime plans come first, then Miller Suite (monthly, yearly) and Ultimate (monthly, yearly, lifetime). The price, the renewal terms, Restore, Terms and Privacy stay in view. The sidebar row, the card on a locked tool and the automatic offer all open it. What is free and what is paid did not change.
+- Apple: nobody is offered what they already have. With the lifetime plan or Miller Suite, Blade's own plans are gone from the screen; with Ultimate nothing is left to buy. A one-time purchase says so when a subscription you already have keeps renewing.
+- Apple: the free trial is only mentioned to people the App Store says can still have it.
+- Apple: a plan bought in another of the owner's apps is shared the standard way (MillerSuite 1ec8b2b): both shared keychain groups and your private iCloud database, so it can reach your other devices. Purchases made in TestFlight or by App Review count too, on a Mac as well, and a refunded Ultimate Lifetime stops unlocking everywhere.
+- Apple: Siri and Shortcuts know a Miller Suite or Ultimate plan; before, they only knew Blade's own plans. A purchase made on the plans screen that opens by itself unlocks at once.
+- Apple: new wording for the note about supporting the app, in all nine languages.
+- For whoever builds it: the open-source build keeps its own plain plans sheet and carries no Suite pictures, keys or iCloud. The Suite build has its own Info.plist (`App/Suite/Info.plist`), and `Tools/gen-suite-project.sh` now checks that the shared package is the pinned commit.
+
 ## Android 1.11.0 — 2026-12-30
 
 - The Blade Pro screen on Android now shows the plans with their current prices, what Pro adds, and a clear Buy button. The prices come from the licensing service each time the screen opens, so they are never out of date. Before, there was only a short text and a button.

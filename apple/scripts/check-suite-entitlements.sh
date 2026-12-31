@@ -10,10 +10,14 @@ if [ $# -ge 1 ]; then
   E=$(codesign -d --entitlements - "$APP" 2>&1)
   need "icloud-container-identifiers" "$E" "the signed app has no iCloud container; CloudKit would trap at launch"
   need "iCloud.com.blainemiller.suite" "$E" "wrong container"
-  need "keychain-access-groups" "$E" "no keychain group"
-  F=$(/usr/libexec/PlistBuddy -c "Print :BladeCloudKit" "$APP/Info.plist")
-  [ "$F" = YES ] || { echo "FAIL: Info.plist BladeCloudKit is '$F', not YES"; exit 1; }
-  echo "ipa ok: iCloud container, keychain group and BladeCloudKit=YES"; exit 0
+  need '[A-Z0-9]\{10\}\.com\.wemiller\.blade' "$E" "the app's own keychain group is missing"
+  need '[A-Z0-9]\{10\}\.com\.blainemiller\.suite\(<\|$\)' "$E" "the shared keychain group is missing"
+  need "com.blainemiller.suite.entitlement" "$E" "the earlier shared keychain group is missing"
+  F=$(/usr/libexec/PlistBuddy -c "Print :MillerSuiteCloudKit" "$APP/Info.plist")
+  [ "$F" = true ] || { echo "FAIL: Info.plist MillerSuiteCloudKit is '$F', not true"; exit 1; }
+  I=$(/usr/libexec/PlistBuddy -c "Print :MillerSuiteIdentifier" "$APP/Info.plist")
+  [ "$I" = com.blainemiller.suite ] || { echo "FAIL: Info.plist MillerSuiteIdentifier is '$I'"; exit 1; }
+  echo "ipa ok: iCloud container, three keychain groups, MillerSuiteIdentifier and MillerSuiteCloudKit"; exit 0
 fi
 A="$HOME/Documents/mine/Personal/Apps"; G=$(mktemp -d)
 mkdir -p .suite-inputs
@@ -23,5 +27,14 @@ P=$(grep CODE_SIGN_ENTITLEMENTS "$G/Blade.xcodeproj/project.pbxproj" | sort -u)
 E=$(cat App/BladeSuite.entitlements)
 need "icloud-container-identifiers" "$E" "BladeSuite.entitlements"
 need "iCloud.com.blainemiller.suite" "$E" "BladeSuite.entitlements"
-grep -q "BLADE_CLOUDKIT = YES" "$G/Blade.xcodeproj/project.pbxproj" || { echo "FAIL: BLADE_CLOUDKIT is not YES in the Suite project"; exit 1; }
-echo "suite project ok: signs with BladeSuite.entitlements (iCloud container), BLADE_CLOUDKIT=YES"
+FIRST=$(grep -A2 keychain-access-groups <<<"$E" | grep string | head -1)
+need 'AppIdentifierPrefix)com.wemiller.blade<' "$FIRST" "the app's own keychain group must come first"
+need 'AppIdentifierPrefix)com.blainemiller.suite<' "$E" "BladeSuite.entitlements"
+need 'AppIdentifierPrefix)com.blainemiller.suite.entitlement<' "$E" "BladeSuite.entitlements"
+grep -q 'INFOPLIST_FILE = "*App/Suite/Info.plist' "$G/Blade.xcodeproj/project.pbxproj" || { echo "FAIL: the Suite project does not use App/Suite/Info.plist"; exit 1; }
+S=$(cat App/Suite/Info.plist)
+grep -A1 "<key>MillerSuiteCloudKit</key>" <<<"$S" | grep -q "<true/>" || { echo "FAIL: MillerSuiteCloudKit is not true in the Suite Info.plist"; exit 1; }
+grep -A1 "<key>MillerSuiteIdentifier</key>" <<<"$S" | grep -q ">com.blainemiller.suite<" || { echo "FAIL: MillerSuiteIdentifier is wrong in the Suite Info.plist"; exit 1; }
+# The open-source build has no iCloud entitlement, so it must never carry the flag.
+! grep -q "MillerSuite\|CloudKit\|icloud" App/Info.plist App/Blade.entitlements || { echo "FAIL: the open-source build mentions iCloud or the Suite"; exit 1; }
+echo "suite project ok: BladeSuite.entitlements (iCloud container, three keychain groups) and the Suite Info.plist go together; the open-source build has neither"

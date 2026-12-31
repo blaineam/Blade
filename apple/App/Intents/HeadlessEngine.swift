@@ -24,7 +24,7 @@ final class HeadlessEngine {
         let webRoot = Bundle.main.resourceURL!.appendingPathComponent("web", isDirectory: true)
         config.setURLSchemeHandler(WebBundleSchemeHandler(root: webRoot), forURLScheme: BladeOrigin.scheme)
         config.defaultWebpagePreferences.allowsContentJavaScript = true
-        store = given ?? StoreEntitlements(onChange: {})
+        store = given ?? .forIntents()
         NativeBridge(provider: store).install(in: config.userContentController)
         webView = WKWebView(frame: CGRect(x: 0, y: 0, width: 800, height: 600), configuration: config)
         webView.load(URLRequest(url: BladeOrigin.home))

@@ -24,6 +24,14 @@ final class PaywallModel {
     }
 }
 
+enum BladeCopy {
+    /// The optional-support note that goes with every offer, in the app's nine languages.
+    static var supportNote: String {
+        String(localized: "Paid features are completely optional. This is one of more than 24 apps that one person makes as a hobby project, not as a full-time job. Your support funds new features and the fixes each new device and software update requires. If you find it useful, it is appreciated, and the app keeps working either way.")
+    }
+}
+
+/// The plans of the open-source build, which sells only Blade's own; the Suite build shows `BladePlansView` instead.
 /// The three plans, their prices straight from the store, the subscription terms Apple requires, and Restore.
 struct PaywallView: View {
     let store: StoreEntitlements
@@ -63,7 +71,7 @@ struct PaywallView: View {
                     Link("Terms of Use", destination: Self.termsURL)
                     Link("Privacy Policy", destination: Self.privacyURL)
                 }.font(.footnote)
-                Text("Blade Pro is completely optional. Blade is one of more than 24 apps maintained by one person in their spare time. Your support funds new features and the fixes each new device and software update requires, and the free tools stay free either way.")
+                Text(BladeCopy.supportNote)
                     .font(.footnote).foregroundStyle(.secondary)
             }
             .padding(24)

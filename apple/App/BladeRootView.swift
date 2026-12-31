@@ -22,7 +22,7 @@ struct BladeRootView: View {
         .plansOffer()
         .sheet(isPresented: Binding(get: { model.paywall.isPresented }, set: { if !$0 { model.paywall.dismissed() } })) {
             #if canImport(MillerSuite)
-            BladeSuitePaywall(store: model.store) { model.paywall.dismissed() }
+            BladePlansView(store: model.store)
             #else
             PaywallView(store: model.store) { model.paywall.dismissed() }
             #endif

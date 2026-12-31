@@ -17,7 +17,7 @@ settings:
     GCC_TREAT_WARNINGS_AS_ERRORS: YES
     ENABLE_USER_SCRIPT_SANDBOXING: NO
     MARKETING_VERSION: "1.10.2"
-    CURRENT_PROJECT_VERSION: "11"
+    CURRENT_PROJECT_VERSION: "12"
     # Set DEVELOPMENT_TEAM in your environment when you run xcodegen; the team id is not kept in this public repo.
     DEVELOPMENT_TEAM: ${DEVELOPMENT_TEAM}
     CODE_SIGN_STYLE: Automatic
@@ -32,7 +32,9 @@ targets:
     type: application
     supportedDestinations: [iOS, macOS]
     sources:
+      # Each build uses one of the two Info.plists as its own (see project.suite.yml); without this, xcodegen copies the other as a resource.
       - path: App
+        excludes: ["Info.plist", "Suite/Info.plist"]
       # The built site, copied in as a folder reference. Run `npm run build:web` first.
       - path: build/web
         type: folder
@@ -59,8 +61,6 @@ targets:
       path: App/Info.plist
       properties:
         CFBundleDisplayName: Blade
-        # Set to YES only by project.suite.yml, together with the iCloud entitlement; the Suite layer reads it before it touches CloudKit.
-        BladeCloudKit: $(BLADE_CLOUDKIT)
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         # The nine languages of the site; Siri phrases, intent text and the permission prompt are translated in the string catalogs.

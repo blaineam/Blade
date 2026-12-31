@@ -27,6 +27,8 @@ export default {
     },
     'apple-suite-entitlements': { type: 'cmd', cmd: 'apple/scripts/check-suite-entitlements.sh', description: 'the Suite project signs with the iCloud container entitlement and sets the CloudKit flag (a Suite build without it crashed at launch)', tags: ['regression', 'apple'] },
     'apple-ui-ios': { type: 'cmd', cmd: 'apple/scripts/guest-ios.sh', description: 'iOS unit (StoreKit test product) and UI tests in the QA guest simulator (Soren guest mode is macOS-only, so this script drives the guest)', tags: ['regression', 'apple', 'ui'] },
+    // The store build: needs the private Suite inputs (see apple/project.suite.yml).
+    'apple-ui-ios-suite': { type: 'cmd', cmd: 'sh', args: ['-c', 'SUITE=1 apple/scripts/guest-ios.sh'], description: 'the Suite build on the QA guest simulator: the plans screen, who is offered what, sharing, and one App Review picture per purchase', tags: ['apple', 'ui'] },
     // Android (android/): one Gradle build at a time on this Mac, no daemon. There is no emulator suite on the host: emulator and UI
     // tests (android/app/src/androidTest) run only in the QA environment, never on the owner's Mac.
     'android-web': { type: 'cmd', cmd: 'npm', args: ['run', 'build:web:android'], description: 'the site built for the Android shell (android/build/assets/web)', tags: ['android'] },

@@ -60,8 +60,18 @@ Minimum OS is the current release minus two (iOS 18, macOS 15 while 27 is curren
   iOS simulator through `apple/scripts/guest-ios.sh`, because Soren's guest mode is macOS-only). Never run UI tests,
   simulators or the app on the host Mac. Test builds also accept `-BladeFreshInstall YES` (ignore purchases from earlier
   runs; a purchase made during the run still unlocks).
-- App Store Connect: nothing exists yet. The product id, price and Family Sharing setting are created there at
-  release time, after the owner approves.
+- **Plans.** The store build (the Suite build, `apple/project.suite.yml` and `Tools/gen-suite-project.sh`) shows the shared showcase paywall:
+  `App/Suite/BladePlans.swift` (the screen, and the store adapter over the shared purchase model), `PaywallContent.swift` (words, pictures,
+  order) and the pictures in `apple/SuiteAssets`. It sells eight purchases: Blade Pro monthly, yearly and lifetime, Miller Suite monthly and
+  yearly, Ultimate monthly, yearly and lifetime. `BladeOwnership` decides what is already owned and so not for sale. Every claim on the screen names a tool
+  the app really has; `SuitePaywallTests` checks that. The open-source build shows its own plain `PaywallView` with Blade's three plans.
+- **Sharing a plan with the owner's other apps** is the package's job (`SuiteAccess.standard`). It needs three keychain groups (Blade's own
+  first), the container `iCloud.com.blainemiller.suite` with CloudKit, and `MillerSuiteIdentifier` and `MillerSuiteCloudKit` in
+  `App/Suite/Info.plist`, all set together in `project.suite.yml`. The open-source build has none of them, on purpose: asking for iCloud without the
+  entitlement crashes an app at launch. `scripts/check-suite-entitlements.sh` checks both builds.
+- **App Review pictures:** `SUITE=1 apple/scripts/guest-ios.sh` also runs `PlansUITests`, which keeps one picture per purchase. It opens the
+  screen with `-BladePlansFocus <product id>` (debug builds only) and hands over the products and prices of the local StoreKit file
+  (`BLADE_LISTED_PLANS`), because a simulator has no App Store catalogue. No price is written in the code.
 
 ## Native-only tools (`src/tools/native.js`)
 

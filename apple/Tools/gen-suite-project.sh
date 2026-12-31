@@ -8,7 +8,7 @@ for v in MILLER_SUITE_PATH MILLER_SUITE_REGISTRY MILLER_SUITE_ROOT_CERT; do
   [ -e "$val" ] || { echo "$v does not exist: $val" >&2; exit 1; }
 done
 # The shared package the app is built and tested with: blaineam/ark, folder MillerSuite, unchanged. Move it on purpose, never by accident.
-ARK_REF="1ec8b2b64bc011b49c717d56cf093174d15bc583"
+ARK_REF="5d426d79653c21cfe52cf46d2134ff34ffe3e562"
 if git -C "$MILLER_SUITE_PATH" cat-file -e "$ARK_REF^{commit}" 2>/dev/null; then
   git -C "$MILLER_SUITE_PATH" diff --quiet "$ARK_REF" -- . || { echo "MILLER_SUITE_PATH is not MillerSuite at $ARK_REF (check that commit out there)" >&2; exit 1; }
 elif [ -f "$MILLER_SUITE_PATH/Sources/MillerSuite/Showcase/ShowcaseView.swift" ]; then

@@ -40,7 +40,8 @@ jobs:
           sh apple/scripts/check-suite-entitlements.sh
       - name: Pick a simulator
         run: |
-          udid=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for k in sorted(d, reverse=True) if "iOS" in k for x in d[k] if x["name"]=="iPhone 17 Pro"))')
+          runtime=$(xcrun simctl list runtimes available -j | python3 -c 'import json,sys; r=[x for x in json.load(sys.stdin)["runtimes"] if x["platform"]=="iOS" and any(t["name"]=="iPhone 17 Pro" for t in x["supportedDeviceTypes"])]; print(max(r,key=lambda x:[int(n) for n in x["version"].split(".")])["identifier"])')
+          udid=$(xcrun simctl create "Checks iPhone 17 Pro" com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro "$runtime")
           echo "IPHONE=$udid" >> "$GITHUB_ENV"
       - name: Purchases, ownership and free limits
         working-directory: apple
@@ -77,7 +78,8 @@ jobs:
           (cd apple && xcodegen generate)
       - name: Pick a simulator
         run: |
-          udid=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for k in sorted(d, reverse=True) if "iOS" in k for x in d[k] if x["name"]=="iPhone 17 Pro"))')
+          runtime=$(xcrun simctl list runtimes available -j | python3 -c 'import json,sys; r=[x for x in json.load(sys.stdin)["runtimes"] if x["platform"]=="iOS" and any(t["name"]=="iPhone 17 Pro" for t in x["supportedDeviceTypes"])]; print(max(r,key=lambda x:[int(n) for n in x["version"].split(".")])["identifier"])')
+          udid=$(xcrun simctl create "Checks iPhone 17 Pro" com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro "$runtime")
           echo "IPHONE=$udid" >> "$GITHUB_ENV"
       - name: Open-source build tests
         working-directory: apple

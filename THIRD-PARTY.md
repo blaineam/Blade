@@ -1,6 +1,6 @@
 # Third-party components in the native apps
 
-Blade itself is MIT licensed. The native Android app bundles these open components; none of them contacts a server.
+Blade itself is licensed under the GNU AGPL, version 3 or later. The native Android app bundles these open components; none of them contacts a server.
 
 | Component | Used for | Licence |
 |---|---|---|

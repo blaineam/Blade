@@ -53,7 +53,9 @@ Bugs, ideas and pull requests are all welcome. [Open an issue](https://github.co
 
 ## License
 
-Blade is free software under the [MIT License](LICENSE). Use it, change it, share it, run your own copy. Just keep the copyright notice with it.
+Blade is free software under the [GNU AGPL, version 3 or later](LICENSE). Read it, change it, share it and run your own copy, as long as you pass the same freedoms on, to the people who use your copy online too.
+
+The name, icon and artwork stay with Blade, and [TRADEMARKS.md](TRADEMARKS.md) explains what that means for a fork. Versions shared before December 31, 2026 were MIT licensed and stay that way, and [that license](LICENSES/MIT.txt) is kept here.
 
 It stands on a lot of good open-source work, and each of those projects keeps its own license. The lists are [here for the website](https://wemiller.com/tools/blade/licenses.txt) and [here for the apps](THIRD-PARTY.md).
 

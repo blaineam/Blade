@@ -36,7 +36,9 @@ Follow the existing tools in `src/tools`. Everything must stay in the browser: n
 
 ## License of your contribution
 
-Contributions are accepted under the project's [MIT License](LICENSE). By opening a pull request you confirm that you wrote the change, or have the right to submit it, and that it may be distributed under that license.
+Blade is licensed under the [GNU AGPL, version 3 or later](LICENSE). Outside contributions also need the [contributor agreement](CLA.md), so the app can stay on the app stores. Tick its box in your pull request.
+
+The name, icon and artwork are not licensed: see [TRADEMARKS.md](TRADEMARKS.md).
 
 ## Reporting a bug
 

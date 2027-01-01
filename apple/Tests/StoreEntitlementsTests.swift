@@ -104,6 +104,26 @@ final class StoreEntitlementsTests: XCTestCase {
         XCTAssertTrue(after.isEmpty, "an ended subscription must lock Pro again")
     }
 
+    func testAPlanInItsBillingGracePeriodKeepsProOn() async throws {
+        let session = try await makeSession()
+        await Task.detached {
+            session.timeRate = .monthlyRenewalEveryThirtySeconds
+            session.billingGracePeriodIsEnabled = true
+            session.shouldEnterBillingRetryOnRenewal = true
+        }.value
+        let store = StoreEntitlements(onChange: {})
+        _ = try await store.buy(StoreProducts.monthly)
+        // The renewal fails, and the App Store reports the grace period once the paid time is over.
+        var inGrace = false
+        for _ in 0..<600 where !inGrace {
+            if case .verified(let latest)? = await Transaction.latest(for: StoreProducts.monthly), let expiry = latest.expirationDate, expiry < Date(),
+               await latest.subscriptionStatus?.state == .inGracePeriod { inGrace = true } else { try await Task.sleep(for: .milliseconds(100)) }
+        }
+        XCTAssertTrue(inGrace, "the test store never entered the grace period")
+        let owned = await store.ownedProductIDs()
+        XCTAssertEqual(owned, [ProductID.pro], "a plan the App Store still counts as paid must keep Pro on")
+    }
+
     func testRestoreKeepsAnExistingPurchase() async throws {
         _ = try await makeSession()
         let store = StoreEntitlements(onChange: {})

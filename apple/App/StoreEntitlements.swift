@@ -72,7 +72,9 @@ actor StoreEntitlements: EntitlementProvider {
         var owned: Set<String> = []
         for await result in Transaction.currentEntitlements {
             guard case .verified(let transaction) = result, transaction.revocationDate == nil else { continue }
-            if let expiry = transaction.expirationDate, expiry < Date() { continue }
+            // Past its date, the App Store's renewal state decides: during a billing grace period the plan still counts.
+            if let expiry = transaction.expirationDate, expiry < Date(), let state = await transaction.subscriptionStatus?.state,
+               state != .subscribed, state != .inGracePeriod { continue }
             owned.insert(transaction.productID)
         }
         return owned

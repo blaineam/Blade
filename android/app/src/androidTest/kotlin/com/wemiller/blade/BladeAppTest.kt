@@ -338,7 +338,8 @@ class BladeAppTest {
         launch(data = Uri.parse("blade://license?key=${TestKeys.key()}"), fresh = false)
         assertNotNull("the app never showed after the link", tag("open-plans"))
         launch(data = Uri.parse("blade://license?key=${TestKeys.key(id = "lic_other")}"), fresh = false)
-        val cancel = device.wait(Until.findObject(By.text("Cancel")), 20_000)
+        // The dialog's button by its id: Android's own theme shows the word in capitals.
+        val cancel = device.wait(Until.findObject(By.res("android", "button2")), 20_000)
         assertNotNull("the question never showed", cancel)
         cancel!!.click()
         assertNotNull("the app must be showing again", tag("open-plans"))

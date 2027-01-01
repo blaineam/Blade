@@ -16,6 +16,7 @@ import java.util.Base64
 import org.bouncycastle.crypto.params.Ed25519PrivateKeyParameters
 import org.bouncycastle.crypto.signers.Ed25519Signer
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeFalse
@@ -331,6 +332,24 @@ class BladeAppTest {
         launch("robots-txt-tester", fresh = false)
         assertNotNull("the tool never opened", tag("tool-input"))
         assertTrue("the lock must not show", gone(lockTag, 8_000))
+    }
+
+    @Test fun aLinkAsksBeforeReplacingAWorkingKey() {
+        assumeTrue(webViewReady)
+        val store = LicenceStore(context)
+        val mine = TestKeys.key(id = "lic_mine")
+        val other = TestKeys.key(id = "lic_other")
+        store.key = mine
+        launch(data = Uri.parse("blade://license?key=$other"), fresh = false)
+        val keep = device.wait(Until.findObject(By.text("Keep current key")), 30_000)
+        assertNotNull("the app must ask first", keep)
+        assertEquals(mine, store.key)
+        keep!!.click()
+        assertTrue(device.wait(Until.gone(By.text("Keep current key")), 10_000) == true)
+        assertEquals(mine, store.key)
+        launch(data = Uri.parse("blade://license?key=$other"), fresh = false)
+        device.wait(Until.findObject(By.text("Replace")), 30_000)!!.click()
+        assertTrue("the new key was not stored", waitFor(20_000, "the new key") { store.key == other })
     }
 }
 

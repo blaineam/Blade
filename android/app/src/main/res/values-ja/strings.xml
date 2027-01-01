@@ -75,4 +75,8 @@
     <string name="web_input_label">ページのアドレス、ホスト、IP、またはソース</string>
     <string name="web_input_help">ページのアドレス、ホスト、IPを入力するとBladeが取得します。ソースを貼り付けることもできます。</string>
     <string name="fetch_needs_pro">アドレスからページを取得する機能は Blade Pro に含まれます。ページのソースを貼り付ければ、このツールを無料で使えます。</string>
+    <string name="key_replace_title">ライセンスキーを置き換えますか？</string>
+    <string name="key_replace_text">このリンクには別のキーが含まれています。この端末のキーはまだ有効ですが、削除されます。</string>
+    <string name="key_replace">置き換える</string>
+    <string name="key_keep">現在のキーを保持</string>
 </resources>

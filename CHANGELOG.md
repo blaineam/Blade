@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Android:** a license link now asks before it replaces a key that still works.
+
 ## Android 1.11.0 — 2026-12-30
 
 - The Blade Pro screen on Android now shows the plans with their current prices, what Pro adds, and a clear Buy button. The prices come from the licensing service each time the screen opens, so they are never out of date. Before, there was only a short text and a button.

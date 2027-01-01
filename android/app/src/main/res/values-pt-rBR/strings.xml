@@ -75,4 +75,8 @@
     <string name="web_input_label">Endereço da página, host ou IP, ou código-fonte</string>
     <string name="web_input_help">Digite o endereço de uma página, um host ou um IP e o Blade busca para você, ou cole aqui o código-fonte.</string>
     <string name="fetch_needs_pro">Buscar uma página pelo endereço faz parte do Blade Pro. Cole aqui o código-fonte da página para usar esta ferramenta de graça.</string>
+    <string name="key_replace_title">Substituir sua chave de licença?</string>
+    <string name="key_replace_text">Este link traz outra chave. A chave deste aparelho ainda funciona e seria removida.</string>
+    <string name="key_replace">Substituir</string>
+    <string name="key_keep">Manter a chave atual</string>
 </resources>

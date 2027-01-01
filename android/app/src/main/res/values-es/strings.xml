@@ -75,4 +75,8 @@
     <string name="web_input_label">Dirección de página, host o IP, o código fuente</string>
     <string name="web_input_help">Escribe una dirección de página, un host o una IP y Blade la descarga por ti, o pega aquí el código fuente.</string>
     <string name="fetch_needs_pro">Descargar una página desde su dirección forma parte de Blade Pro. Pega aquí el código fuente para usar esta herramienta gratis.</string>
+    <string name="key_replace_title">¿Sustituir tu clave de licencia?</string>
+    <string name="key_replace_text">Este enlace contiene otra clave. La de este dispositivo aún funciona y se eliminaría.</string>
+    <string name="key_replace">Sustituir</string>
+    <string name="key_keep">Conservar la clave actual</string>
 </resources>

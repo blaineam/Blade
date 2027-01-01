@@ -59,10 +59,13 @@ class DirectEntitlements(
     /** A key accepted during this run; fresh-install QA runs ignore a key stored by an earlier run. */
     @Volatile private var sessionKey: String? = null
 
-    /** Takes a key (pasted or from a link). Returns null when it was accepted, else the reason to show. */
     /** A QA launch starts from a clean slate: a key accepted earlier in this process no longer counts. */
     fun forgetSessionKey() { sessionKey = null }
 
+    fun replacesWorkingKey(key: String): Boolean =
+        Entitlements.replacesWorkingKey(store.key, key) { verifier.verify(it, now(), null, revocations.list.ids) }
+
+    /** Takes a key (pasted or from a link). Returns null when it was accepted, else the reason to show. */
     fun accept(key: String): String? = when (val s = verifier.verify(key, now(), null, revocations.list.ids)) {
         is LicenceStatus.Active, is LicenceStatus.Grace -> { store.key = key.trim(); sessionKey = key.trim(); null }
         is LicenceStatus.Invalid -> if (s.reason == Reason.REVOKED) strings.revoked else strings.invalid

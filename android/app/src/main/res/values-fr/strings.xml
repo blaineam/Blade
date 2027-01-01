@@ -75,4 +75,8 @@
     <string name="web_input_label">Adresse de page, hôte ou IP, ou code source</string>
     <string name="web_input_help">Saisissez une adresse de page, un hôte ou une IP et Blade la récupère pour vous, ou collez ici le code source.</string>
     <string name="fetch_needs_pro">Récupérer une page à partir de son adresse fait partie de Blade Pro. Collez ici le code source de la page pour utiliser cet outil gratuitement.</string>
+    <string name="key_replace_title">Remplacer votre clé de licence ?</string>
+    <string name="key_replace_text">Ce lien contient une autre clé. Celle de cet appareil fonctionne toujours et serait supprimée.</string>
+    <string name="key_replace">Remplacer</string>
+    <string name="key_keep">Garder la clé actuelle</string>
 </resources>

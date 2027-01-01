@@ -75,4 +75,8 @@
     <string name="web_input_label">页面地址、主机或 IP，或页面源代码</string>
     <string name="web_input_help">输入页面地址、主机或 IP，Blade 会为你获取；也可以在此粘贴源代码。</string>
     <string name="fetch_needs_pro">通过地址获取页面属于 Blade Pro。将页面源代码粘贴到此处即可免费使用此工具。</string>
+    <string name="key_replace_title">要替换许可证密钥吗？</string>
+    <string name="key_replace_text">此链接包含另一个密钥。本设备上的密钥仍然有效，替换后将被移除。</string>
+    <string name="key_replace">替换</string>
+    <string name="key_keep">保留当前密钥</string>
 </resources>

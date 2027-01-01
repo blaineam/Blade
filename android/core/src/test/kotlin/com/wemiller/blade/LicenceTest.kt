@@ -49,6 +49,17 @@ class LicenceTest {
         }
     }
 
+    @Test fun onlyADifferentGoodKeyOverAWorkingOneNeedsAConfirmation() {
+        val check = { k: String -> verifier.verify(k, NOW) }
+        val mine = Fixtures.key(id = "lic_mine")
+        val other = Fixtures.key(id = "lic_other")
+        assertTrue(Entitlements.replacesWorkingKey(mine, other, check))
+        assertFalse(Entitlements.replacesWorkingKey(null, other, check))
+        assertFalse(Entitlements.replacesWorkingKey(mine, " $mine\n", check))
+        assertFalse(Entitlements.replacesWorkingKey(mine, "BLD1.e30.AAAA", check))
+        assertFalse(Entitlements.replacesWorkingKey("BLD1.e30.AAAA", other, check))
+    }
+
     @Test fun surroundingWhitespaceFromPastingIsTolerated() {
         assertTrue(verifier.verify("  ${Fixtures.key()}\n", NOW).unlocked)
     }

@@ -65,6 +65,8 @@ import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private var keyPrompt by mutableStateOf<CompletableDeferred<String?>?>(null)
+    /** A key from a link that would overwrite a working one, waiting for the person's answer. */
+    private var replacementKey by mutableStateOf<String?>(null)
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private var pendingSave: Pair<ByteArray, CompletableDeferred<Boolean>>? = null
     /** The hidden engine: the bundled site in a web view nobody sees. Every visible screen is native Compose (see ui/). */
@@ -155,6 +157,7 @@ class MainActivity : ComponentActivity() {
                         AndroidView(factory = { webView }, modifier = Modifier.size(1.dp))
                     } else Text(stringResource(R.string.webview_old), Modifier.padding(24.dp))
                     keyPrompt?.let { KeyDialog(it) }
+                    replacementKey?.let { ReplaceKeyDialog(it) }
                 }
             }
         }
@@ -191,6 +194,10 @@ class MainActivity : ComponentActivity() {
         }
         if (uri.scheme != "blade" || uri.host != "license") return
         val key = uri.getQueryParameter("key") ?: return
+        if (entitlements.replacesWorkingKey(key)) replacementKey = key else takeLinkKey(key)
+    }
+
+    private fun takeLinkKey(key: String) {
         val error = entitlements.accept(key)
         Toast.makeText(this, error ?: getString(R.string.key_ok), Toast.LENGTH_LONG).show()
         if (error == null) { state.showPlans = false; refreshPro() }
@@ -324,6 +331,17 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         if (this::webView.isInitialized) { (webView.parent as? ViewGroup)?.removeView(webView); webView.destroy() }
         super.onDestroy()
+    }
+
+    @androidx.compose.runtime.Composable
+    private fun ReplaceKeyDialog(key: String) {
+        AlertDialog(
+            onDismissRequest = { replacementKey = null },
+            title = { Text(stringResource(R.string.key_replace_title)) },
+            text = { Text(stringResource(R.string.key_replace_text)) },
+            confirmButton = { TextButton(onClick = { replacementKey = null; takeLinkKey(key) }) { Text(stringResource(R.string.key_replace)) } },
+            dismissButton = { TextButton(onClick = { replacementKey = null }) { Text(stringResource(R.string.key_keep)) } },
+        )
     }
 
     @androidx.compose.runtime.Composable

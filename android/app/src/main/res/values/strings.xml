@@ -76,4 +76,8 @@
     <string name="web_input_label">Page address, host or IP, or page source</string>
     <string name="web_input_help">Type a page address, a host or an IP and Blade fetches it for you, or paste the source here.</string>
     <string name="fetch_needs_pro">Fetching a page from its address is part of Blade Pro. Paste the page source here to use this tool free.</string>
+    <string name="key_replace_title">Replace your licence key?</string>
+    <string name="key_replace_text">This link carries a different key. The one on this device still works and would be removed.</string>
+    <string name="key_replace">Replace</string>
+    <string name="key_keep">Keep current key</string>
 </resources>

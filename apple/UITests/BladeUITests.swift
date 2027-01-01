@@ -338,6 +338,9 @@ final class BladeUITests: XCTestCase {
     func testFilesFolderPickerDismissedSaysNoFolderWasChosen() {
         let app = launch(tool: "native-duplicates", pro: true)
         runDuplicatesThroughThePicker(app)
+        // A slow machine takes much longer than a few seconds to show the picker, and a swipe before it is up goes nowhere.
+        _ = app.buttons["Browse"].waitForExistence(timeout: 60)
+        _ = app.buttons["DOCPicker.actionButton"].waitForExistence(timeout: 20)
         Thread.sleep(forTimeInterval: 6)
         // Swipe the sheet down: the picker reports it was cancelled.
         let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12))

@@ -113,10 +113,11 @@ final class StoreEntitlementsTests: XCTestCase {
         }.value
         let store = StoreEntitlements(onChange: {})
         _ = try await store.buy(StoreProducts.monthly)
-        // The renewal fails, and the App Store reports the grace period once the paid time is over.
+        // The renewal fails and the App Store reports the grace period. The local test store does so while the latest transaction's
+        // date is still ahead, so the reported state is what is waited for.
         var inGrace = false
         for _ in 0..<600 where !inGrace {
-            if case .verified(let latest)? = await Transaction.latest(for: StoreProducts.monthly), let expiry = latest.expirationDate, expiry < Date(),
+            if case .verified(let latest)? = await Transaction.latest(for: StoreProducts.monthly),
                await latest.subscriptionStatus?.state == .inGracePeriod { inGrace = true } else { try await Task.sleep(for: .milliseconds(100)) }
         }
         XCTAssertTrue(inGrace, "the test store never entered the grace period")

@@ -175,6 +175,7 @@ class MainActivity : ComponentActivity() {
             )
             entitlements.forgetSessionKey()
             testPlans = intent.getStringExtra("test_plans"); state.plans = null
+            replacementKey = null
             state.stack.clear(); state.stack += Dest.Home
             state.search = ""; state.showPlans = false
             intent.getStringExtra("start_tool")?.let { id -> if (state.catalog.tool(id) != null) state.open(Dest.Tool(id)) }

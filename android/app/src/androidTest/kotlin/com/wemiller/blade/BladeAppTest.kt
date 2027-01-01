@@ -326,6 +326,7 @@ class BladeAppTest {
 
     @Test fun theLicenceLinkUnlocksPro() {
         assumeTrue(webViewReady)
+        LicenceStore(context).key = null  // a key left by an earlier test would make the app ask before replacing it
         launch(data = Uri.parse("blade://license?key=${TestKeys.key()}"), fresh = false)
         assertNotNull("the app never showed after the link", tag("open-plans"))
         // The key is stored: a later launch (not a fresh install) opens the Pro tool with no lock.
@@ -350,6 +351,7 @@ class BladeAppTest {
         launch(data = Uri.parse("blade://license?key=$other"), fresh = false)
         device.wait(Until.findObject(By.text("Replace")), 30_000)!!.click()
         assertTrue("the new key was not stored", waitFor(20_000, "the new key") { store.key == other })
+        store.key = null
     }
 }
 

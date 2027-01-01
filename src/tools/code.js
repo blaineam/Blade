@@ -7,24 +7,6 @@ import { htmlTokens, decodeEntities, escapeHtml } from './data.js';
 const unwrap = (m) => m.default || m;
 const isNode = () => typeof process !== 'undefined' && !!process.versions?.node;
 
-let shimUsers = 0;
-/**
- * The HTML minifier's CSS dependency reads `process` as soon as it loads, even though CSSO does
- * the CSS work here. A minimal stand-in exists only while the minifier runs; `versions` stays empty so that nothing
- * mistakes the page for Node.
- */
-async function withProcess(fn) {
-  if (shimUsers === 0 && typeof globalThis.process !== 'undefined') return fn();
-  if (shimUsers++ === 0) {
-    globalThis.process = { env: {}, versions: {}, platform: 'browser', cwd: () => '/', nextTick: (f, ...args) => queueMicrotask(() => f(...args)) };
-  }
-  try {
-    return await fn();
-  } finally {
-    if (--shimUsers === 0) delete globalThis.process;
-  }
-}
-
 const need = (source) => {
   const text = String(source);
   if (!text.trim()) throw new ToolError(t('There is no input.'));
@@ -1098,20 +1080,18 @@ export default [
     run: async (input, o) => {
       const source = sized(input);
       const csso = o.css ? await import('csso') : null;
-      return withProcess(async () => {
-        const html = await import('html-minifier-terser');
-        try {
-          return await html.minify(source, {
-            collapseWhitespace: true, conservativeCollapse: o.conservative, removeComments: o.comments,
-            collapseBooleanAttributes: true, removeRedundantAttributes: true, removeScriptTypeAttributes: true,
-            removeStyleLinkTypeAttributes: true, useShortDoctype: true,
-            removeAttributeQuotes: o.quotes, removeOptionalTags: o.optional,
-            minifyJS: o.js,
-            // CSSO also handles style attributes; media queries are left as written.
-            minifyCSS: o.css ? (text, type) => (type === 'media' ? text : type === 'inline' ? csso.minifyBlock(text).css : csso.minify(text).css) : false,
-          });
-        } catch (error) { throw syntaxError('HTML', error); }
-      });
+      const terser = o.js ? await import('terser') : null;
+      const { minifyHtml } = await import('./lib/html-minify.js');
+      try {
+        return await minifyHtml(source, {
+          comments: o.comments, conservative: o.conservative, quotes: o.quotes, optional: o.optional,
+          css: csso && ((text, inline) => (inline ? csso.minifyBlock(text) : csso.minify(text)).css),
+          js: terser && (async (text, inline, module) => {
+            const { code } = await terser.minify(text, { parse: { bare_returns: inline }, module: !!module });
+            return (code || '').replace(/;$/, '');
+          }),
+        });
+      } catch (error) { throw syntaxError('HTML', error); }
     },
     example: { in: '<!DOCTYPE html>\n<div  class="a">\n  <!-- c -->\n  <p style="color: #ff0000;">Hi <b>you</b> there</p>\n  <script>\n    var total = 1 + 2;\n  </script>\n</div>', out: '<!doctype html><div class="a"><p style="color:red">Hi <b>you</b> there</p><script>var total=3</script></div>' },
   }),

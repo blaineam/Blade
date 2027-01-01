@@ -52,6 +52,7 @@ import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import com.wemiller.blade.bridge.BladeOrigin
 import com.wemiller.blade.bridge.BridgeDispatcher
+import com.wemiller.blade.licence.LinkedKey
 import com.wemiller.blade.licence.PlanList
 import com.wemiller.blade.licence.PlansResult
 import com.wemiller.blade.ui.AppState
@@ -191,6 +192,16 @@ class MainActivity : ComponentActivity() {
         }
         if (uri.scheme != "blade" || uri.host != "license") return
         val key = uri.getQueryParameter("key") ?: return
+        when (entitlements.linked(key)) {
+            LinkedKey.ACCEPT -> useKey(key)
+            LinkedKey.ASK -> AlertDialog.Builder(this).setMessage(R.string.key_replace)
+                .setPositiveButton(R.string.key_unlock) { _, _ -> useKey(key) }
+                .setNegativeButton(R.string.key_cancel, null).show()
+            LinkedKey.KEEP -> Toast.makeText(this, R.string.key_ok, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun useKey(key: String) {
         val error = entitlements.accept(key)
         Toast.makeText(this, error ?: getString(R.string.key_ok), Toast.LENGTH_LONG).show()
         if (error == null) { state.showPlans = false; refreshPro() }
@@ -218,10 +229,7 @@ class MainActivity : ComponentActivity() {
 
     private fun haveKey() {
         lifecycleScope.launch {
-            val key = askForKey() ?: return@launch
-            val error = entitlements.accept(key)
-            Toast.makeText(this@MainActivity, error ?: getString(R.string.key_ok), Toast.LENGTH_LONG).show()
-            if (error == null) { state.showPlans = false; refreshPro() }
+            useKey(askForKey() ?: return@launch)
         }
     }
 

@@ -8,6 +8,7 @@
     <string name="key_invalid">Essa chave não é válida para o Blade.</string>
     <string name="key_revoked">Essa chave foi reembolsada e não desbloqueia mais o Blade.</string>
     <string name="key_ok">O Blade Pro está desbloqueado.</string>
+    <string name="key_replace">O Blade já tem uma chave que funciona. Substituí-la pela chave deste link?</string>
     <string name="buy_unavailable">A compra ainda não está disponível.</string>
     <string name="pro_required">O Blade Pro é necessário para executar esta ferramenta.</string>
     <string name="webview_old">O Blade precisa de um Android System WebView mais recente. Atualize-o na Play Store e abra o Blade novamente.</string>

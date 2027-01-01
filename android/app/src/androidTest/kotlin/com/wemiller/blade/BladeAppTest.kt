@@ -332,6 +332,17 @@ class BladeAppTest {
         assertNotNull("the tool never opened", tag("tool-input"))
         assertTrue("the lock must not show", gone(lockTag, 8_000))
     }
+
+    @Test fun aLinkAsksBeforeItReplacesAWorkingKey() {
+        assumeTrue(webViewReady)
+        launch(data = Uri.parse("blade://license?key=${TestKeys.key()}"), fresh = false)
+        assertNotNull("the app never showed after the link", tag("open-plans"))
+        launch(data = Uri.parse("blade://license?key=${TestKeys.key(id = "lic_other")}"), fresh = false)
+        val cancel = device.wait(Until.findObject(By.text("Cancel")), 20_000)
+        assertNotNull("the question never showed", cancel)
+        cancel!!.click()
+        assertNotNull("the app must be showing again", tag("open-plans"))
+    }
 }
 
 /** Mints keys with the debug build's trusted test key (the same fixed seed as core's test fixtures). */

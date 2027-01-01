@@ -8,6 +8,7 @@ import com.wemiller.blade.bridge.EntitlementProvider
 import com.wemiller.blade.bridge.ProductId
 import com.wemiller.blade.licence.LicenceStatus
 import com.wemiller.blade.licence.LicenceSync
+import com.wemiller.blade.licence.LinkedKey
 import com.wemiller.blade.licence.RefreshResult
 import com.wemiller.blade.licence.Reason
 import com.wemiller.blade.licence.RevocationStore
@@ -68,6 +69,16 @@ class DirectEntitlements(
         is LicenceStatus.Invalid -> if (s.reason == Reason.REVOKED) strings.revoked else strings.invalid
     }
 
+    /** The key in use: fresh-install QA runs only know the one accepted during this run. */
+    private val currentKey: String? get() = if (debug.freshInstall) sessionKey else store.key
+
+    /** What a key that arrived by link may do to the one in use. */
+    fun linked(key: String): LinkedKey {
+        val now = now()
+        fun check(k: String) = verifier.verify(k, now, null, revocations.list.ids)
+        return LinkedKey.decide(currentKey?.let(::check), check(key))
+    }
+
     /**
      * Refreshes the stored licence when it is near its end and fetches the revocation list, at most every [SYNC_EVERY_SECONDS].
      * Any failure (offline, server error, forged answer) leaves access exactly as it was.
@@ -86,7 +97,7 @@ class DirectEntitlements(
 
     override suspend fun owned(): Set<String> {
         if (debug.proUnlocked) return setOf(ProductId.PRO)
-        val key = (if (debug.freshInstall) sessionKey else store.key) ?: return emptySet()
+        val key = currentKey ?: return emptySet()
         return Entitlements.productsFor(verifier.verify(key, now(), null, revocations.list.ids))
     }
 

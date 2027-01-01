@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.10.2 (build 12) — 2026-12-31
+## 1.10.3 (build 12) — 2026-12-31
 
 - Blade Pro stays on while the App Store retries a payment in the billing grace period.
 - Android: a licence link asks before it replaces a key that already works.

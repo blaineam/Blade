@@ -106,6 +106,26 @@ enum Transport {
         String(decoding: buf.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, as: UTF8.self)
     }
 
+    /// Every IPv4 and IPv6 address of a host name (a literal address gives itself).
+    static func addresses(_ host: String) throws -> [[UInt8]] {
+        if let b = Policy.ipBytes(host) { return [b] }
+        var hints = addrinfo(); hints.ai_socktype = SOCK_STREAM
+        var res: UnsafeMutablePointer<addrinfo>?
+        guard getaddrinfo(host, nil, &hints, &res) == 0 else { throw ToolRefusal("That host could not be found.") }
+        defer { freeaddrinfo(res) }
+        var out: [[UInt8]] = []
+        var cur = res
+        while let ai = cur {
+            if ai.pointee.ai_family == AF_INET {
+                out.append(ai.pointee.ai_addr.withMemoryRebound(to: sockaddr_in.self, capacity: 1) { withUnsafeBytes(of: $0.pointee.sin_addr) { Array($0) } })
+            } else if ai.pointee.ai_family == AF_INET6 {
+                out.append(ai.pointee.ai_addr.withMemoryRebound(to: sockaddr_in6.self, capacity: 1) { withUnsafeBytes(of: $0.pointee.sin6_addr) { Array($0) } })
+            }
+            cur = ai.pointee.ai_next
+        }
+        return out
+    }
+
     /// First IPv4/IPv6 address for a host name (literal addresses pass through).
     static func resolve(_ host: String) throws -> (text: String, bytes: [UInt8]) {
         if let b = Policy.ipBytes(host) { return (host, b) }

@@ -7,12 +7,15 @@ public struct NetworkTools: Sendable {
     public let rate: RateLimiter
     private let sessionConfiguration: @Sendable () -> URLSessionConfiguration
     private let broadcaster: @Sendable ([UInt8], String) throws -> Void
+    private let addresses: @Sendable (String) throws -> [[UInt8]]
 
     public init(rate: RateLimiter = RateLimiter(),
                 sessionConfiguration: @escaping @Sendable () -> URLSessionConfiguration = { .ephemeral },
-                broadcaster: (@Sendable ([UInt8], String) throws -> Void)? = nil) {
+                broadcaster: (@Sendable ([UInt8], String) throws -> Void)? = nil,
+                addresses: (@Sendable (String) throws -> [[UInt8]])? = nil) {
         self.rate = rate; self.sessionConfiguration = sessionConfiguration
         self.broadcaster = broadcaster ?? { try Transport.broadcast($0, to: $1) }
+        self.addresses = addresses ?? { try Transport.addresses($0) }
     }
 
     // MARK: DNS
@@ -56,6 +59,9 @@ public struct NetworkTools: Sendable {
               let host = u.host, !host.isEmpty, u.user == nil, u.password == nil else { throw ToolRefusal("Enter an http or https URL without a user name or password.") }
         return u
     }
+
+    /// The host in lower case, an IPv6 address without its brackets.
+    static func hostName(_ url: URL) -> String { (url.host ?? "").lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "[]")) }
 
     static func headerPairs(_ text: String) throws -> [(String, String)] {
         try text.split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.map { line in
@@ -106,12 +112,19 @@ public struct NetworkTools: Sendable {
 
     /// A page for the web tools (SEO audit, accessibility scan, headers, robots.txt, sitemaps): follows redirects and returns JSON with
     /// the final address, the status, the response headers (one `Name: value` per line) and the body. No browser rules apply here.
+    /// Every hop is checked: a page is never read from the person's own network, unless the address they typed is there itself. (A name that
+    /// changes its address between the check and the connection gains nothing: the app refuses plain http, and over https the certificate must match.)
     public func fetch(url: String) async throws -> String {
         try await rate.run("fetch") {
             var current = try Self.parseURL(url)
+            let typed = Self.hostName(current)
             let session = URLSession(configuration: self.sessionConfiguration(), delegate: NoRedirect(), delegateQueue: nil)
             defer { session.finishTasksAndInvalidate() }
             for hop in 0...Policy.maxRedirects {
+                let host = Self.hostName(current)
+                if host != typed || !Policy.namesOwnNetwork(host), try self.addresses(host).contains(where: Policy.isPrivateNetwork) {
+                    throw ToolRefusal("This tool only reads pages on the public internet, not addresses on your own network.")
+                }
                 var req = URLRequest(url: current, timeoutInterval: 20)
                 req.setValue("text/html,application/xhtml+xml,application/xml,text/plain;q=0.9,*/*;q=0.5", forHTTPHeaderField: "Accept")
                 req.setValue("Blade (+https://wemiller.com/tools/blade/)", forHTTPHeaderField: "User-Agent")

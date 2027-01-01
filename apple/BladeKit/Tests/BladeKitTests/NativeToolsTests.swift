@@ -112,6 +112,23 @@ final class UDPFakeDNS: @unchecked Sendable {
     func stop() { running = false; Thread.sleep(forTimeInterval: 0.3); close(fd) }
 }
 
+@Suite("Own network") struct OwnNetworkTests {
+    @Test func privateAddressesAreRecognisedInEveryForm() throws {
+        for inside in ["127.0.0.1", "10.1.2.3", "172.31.0.1", "192.168.0.5", "169.254.169.254", "100.64.0.1", "0.0.0.0", "0.1.2.3", "224.0.0.1", "255.255.255.255", "192.0.0.8",
+                       "::", "::1", "fe80::1", "fec0::1", "fd00::1", "ff02::1", "::ffff:192.168.0.5", "2002:c0a8:0005::1", "64:ff9b::10.0.0.1"] {
+            #expect(Policy.isPrivateNetwork(try #require(Policy.ipBytes(inside))), "\(inside)")
+        }
+        for open in ["8.8.8.8", "93.184.216.34", "172.32.0.1", "100.128.0.1", "198.18.0.7", "198.20.0.1", "2606:4700::1111", "64:ff9b::8.8.8.8", "2002:808:808::1"] {
+            #expect(!Policy.isPrivateNetwork(try #require(Policy.ipBytes(open))), "\(open)")
+        }
+    }
+
+    @Test func aTypedAddressCanNameTheOwnNetwork() {
+        for own in ["192.168.1.1", "fd00::1", "localhost", "nas", "nas.local", "printer.lan", "hub.home.arpa"] { #expect(Policy.namesOwnNetwork(own), "\(own)") }
+        for other in ["example.com", "8.8.8.8", "local.example.com", "2606:4700::1111"] { #expect(!Policy.namesOwnNetwork(other), "\(other)") }
+    }
+}
+
 // Serialized: two URLSession requests in flight at once can leave one that never opens its connection and times out
 // (seen on macOS 27.3, with a plain socket server too, so neither the loopback server below nor NetworkTools causes it).
 @Suite("Ports, ping, wake, HTTP", .serialized) struct SocketToolTests {
@@ -124,6 +141,7 @@ final class UDPFakeDNS: @unchecked Sendable {
                 let target = req.split(separator: " ").dropFirst().first.map(String.init) ?? "/"
                 var resp: String
                 if target == "/old" { resp = "HTTP/1.1 302 Found\r\nLocation: /new\r\nContent-Length: 0\r\nConnection: close\r\n\r\n" }
+                else if target.hasPrefix("/to/") { resp = "HTTP/1.1 302 Found\r\nLocation: http://\(target.dropFirst(4))\r\nContent-Length: 0\r\nConnection: close\r\n\r\n" }
                 else { let body = "hello \(req.hasPrefix("POST") ? "POST" : "GET")"; resp = "HTTP/1.1 200 OK\r\nX-Test: yes\r\nContent-Length: \(body.utf8.count)\r\nConnection: close\r\n\r\n\(body)" }
                 c.send(content: Data(resp.utf8), contentContext: .finalMessage, isComplete: true, completion: .contentProcessed { _ in c.cancel() })
             }
@@ -175,6 +193,18 @@ final class UDPFakeDNS: @unchecked Sendable {
         #expect(page["body"] as? String == "hello GET")
         #expect((page["headers"] as? String)?.lowercased().contains("x-test: yes") == true)
     }
+
+    @Test func fetchIsNotRedirectedToAnotherAddressOnTheOwnNetwork() async throws {
+        let (l, port) = try listener(); defer { l.cancel() }
+        await #expect(throws: Self.ownNetwork) { _ = try await network().fetch(url: "http://127.0.0.1:\(port)/to/localhost:\(port)/new") }
+    }
+
+    @Test func fetchRefusesANameThatLeadsToTheOwnNetwork() async {
+        let tools = NetworkTools(rate: RateLimiter(minGap: 0), addresses: { $0 == "page.test" ? [[93, 184, 216, 34], [192, 168, 1, 1]] : [] })
+        await #expect(throws: Self.ownNetwork) { _ = try await tools.fetch(url: "https://page.test/") }
+    }
+
+    private static let ownNetwork = ToolRefusal("This tool only reads pages on the public internet, not addresses on your own network.")
 
     @Test func aBareHostMeansHttps() throws {
         #expect(try NetworkTools.parseURL("example.com/a?b=1").absoluteString == "https://example.com/a?b=1")

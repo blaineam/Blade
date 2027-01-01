@@ -118,6 +118,8 @@ jobs:
           path: ${{ runner.temp }}/out
           retention-days: 7
   suites:
+    # apple-unit and apple-ui-macos run in the test VM: on a hosted runner text recognition reads nothing and the
+    # Mac purchase tests never return.
     name: release suites (soren)
     runs-on: xcode-27
     timeout-minutes: 180
@@ -159,7 +161,7 @@ jobs:
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/soren"
           export SOREN_JSON="$RUNNER_TEMP/soren/results.json" SOREN_JUNIT="$RUNNER_TEMP/soren/junit.xml"
-          node ../tools/soren/soren.mjs ci Blade unit build e2e apple-unit apple-build-macos apple-build-ios apple-ui-macos apple-suite-entitlements android-web android-unit android-build android-ui
+          node ../tools/soren/soren.mjs ci Blade unit build e2e apple-build-macos apple-build-ios apple-suite-entitlements android-web android-unit android-build android-ui
           jq -e '[.suites[] | select(.skipped == true)] | length == 0' "$SOREN_JSON" >/dev/null || { echo "::error::a suite was skipped"; exit 1; }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()

@@ -326,7 +326,15 @@ final class BladeUITests: XCTestCase {
         tapPicker(app, 0.716, 0.959)
         tapPicker(app, 0.716, 0.959)
         tapPicker(app, 0.317, 0.353)   // On My iPhone
-        tapPicker(app, 0.869, 0.115)   // Open (choose the folder being shown)
+        // Open (choose the folder being shown). Where the picker's button is in the accessibility tree, press that: a tap by
+        // position can arrive before the folder has finished loading, and then it goes nowhere.
+        let open = app.buttons["DOCPicker.actionButton"]
+        if open.waitForExistence(timeout: 20) {
+            _ = app.staticTexts["On My iPhone is Empty"].waitForExistence(timeout: 20)
+            open.tap()
+        } else {
+            tapPicker(app, 0.869, 0.115)
+        }
         XCTAssertTrue(output(app, containing: "sets of identical files").waitForExistence(timeout: 40),
                       "the tool did not report on the folder chosen in Files. Page tree:\n\(app.debugDescription)")
     }

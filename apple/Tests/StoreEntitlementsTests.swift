@@ -113,15 +113,18 @@ final class StoreEntitlementsTests: XCTestCase {
         }.value
         let store = StoreEntitlements(onChange: {})
         _ = try await store.buy(StoreProducts.monthly)
-        // The renewal fails and the App Store reports the grace period. The local test store does so while the latest transaction's
-        // date is still ahead, so the reported state is what is waited for.
-        var inGrace = false
-        for _ in 0..<600 where !inGrace {
-            if case .verified(let latest)? = await Transaction.latest(for: StoreProducts.monthly),
-               await latest.subscriptionStatus?.state == .inGracePeriod { inGrace = true } else { try await Task.sleep(for: .milliseconds(100)) }
+        // The renewal fails and the App Store reports the grace period, for a few seconds at this clock rate. The local test store does
+        // so while the latest transaction's date is still ahead, so the reported state is what is waited for, and what is owned is read
+        // right then.
+        let products = try await Product.products(for: [StoreProducts.monthly])
+        let subscription = try XCTUnwrap(products.first?.subscription)
+        var owned: Set<String>?
+        for _ in 0..<900 where owned == nil {
+            if ((try? await subscription.status) ?? []).contains(where: { $0.state == .inGracePeriod }) {
+                owned = await store.ownedProductIDs()
+            } else { try await Task.sleep(for: .milliseconds(100)) }
         }
-        XCTAssertTrue(inGrace, "the test store never entered the grace period")
-        let owned = await store.ownedProductIDs()
+        XCTAssertNotNil(owned, "the test store never entered the grace period")
         XCTAssertEqual(owned, [ProductID.pro], "a plan the App Store still counts as paid must keep Pro on")
     }
 

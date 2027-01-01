@@ -2,6 +2,11 @@
 
 ## 1.10.2 (build 12) — 2026-12-31
 
+- Blade Pro stays on while the App Store retries a payment in the billing grace period.
+- Android: a licence link asks before it replaces a key that already works.
+- Page checks on iPhone, iPad and Mac only follow a page to addresses on the public internet; a local address you type yourself still works.
+- HTML Minifier now reads pages with parse5.
+- The app's privacy manifest now lists every system API it uses, for the app and its extensions.
 - Apple: a new plans screen with pictures of what Blade Pro does. Blade's own monthly, yearly and lifetime plans come first, then Miller Suite (monthly, yearly) and Ultimate (monthly, yearly, lifetime). The price, the renewal terms, Restore, Terms and Privacy stay in view. The sidebar row, the card on a locked tool and the automatic offer all open it. What is free and what is paid did not change.
 - Apple: nobody is offered what they already have. With the lifetime plan or Miller Suite, Blade's own plans are gone from the screen; with Ultimate nothing is left to buy. A one-time purchase says so when a subscription you already have keeps renewing.
 - Apple: the free trial is only mentioned to people the App Store says can still have it.

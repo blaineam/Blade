@@ -21,7 +21,7 @@ Blade Pro bringt die Tools dazu, die die Leistung einer echten App brauchen. In-
 Wähle monatlich, jährlich (mit 7 Tagen kostenlos testen) oder einmal zahlen und für immer behalten. Pro ist völlig freiwillig. Blade ist eine von über 24 Apps, die eine einzelne Person pflegt, und deine Unterstützung finanziert neue Funktionen und die Korrekturen, die jedes neue Gerät und Update braucht. Die kostenlosen Tools bleiben in jedem Fall kostenlos.
 
 PRIVAT VON GRUND AUF
-Die Tools laufen auf deinem Gerät. Netzwerktools verbinden sich nur mit den Hosts, die du eingibst. Blade erfasst keine Analysedaten und keine persönlichen Daten.
+Die Tools laufen auf deinem Gerät. Netzwerktools verbinden sich mit den Hosts, die du eingibst; die DNS-Abfrage nutzt 1.1.1.1, wenn du keinen Server wählst, und die Registrierungsabfrage fragt rdap.org. Blade erfasst keine Analysedaten und keine persönlichen Daten.
 
 Nutze die Netzwerktools nur auf Hosts, die dir gehören oder die du testen darfst.
 

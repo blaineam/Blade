@@ -21,7 +21,7 @@ O Blade Pro acrescenta as ferramentas que precisam da força de um app de verdad
 Escolha mensal, anual (com 7 dias de teste grátis) ou um pagamento único para sempre. O Pro é totalmente opcional. O Blade é um de mais de 24 apps mantidos por uma só pessoa, e seu apoio financia novos recursos e as correções que cada novo dispositivo e atualização exigem. As ferramentas gratuitas continuam gratuitas de qualquer forma.
 
 PRIVADO POR PROJETO
-As ferramentas rodam no seu dispositivo. As de rede só se conectam aos hosts que você digitar. O Blade não coleta análises nem dados pessoais.
+As ferramentas rodam no seu dispositivo. As de rede se conectam aos hosts que você digitar; a consulta DNS usa 1.1.1.1 se você não escolher um servidor, e a consulta de registro pergunta ao rdap.org. O Blade não coleta análises nem dados pessoais.
 
 Use as ferramentas de rede apenas em hosts seus ou que você tenha permissão para testar.
 

@@ -21,7 +21,7 @@ Blade Pro ajoute les outils qui demandent la puissance d’une vraie app. Achat 
 Choisissez mensuel, annuel (avec 7 jours d’essai gratuit) ou un paiement unique pour toujours. Pro est entièrement facultatif. Blade est l’une des plus de 24 apps entretenues par une seule personne, et votre soutien finance les nouvelles fonctions et les correctifs qu’exigent chaque nouvel appareil et chaque mise à jour. Les outils gratuits restent gratuits dans tous les cas.
 
 PRIVÉ PAR CONCEPTION
-Les outils s’exécutent sur votre appareil. Les outils réseau ne se connectent qu’aux hôtes que vous saisissez. Blade ne collecte ni statistiques ni données personnelles.
+Les outils s’exécutent sur votre appareil. Les outils réseau se connectent aux hôtes que vous saisissez ; la recherche DNS utilise 1.1.1.1 si vous ne choisissez pas de serveur, et la recherche d’enregistrement interroge rdap.org. Blade ne collecte ni statistiques ni données personnelles.
 
 N’utilisez les outils réseau que sur des hôtes qui vous appartiennent ou que vous pouvez tester.
 

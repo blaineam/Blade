@@ -202,6 +202,8 @@ final class BladeUITests: XCTestCase {
         XCTAssertTrue(input.waitForExistence(timeout: 40), "no input field. Tree:\n\(app.debugDescription)")
         XCTAssertFalse(element(app, "pro-lock").exists)
         press(input)
+        // A first click can go to bringing the window forward: click again until the field has the keyboard.
+        for _ in 0..<5 where (input.value(forKey: "hasKeyboardFocus") as? Bool) != true { Thread.sleep(forTimeInterval: 1); press(input) }
         input.typeText("Hello Blade World")
         XCTAssertTrue(output(app, containing: "hello-blade-world").waitForExistence(timeout: 30), "the tool did not give its result. Tree:\n\(app.debugDescription)")
     }

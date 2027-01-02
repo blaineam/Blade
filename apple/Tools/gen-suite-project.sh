@@ -12,7 +12,9 @@ cp "$MILLER_SUITE_REGISTRY" .suite-inputs/MillerSuiteRegistry.json
 cp "$MILLER_SUITE_ROOT_CERT" .suite-inputs/AppleRootCA-G3.cer
 # A local StoreKit test store with the Suite products as well, for running the Suite build in a simulator. The Suite prices are private,
 # so the file is made here from the owner's price file and never committed (.suite-inputs is ignored).
-python3 - "${MILLER_SUITE_PRICES:-$(dirname "$MILLER_SUITE_REGISTRY")/miller-suite-prices.json}" <<'PY'
+prices="${MILLER_SUITE_PRICES:-$(dirname "$MILLER_SUITE_REGISTRY")/miller-suite-prices.json}"
+if [ -f "$prices" ]; then
+python3 - "$prices" <<'PY'
 import json, sys
 prices = json.load(open(sys.argv[1])); sk = json.load(open("Blade.storekit"))
 subs = []
@@ -27,4 +29,9 @@ for ti, tier in enumerate(["suite", "ultimate"]):
 sk["subscriptionGroups"].append({"id": "B1ADE0A2", "localizations": [], "name": "Miller Suite", "subscriptions": subs})
 json.dump(sk, open(".suite-inputs/Blade.suite.storekit", "w"), indent=1)
 PY
+else
+  # An archive for the App Store has no use for a test store, so GitHub doesn't need the prices.
+  echo "No price file, so the local test store has no Suite plans." >&2
+  cp Blade.storekit .suite-inputs/Blade.suite.storekit
+fi
 exec xcodegen generate --spec project.suite.yml

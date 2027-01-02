@@ -63,11 +63,12 @@ jobs:
         timeout-minutes: 75
         run: |
           "$GITHUB_WORKSPACE/.github/ci/run.sh" plans test -project Blade.xcodeproj -scheme Blade -destination "id=$IPHONE" CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= -derivedDataPath "$RUNNER_TEMP/dd" -only-testing:BladeUITests
-      # The text-recognition test cannot read its own pictures on the virtual Mac of this runner, so it is left out here.
+      # On an iPhone simulator: text recognition reads nothing natively on a virtual Mac, and every test has to run.
       - name: Shared kit tests
         if: ${{ !cancelled() }}
+        working-directory: apple/BladeKit
         timeout-minutes: 35
-        run: swift test --package-path apple/BladeKit --skip readsTextFromImagesAndReportsTheRest
+        run: xcodebuild test -scheme BladeKit -destination "id=$IPHONE" -derivedDataPath "$RUNNER_TEMP/ddkit" -parallel-testing-enabled NO
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

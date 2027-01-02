@@ -17,6 +17,12 @@ final class BladeUITests: XCTestCase {
         args += pro ? ["-BladeProUnlocked", "YES"] : ["-BladeFreshInstall", "YES"]
         app.launchArguments = args
         app.launch()
+        #if os(macOS)
+        // Started from a shell the app can come up behind everything, with its menu bar and no window: bring it forward, and ask
+        // for a window if there is still none.
+        app.activate()
+        if !app.windows.firstMatch.waitForExistence(timeout: 8) { app.typeKey("n", modifierFlags: .command) }
+        #endif
         return app
     }
 

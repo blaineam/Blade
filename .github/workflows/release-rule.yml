@@ -21,5 +21,5 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0   # the tags say what is already out
-      - uses: blaineam/ark/release/text@ae13fd555fa18ba69b192f0023f5854a0202650b # release-tags
-      - uses: blaineam/ark/release/rehearse@ae13fd555fa18ba69b192f0023f5854a0202650b # release-tags
+      - uses: blaineam/ark/release/text@0580badd004c2830e578a722b3075b68f99ca650 # release-tags
+      - uses: blaineam/ark/release/rehearse@0580badd004c2830e578a722b3075b68f99ca650 # release-tags

@@ -28,7 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { fetch-depth: 0 }
-      - uses: blaineam/ark/release/cut@ae13fd555fa18ba69b192f0023f5854a0202650b # release-tags
+      - uses: blaineam/ark/release/cut@0580badd004c2830e578a722b3075b68f99ca650 # release-tags
         with:
           kind: ${{ inputs.kind }}
           version: ${{ inputs.version }}

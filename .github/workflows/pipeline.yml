@@ -17,9 +17,9 @@ concurrency:
   cancel-in-progress: ${{ inputs.scope != 'full' }}
 jobs:
   app:
-    uses: blaineam/ark/.github/workflows/app-pipeline.yml@ae13fd555fa18ba69b192f0023f5854a0202650b
+    uses: blaineam/ark/.github/workflows/app-pipeline.yml@0580badd004c2830e578a722b3075b68f99ca650
     with:
-      ark-ref: ae13fd555fa18ba69b192f0023f5854a0202650b
+      ark-ref: 0580badd004c2830e578a722b3075b68f99ca650
       scope: ${{ inputs.scope || (contains(github.event.head_commit.message, '[skip tests]') && 'skip-tests') || 'changed' }}
       ref: ${{ inputs.ref }}
       keep-going: ${{ inputs.keep-going || false }}

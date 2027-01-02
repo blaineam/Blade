@@ -1,0 +1,30 @@
+{
+  "app": "Blade",
+  "xcodegen": true,
+  "prepare": ".github/ci/prepare.sh",
+  "builds": {
+    "ios": {"suite": "apple-ios"},
+    "mac": {"suite": "apple-build-macos"},
+    "device": {"suite": "apple-build-ios"}
+  },
+  "lint": "no check that only reads files yet",
+  "unit": [
+    {"name": "web", "suites": ["unit", "build"], "on": "linux", "timeout": 30},
+    {"name": "iphone", "suites": ["apple-ios"], "build": "ios"},
+    {"name": "kit", "suites": ["apple-kit-ios", "apple-suite-entitlements"]}
+  ],
+  "qa": "purchases are part of the unit stage; the Android app has its own workflow, android.yml",
+  "e2e": [
+    {"name": "browser", "suites": ["e2e"], "on": "linux", "timeout": 60},
+    {"name": "iphone", "suites": ["apple-ios-ui"], "build": "ios"}
+  ],
+  "cross-device": "Blade never talks to another device",
+  "changes": [
+    {"paths": ["*.md", "LICENSE", "docs/**", "appstore-creative/**", "AppStore/**", "screenshots/**", ".local-ci.conf", ".local-screenshots.conf", "knox.config.mjs", ".github/workflows/semgrep.yml", ".github/dependabot.yml"], "jobs": []},
+    {"paths": ["android/**", ".github/workflows/android.yml", ".github/workflows/browsers.yml"], "jobs": []},
+    {"paths": ["apple/UITests/**"], "jobs": ["e2e/iphone"]},
+    {"paths": ["apple/Tests/**"], "jobs": ["unit/iphone"]},
+    {"paths": ["apple/BladeKit/Tests/**"], "jobs": ["unit/kit"]},
+    {"paths": ["e2e/**"], "jobs": ["e2e/browser"]}
+  ]
+}

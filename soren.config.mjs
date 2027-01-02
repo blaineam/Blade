@@ -2,6 +2,8 @@
 // (the built site served locally and opened in Chrome through Hank, which queues browser use).
 export default {
   name: 'Blade',
+  // GitHub's Macs run the same suites (.github/pipeline.json); `soren pull` brings the results to the QA page.
+  github: { repo: 'blaineam/Blade', workflow: 'pipeline.yml' },
   suites: {
     unit: { type: 'cmd', cmd: 'npm', args: ['test'], description: 'node --test over test/*.test.mjs', tags: ['regression'] },
     build: { type: 'cmd', cmd: 'npm', args: ['run', 'build'], description: 'static build of every tool page', tags: ['regression'] },
@@ -25,6 +27,21 @@ export default {
       destination: 'platform=macOS', extraArgs: ['CODE_SIGNING_ALLOWED=YES', 'CODE_SIGN_IDENTITY=-', '-parallel-testing-enabled', 'NO', '-only-testing:BladeUITests/StoreShotsUITests'],
       vm: true, description: 'macOS App Store screenshots in the QA guest (needs the BladeShots default set in the guest)', tags: ['apple'],
     },
+    'apple-ios': {
+      buildGroup: 'apple-ios',
+      type: 'xcodebuild-test', platform: 'ios', project: 'apple/Blade.xcodeproj', scheme: 'Blade', xcodegen: true,
+      destination: 'platform=iOS Simulator,name=iPhone 17 Pro', signing: { team: '8ZVSPZYSVF' },
+      warmup: ['BladeTests/StoreEntitlementsTests/testAnExpiredSubscriptionLocksProAgain'],   // a new machine's first purchase can hang
+      extraArgs: ['-only-testing:BladeTests', '-parallel-testing-enabled', 'NO'], description: 'the app on an iPhone simulator: purchases, Siri and Shortcuts, native tools (needs apple-web first)', tags: ['apple'],
+    },
+    'apple-ios-ui': {
+      buildGroup: 'apple-ios',
+      type: 'xcodebuild-test', platform: 'ios', project: 'apple/Blade.xcodeproj', scheme: 'Blade', xcodegen: true,
+      destination: 'platform=iOS Simulator,name=iPhone 17 Pro', signing: { team: '8ZVSPZYSVF' },
+      extraArgs: ['-only-testing:BladeUITests', '-parallel-testing-enabled', 'NO'], description: 'the app on an iPhone simulator, driven like a person would (needs apple-web first)', tags: ['apple', 'ui'],
+    },
+    // On a simulator: text recognition reads nothing on a virtual Mac, and every test has to run.
+    'apple-kit-ios': { type: 'xcodebuild-test', platform: 'ios', cwd: 'apple/BladeKit', scheme: 'BladeKit', destination: 'platform=iOS Simulator,name=iPhone 17 Pro', description: 'BladeKit, as in apple-unit, on an iPhone simulator', tags: ['apple'] },
     'apple-suite-entitlements': { type: 'cmd', cmd: 'apple/scripts/check-suite-entitlements.sh', description: 'the Suite project signs with the iCloud container entitlement and sets the CloudKit flag (a Suite build without it crashed at launch)', tags: ['regression', 'apple'] },
     'apple-ui-ios': { type: 'cmd', cmd: 'apple/scripts/guest-ios.sh', description: 'iOS unit (StoreKit test product) and UI tests in the QA guest simulator (Soren guest mode is macOS-only, so this script drives the guest)', tags: ['regression', 'apple', 'ui'] },
     // Android (android/): one Gradle build at a time on this Mac, no daemon. There is no emulator suite on the host: emulator and UI
